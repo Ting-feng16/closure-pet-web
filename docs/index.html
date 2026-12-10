@@ -62,6 +62,7 @@ body::after{
 .brand b{font-family:ArkPixel,monospace;font-size:17px;letter-spacing:1px}
 .top a{color:var(--dim);text-decoration:none;font-size:13px;border-bottom:1px solid transparent;transition:.2s}
 .top a:hover{color:var(--cyan);border-color:var(--cyan)}
+.links{display:flex;align-items:center;gap:22px}
 
 /* Hero */
 .hero{display:grid;grid-template-columns:1fr 300px;gap:40px;align-items:center;padding:56px 0 64px}
@@ -158,6 +159,9 @@ footer{
 }
 footer a{color:#7f8698;text-decoration:none}
 footer a:hover{color:var(--cyan)}
+.foot-r{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.foot-r a.bili{color:#e88aa8}
+.foot-r a.bili:hover{color:#fb7299}
 
 @media (max-width:900px){
   .hero{grid-template-columns:1fr;padding:38px 0 46px}
@@ -181,7 +185,10 @@ footer a:hover{color:var(--cyan)}
       <img src="icon.png" alt="可露希尔">
       <b>CLOSURE PET</b>
     </div>
-    <a id="repoLink" href="#" target="_blank" rel="noopener">源代码仓库 →</a>
+    <nav class="links">
+      <a href="https://space.bilibili.com/381984483" target="_blank" rel="noopener">哔哩哔哩 · 听-枫语 →</a>
+      <a id="repoLink" href="#" target="_blank" rel="noopener">源代码仓库 →</a>
+    </nav>
   </div>
 
   <section class="hero">
@@ -270,7 +277,11 @@ footer a:hover{color:var(--cyan)}
 
   <footer>
     <div>可露希尔桌宠 · 非官方同人作品，素材版权归《明日方舟》及鹰角网络所有</div>
-    <div><a id="repoLink2" href="#" target="_blank" rel="noopener">GitHub</a> · <span id="build">build 2026.12.11</span></div>
+    <div class="foot-r">
+      <a id="repoLink2" href="#" target="_blank" rel="noopener">GitHub</a>
+      <a class="bili" href="https://space.bilibili.com/381984483" target="_blank" rel="noopener">哔哩哔哩 · 听-枫语</a>
+      <span id="build">build 2026.12.11</span>
+    </div>
   </footer>
 
 </div>
