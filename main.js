@@ -1077,8 +1077,8 @@ async function checkUpdate() {
       info = JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
     }
   } catch (_) {}
-  // 2) 远程源（配置里填了就优先用远程）
-  const server = String(cfg.updateServer || '').trim();
+  // 2) 远程源（默认走 GitHub Pages，配置里填了就优先用配置的）
+  const server = String(cfg.updateServer || 'https://ting-feng16.github.io/closure-pet-web/version.json').trim();
   if (server) {
     try {
       const r = await fetch(server, { signal: AbortSignal.timeout(8000) });
