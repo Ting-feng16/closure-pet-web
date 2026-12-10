@@ -1054,7 +1054,7 @@ function scheduleWeather() {
 }
 
 // ───────── 版本更新检测 ─────────
-const APP_VERSION = '4.0.0';
+const APP_VERSION = app.getVersion();  // 读 package.json，避免版本号写死漏改
 let latestInfo = null;
 
 function cmpVer(a, b) {

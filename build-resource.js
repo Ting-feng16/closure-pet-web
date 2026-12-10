@@ -33,19 +33,19 @@ ResEdit.Resource.IconGroupEntry.replaceIconsForResource(
 const viList = ResEdit.Resource.VersionInfo.fromEntries(res.entries);
 const vi = viList[0];
 if (vi) {
-  vi.setFileVersion(4, 0, 0, 0);
-  vi.setProductVersion(4, 0, 0, 0);
+  vi.setFileVersion(4, 1, 0, 0);
+  vi.setProductVersion(4, 1, 0, 0);
   const lang = 1033;
   vi.removeStringValue(lang, 'OriginalFilename');
   vi.setStringValues({ lang, codepage: 1200 }, {
     CompanyName: 'Closure · R.I.',
     FileDescription: '可露希尔桌宠',
-    FileVersion: '4.0.0',
+    FileVersion: '4.1.0',
     InternalName: 'closure-pet',
     LegalCopyright: '© 2026 可露希尔桌宠',
     OriginalFilename: '可露希尔桌宠.exe',
     ProductName: '可露希尔桌宠',
-    ProductVersion: '4.0.0',
+    ProductVersion: '4.1.0',
   });
   vi.outputToResourceEntries(res.entries);
 }

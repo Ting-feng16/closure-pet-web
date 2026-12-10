@@ -26,7 +26,7 @@ $pkg = Get-Content (Join-Path $APPDIR "package.json") -Raw | ConvertFrom-Json
 $newPkg = [ordered]@{
   name = "closure-pet-web"
   productName = "可露希尔桌宠"
-  version = "4.0.0"
+  version = "4.1.0"
   description = "可露希尔桌宠 · Electron 版"
   main = "main.js"
 }

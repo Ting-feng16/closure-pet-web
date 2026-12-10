@@ -20,4 +20,7 @@ __pycache__/
 # 系统
 Thumbs.db
 desktop.ini
-.DS_Store*.zip
+.DS_Store
+
+# 发布包（走 Release，不入库）
+*.zip
