@@ -1,6 +1,6 @@
 {
   "latest": "4.1.0",
   "date": "2026-12-10",
-  "url": "https://4mq22r9zrwt44.doubao.link/app/app_17kr1thvmfu",
+  "url": "https://ting-feng16.github.io/closure-pet-web/",
   "notes": "· 底层改用 Electron 重写，动画改走 ImageDecoder 逐帧解码，120fps 不再掉帧\n· 气泡换成独立透明窗口，长台词不再被窗口边界裁掉\n· 修好了走一帧窗口宽度就涨 1px 的老毛病\n· 新增控制面板（形态 / 外观 / 互动 / 声音 / 提醒 / 天气）"
 }
