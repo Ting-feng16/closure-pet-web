@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: transparent; overflow: hidden;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    font-size: 12px; color: #ece8f2;
+    user-select: none; -webkit-user-select: none;
+  }
+  .box {
+    height: 100%; display: flex; flex-direction: column;
+    background: #131118; border: 1px solid #2c2734; border-radius: 10px;
+    overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 14px 8px; -webkit-app-region: drag;
+  }
+  .badge {
+    width: 26px; height: 26px; border-radius: 7px; flex: none;
+    background: #ff7a45; color: #16131a;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px;
+  }
+  .tt { flex: 1; }
+  .tt .t1 { font-size: 13.5px; font-weight: 600; }
+  .tt .t2 { font-size: 11px; color: #8b8496; margin-top: 2px; }
+  .body { flex: 1; padding: 2px 14px 10px; overflow-y: auto; }
+  .ver {
+    display: flex; align-items: baseline; gap: 10px;
+    background: #1b1822; border: 1px solid #2c2734; border-radius: 7px;
+    padding: 8px 10px; margin-bottom: 8px;
+  }
+  .ver .now { color: #8b8496; }
+  .ver .new { color: #ff9c70; font-weight: 600; font-size: 13px; }
+  .ver .arrow { color: #4b4558; }
+  .notes {
+    background: #1b1822; border: 1px solid #2c2734; border-radius: 7px;
+    padding: 9px 10px; color: #b9b2c6; line-height: 1.7; font-size: 11.5px;
+    max-height: 118px; overflow-y: auto; white-space: pre-wrap;
+  }
+  .notes::-webkit-scrollbar { width: 6px; }
+  .notes::-webkit-scrollbar-thumb { background: #2c2734; border-radius: 3px; }
+  footer { display: flex; gap: 8px; padding: 10px 14px 14px; }
+  button {
+    flex: 1; height: 30px; border-radius: 6px; cursor: pointer;
+    font-family: inherit; font-size: 12px;
+    background: #221e2c; border: 1px solid #2c2734; color: #d9d3e4;
+  }
+  button.primary { background: #ff7a45; border-color: #ff9c70; color: #16131a; font-weight: 600; }
+  button:hover { filter: brightness(1.1); }
+</style>
+</head>
+<body>
+<div class="box">
+  <header>
+    <div class="badge">!</div>
+    <div class="tt">
+      <div class="t1">检测到新版本</div>
+      <div class="t2" id="sub">可露希尔桌宠有新版本可以装了</div>
+    </div>
+  </header>
+  <div class="body">
+    <div class="ver">
+      <span class="now" id="cur">当前 v0.0.0</span>
+      <span class="arrow">→</span>
+      <span class="new" id="lat">v0.0.0</span>
+    </div>
+    <div class="notes" id="notes">—</div>
+  </div>
+  <footer>
+    <button id="later">稍后再说</button>
+    <button class="primary" id="go">去下载</button>
+  </footer>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+document.getElementById('cur').textContent = '当前 v' + (q.get('cur') || '—');
+document.getElementById('lat').textContent = 'v' + (q.get('lat') || '—');
+const notes = q.get('notes') || '（这次没有写更新说明）';
+document.getElementById('notes').textContent = notes;
+const hasUrl = !!(q.get('url') || '').trim();
+if (q.get('date')) {
+  document.getElementById('sub').textContent =
+    '发布于 ' + q.get('date') + (hasUrl ? ' · 点「去下载」拿新包' : ' · 发布页还没配，先记一下版本号');
+}
+if (!hasUrl) {
+  const go = document.getElementById('go');
+  go.textContent = '知道了';
+  document.getElementById('later').style.display = 'none';
+}
+
+document.getElementById('later').onclick = () => window.close();
+document.getElementById('go').onclick = () => {
+  if (hasUrl) window.petUpdate.openPage();
+  else window.close();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: transparent; overflow: hidden;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    user-select: none; -webkit-user-select: none;
+    font-size: 12px; color: #ece8f2;
+  }
+  .box {
+    height: 100%; display: flex; flex-direction: column;
+    background: #131118;
+    border: 1px solid #2c2734;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  header {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 10px 12px 6px;
+    -webkit-app-region: drag;
+  }
+  header .t { flex: 1; }
+  .title { font-size: 13.5px; font-weight: 600; letter-spacing: .02em; }
+  .sub { font-size: 11px; color: #8b8496; margin-top: 2px; }
+  #close {
+    -webkit-app-region: no-drag;
+    width: 22px; height: 22px; border-radius: 6px;
+    background: #1b1822; border: 1px solid #2c2734; color: #b9b2c6;
+    cursor: pointer; font-size: 12px; line-height: 1; padding: 0;
+  }
+  #close:hover { background: #ff7a45; border-color: #ff9c70; color: #16131a; }
+  nav { display: flex; gap: 3px; padding: 0 12px 8px; }
+  nav button {
+    flex: 1; height: 27px; border-radius: 6px;
+    background: #1b1822; border: 1px solid #2c2734; color: #b9b2c6;
+    cursor: pointer; font-size: 11.5px;
+  }
+  nav button.on { background: #ff7a45; border-color: #ff9c70; color: #16131a; font-weight: 600; }
+  main { flex: 1; overflow-y: auto; padding: 0 12px 12px; }
+  main::-webkit-scrollbar { width: 6px; }
+  main::-webkit-scrollbar-thumb { background: #2c2734; border-radius: 3px; }
+  .page { display: none; }
+  .page.on { display: block; }
+  .card {
+    background: #1b1822; border: 1px solid #2c2734; border-radius: 8px;
+    padding: 9px 10px; margin-bottom: 8px;
+  }
+  .row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .row:first-child { margin-top: 0; }
+  .row:last-child { margin-bottom: 0; }
+  .lbl { width: 62px; color: #b9b2c6; flex: none; }
+  .note { color: #6f6a7a; font-size: 11px; line-height: 1.55; margin-top: 6px; }
+  input[type=range] {
+    -webkit-appearance: none; flex: 1; height: 4px; border-radius: 2px;
+    background: #2c2734; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
+    background: #ff7a45; border: 2px solid #16131a; cursor: pointer;
+  }
+  .val { width: 34px; text-align: right; color: #ffb08a; font-size: 11px; }
+  .seg { display: flex; gap: 3px; flex: 1; }
+  .seg button {
+    flex: 1; height: 24px; border-radius: 5px; font-size: 11.5px;
+    background: #221e2c; border: 1px solid #2c2734; color: #b9b2c6; cursor: pointer;
+  }
+  .seg button.on { background: #ff7a45; border-color: #ff9c70; color: #16131a; font-weight: 600; }
+  .chk { display: flex; align-items: center; gap: 7px; margin: 7px 0; cursor: pointer; color: #d9d3e4; }
+  .chk input { display: none; }
+  .chk i {
+    width: 13px; height: 13px; border-radius: 3px; flex: none;
+    background: #221e2c; border: 1px solid #3a3444; position: relative;
+  }
+  .chk input:checked + i { background: #ff7a45; border-color: #ff9c70; }
+  .chk input:checked + i::after {
+    content: ""; position: absolute; left: 3px; top: 0px;
+    width: 4px; height: 7px; border: solid #16131a; border-width: 0 2px 2px 0;
+    transform: rotate(42deg);
+  }
+  input[type=text], input[type=time] {
+    height: 24px; border-radius: 5px; background: #221e2c;
+    border: 1px solid #2c2734; color: #ece8f2; padding: 0 7px;
+    font-family: inherit; font-size: 11.5px; outline: none;
+  }
+  input[type=text]:focus { border-color: #ff7a45; }
+  .btn {
+    height: 24px; padding: 0 12px; border-radius: 5px;
+    background: #221e2c; border: 1px solid #2c2734; color: #d9d3e4;
+    cursor: pointer; font-size: 11.5px; font-family: inherit;
+  }
+  .btn:hover { border-color: #ff7a45; color: #ffb08a; }
+  .btn.warn:hover { border-color: #ff5f5f; color: #ff9c9c; }
+  #alarms { margin-top: 7px; max-height: 96px; overflow-y: auto; }
+  .al { display: flex; align-items: center; gap: 7px; padding: 4px 6px; border-radius: 4px; }
+  .al:nth-child(odd) { background: #221e2c; }
+  .al .tm { color: #ffb08a; font-variant-numeric: tabular-nums; }
+  .al .tx { flex: 1; color: #b9b2c6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .al .dy { color: #6f6a7a; font-size: 10.5px; }
+  .al .x { cursor: pointer; color: #6f6a7a; padding: 0 3px; }
+  .al .x:hover { color: #ff7a45; }
+  .empty { color: #5e596b; text-align: center; padding: 14px 0; font-size: 11px; }
+  .watermark {
+    position: fixed; right: 10px; bottom: 6px; font-size: 10px;
+    color: #2f2a3c; letter-spacing: .12em; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="box">
+  <header>
+    <div class="t">
+      <div class="title">可露希尔 · 控制面板</div>
+      <div class="sub" id="status">—</div>
+    </div>
+    <button id="close">✕</button>
+  </header>
+  <nav id="nav">
+    <button data-p="0" class="on">形态</button>
+    <button data-p="1">外观</button>
+    <button data-p="2">互动</button>
+    <button data-p="3">声音</button>
+    <button data-p="4">提醒</button>
+    <button data-p="5">天气</button>
+  </nav>
+  <main id="pages">
+    <!-- 形态 -->
+    <div class="page on" data-p="0">
+      <div class="card">
+        <div class="row"><span class="lbl">当前形态</span>
+          <div class="seg" data-key="form">
+            <button data-v="skin">立绘</button><button data-v="base">基建小人</button>
+          </div>
+        </div>
+        <label class="chk"><input type="checkbox" data-chk="roam"><i></i>在桌面上到处跑（基建小人）</label>
+        <label class="chk"><input type="checkbox" data-chk="walkTurn"><i></i>走路时按方向转身</label>
+        <div class="row"><span class="lbl">走路速度</span>
+          <div class="seg" data-key="roamSpeed">
+            <button data-v="0">慢</button><button data-v="1">正常</button><button data-v="2">快</button>
+          </div>
+        </div>
+        <div class="note">拖到窗口顶沿松手就站上去，拖到窗口里面松手就坐在那儿；窗口动了、缩了她都跟着，窗口关掉就掉回桌面。</div>
+      </div>
+    </div>
+
+    <!-- 外观 -->
+    <div class="page" data-p="1">
+      <div class="card">
+        <div class="row"><span class="lbl">大小</span>
+          <input type="range" id="scaleR" min="25" max="90" step="1"><span class="val" id="scaleV"></span>
+        </div>
+        <div class="row"><span class="lbl">气泡</span>
+          <input type="range" id="bubbleR" min="60" max="200" step="2"><span class="val" id="bubbleV"></span>
+        </div>
+        <label class="chk"><input type="checkbox" data-chk="bubble"><i></i>显示气泡</label>
+        <div class="row"><span class="lbl">气泡位置</span>
+          <div class="seg" data-key="bubblePos">
+            <button data-v="above">人物上方</button><button data-v="center">人物中间</button>
+          </div>
+        </div>
+        <label class="chk"><input type="checkbox" data-chk="mirror"><i></i>左右镜像</label>
+        <label class="chk"><input type="checkbox" data-chk="plate"><i></i>硬件挂牌</label>
+      </div>
+    </div>
+
+    <!-- 互动 -->
+    <div class="page" data-p="2">
+      <div class="card">
+        <div class="row"><span class="lbl">帧率</span>
+          <div class="seg" data-key="fps">
+            <button data-v="120">120</button><button data-v="90">90</button><button data-v="60">60</button>
+          </div>
+        </div>
+        <div class="row"><span class="lbl">动画速度</span>
+          <div class="seg" data-key="animRate">
+            <button data-v="0">慢</button><button data-v="1">正常</button><button data-v="2">原速</button>
+          </div>
+        </div>
+        <div class="row"><span class="lbl">情绪</span>
+          <div class="seg" data-key="mood">
+            <button data-v="idle">普通</button><button data-v="sad">难过</button><button data-v="think">思考</button>
+          </div>
+        </div>
+        <div class="row"><span class="lbl">摆动</span>
+          <div class="seg" data-key="swaySpeed">
+            <button data-v="0">慢</button><button data-v="1">中</button><button data-v="2">快</button>
+          </div>
+        </div>
+        <label class="chk"><input type="checkbox" data-chk="follow"><i></i>视线跟随鼠标</label>
+        <label class="chk"><input type="checkbox" data-chk="dance"><i></i>跟随音乐摆动</label>
+        <label class="chk"><input type="checkbox" data-chk="idleActs"><i></i>待机时做小动作</label>
+        <label class="chk"><input type="checkbox" data-chk="through"><i></i>鼠标穿透（Ctrl+Alt+F9）</label>
+        <label class="chk"><input type="checkbox" data-chk="top"><i></i>窗口置顶</label>
+      </div>
+    </div>
+
+    <!-- 声音 -->
+    <div class="page" data-p="3">
+      <div class="card">
+        <div class="row"><span class="lbl">音量</span>
+          <input type="range" id="volR" min="0" max="100" step="1"><span class="val" id="volV"></span>
+        </div>
+        <div class="row"><span class="lbl">语音</span>
+          <div class="seg" data-key="lang">
+            <button data-v="zh">中文</button><button data-v="ja">日本語</button>
+          </div>
+        </div>
+        <div class="note">台词和语音都来自素材包里的原始录音，切语言只换音轨，字幕还是中文。</div>
+      </div>
+    </div>
+
+    <!-- 提醒 -->
+    <div class="page" data-p="4">
+      <div class="card">
+        <div class="row">
+          <input type="time" id="aTime" value="08:00">
+          <input type="text" id="aNote" placeholder="备注，如：吃药" style="flex:1">
+        </div>
+        <div class="row">
+          <label class="chk" style="margin:0"><input type="checkbox" id="aDaily" checked><i></i>每天重复</label>
+          <span style="flex:1"></span>
+          <button class="btn" id="aAdd">添加</button>
+        </div>
+        <div id="alarms"></div>
+      </div>
+    </div>
+
+    <!-- 天气 -->
+    <div class="page" data-p="5">
+      <div class="card">
+        <div class="row"><span class="lbl">城市</span>
+          <input type="text" id="city" placeholder="城市，如：泉州" style="flex:1">
+        </div>
+        <label class="chk"><input type="checkbox" data-chk="weather"><i></i>每日启动播报</label>
+        <label class="chk"><input type="checkbox" data-chk="weatherSpeak"><i></i>语音朗读</label>
+        <div class="row"><span style="flex:1"></span><button class="btn" id="wNow">立刻播一次</button></div>
+        <div class="note">数据来自 wttr.in，每天只拉一次；拉不到就安静地跳过，不打扰你。</div>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="watermark">CLOSURE · R.I.</div>
+
+<script>
+let cfg = null;
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+
+// ── 导航 ──
+$$('#nav button').forEach((b) => {
+  b.onclick = () => {
+    $$('#nav button').forEach((x) => x.classList.toggle('on', x === b));
+    $$('.page').forEach((p) => p.classList.toggle('on', p.dataset.p === b.dataset.p));
+  };
+});
+
+$('#close').onclick = () => window.pet.panelClose();
+
+// ── 分段控件 ──
+function paintSeg(key) {
+  $$(`.seg[data-key="${key}"] button`).forEach((b) => {
+    b.classList.toggle('on', String(cfg[key]) === b.dataset.v);
+  });
+}
+
+$$('.seg').forEach((seg) => {
+  seg.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const key = seg.dataset.key;
+    let v = b.dataset.v;
+    if (key === 'fps' || key === 'roamSpeed' || key === 'swaySpeed') v = Number(v);
+    if (key === 'form') { apply('form', v); return; }
+    if (key === 'mood') { window.pet.setMood(v); cfg.mood = v; paintSeg(key); return; }
+    apply(key, v);
+  });
+});
+
+// ── 勾选 ──
+$$('[data-chk]').forEach((cb) => {
+  cb.addEventListener('change', () => apply(cb.dataset.chk, cb.checked));
+});
+
+// ── 滑条 ──
+$('#scaleR').addEventListener('input', (e) => {
+  const v = Number(e.target.value);
+  $('#scaleV').textContent = v + '%';
+});
+$('#scaleR').addEventListener('change', (e) => {
+  const v = Number(e.target.value) / 100;
+  cfg.scale = v;
+  window.pet.setScale(v);
+});
+
+$('#bubbleR').addEventListener('input', (e) => {
+  $('#bubbleV').textContent = e.target.value;
+});
+$('#bubbleR').addEventListener('change', (e) => apply('bubbleScale', Number(e.target.value)));
+
+$('#volR').addEventListener('input', (e) => {
+  $('#volV').textContent = e.target.value;
+});
+$('#volR').addEventListener('change', (e) => apply('volume', Number(e.target.value)));
+
+async function apply(key, v) {
+  cfg[key] = v;
+  await window.pet.setCfg(key, v);
+  if (key === 'form') { paintSeg('form'); return; }
+  if (key === 'top' || key === 'through') { /* 主进程处理 */ }
+  paintSeg(key);
+  if (key === 'volume') {
+    // 立刻让主窗口重新读音量（下次播报生效）
+  }
+}
+
+// ── 闹钟 ──
+function renderAlarms() {
+  const box = $('#alarms');
+  const list = cfg.alarms || [];
+  if (!list.length) { box.innerHTML = '<div class="empty">还没有闹钟</div>'; return; }
+  box.innerHTML = list.map((a, i) => `
+    <div class="al">
+      <span class="tm">${a.t}</span>
+      <span class="tx">${(a.text || '时间到了').replace(/[<>&]/g, '')}</span>
+      <span class="dy">${a.daily ? '每天' : '一次'}</span>
+      <span class="x" data-i="${i}">✕</span>
+    </div>`).join('');
+  $$('#alarms .x').forEach((x) => {
+    x.onclick = async () => {
+      const i = Number(x.dataset.i);
+      cfg.alarms.splice(i, 1);
+      await window.pet.setCfg('alarms', cfg.alarms);
+      renderAlarms();
+    };
+  });
+}
+
+$('#aAdd').onclick = async () => {
+  const t = $('#aTime').value || '08:00';
+  const text = $('#aNote').value.trim() || '时间到了';
+  cfg.alarms = cfg.alarms || [];
+  cfg.alarms.push({ t, text, daily: $('#aDaily').checked, enabled: true, last: '' });
+  await window.pet.setCfg('alarms', cfg.alarms);
+  $('#aNote').value = '';
+  renderAlarms();
+  setStatus('闹钟已加：' + t + ' ' + text, 4000);
+};
+
+// ── 天气 ──
+$('#city').addEventListener('change', (e) => apply('city', e.target.value.trim() || '泉州'));
+$('#wNow').onclick = () => window.pet.weatherNow();
+
+// ── 状态栏 ──
+let statusLock = 0;
+function setStatus(s, hold) {
+  $('#status').textContent = s;
+  if (hold) statusLock = Date.now() + hold;
+}
+window.setPanelStatus = setStatus;
+
+// ── 初始化 ──
+(async () => {
+  const r = await window.pet.getCfg();
+  cfg = r.cfg || {};
+  cfg.alarms = cfg.alarms || [];
+
+  $('#scaleR').value = Math.round((cfg.scale || 0.4) * 100);
+  $('#scaleV').textContent = Math.round((cfg.scale || 0.4) * 100) + '%';
+  $('#bubbleR').value = cfg.bubbleScale ?? 100;
+  $('#bubbleV').textContent = cfg.bubbleScale ?? 100;
+  $('#volR').value = cfg.volume ?? 70;
+  $('#volV').textContent = cfg.volume ?? 70;
+  $('#city').value = cfg.city || '泉州';
+
+  ['form', 'roamSpeed', 'bubblePos', 'fps', 'animRate', 'swaySpeed', 'lang'].forEach(paintSeg);
+
+  $$('[data-chk]').forEach((cb) => { cb.checked = !!cfg[cb.dataset.chk]; });
+
+  renderAlarms();
+  setStatus('可露希尔桌宠 · v4');
+
+  // 状态栏：形态 · 实际帧率 · 音乐采集
+  const FORM_ZH = { base: '基建小人', skin: '立绘' };
+  const tick = async () => {
+    if (Date.now() < statusLock) return;
+    const s = await window.pet.getState();
+    if (!s) return;
+    const cap = cfg.fps || 120;
+    setStatus(
+      `${FORM_ZH[s.form] || s.form} · 帧率 ${s.fps}/${cap} fps · 音乐 ${s.music ? '可用' : '不可用'}`
+    );
+  };
+  tick();
+  setInterval(tick, 1500);
+})();
+</script>
+</body>
+</html>

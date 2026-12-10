@@ -1,0 +1,93 @@
+const { app, BrowserWindow, globalShortcut, screen, ipcMain } = require('electron');
+const path = require('path');
+const fs = require('fs');
+
+let win = null;
+let passthrough = false;
+
+function createWindow() {
+  const disp = screen.getPrimaryDisplay();
+  // 物理像素 430x505，DPR 1.25 -> 344x404 DIP
+  const W = 344, H = 404;
+  const x = Math.round(disp.workArea.width - W - 120);
+  const y = Math.round(disp.workArea.height - H - 60);
+
+  win = new BrowserWindow({
+    width: W,
+    height: H,
+    x,
+    y,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    alwaysOnTop: true,
+    resizable: false,
+    hasShadow: false,
+    skipTaskbar: true,
+    roundedCorners: false,
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true,
+      preload: path.join(__dirname, 'preload.js'),
+      backgroundThrottling: false,
+      
+    },
+  });
+
+  win.setAlwaysOnTop(true, 'normal');
+  win.setIgnoreMouseEvents(false);
+  if (process.env.PT) { setTimeout(() => { win.setIgnoreMouseEvents(true, { forward: true }); }, 3000); }
+  fs.writeFileSync(path.join(__dirname, 'bounds.json'), JSON.stringify({ bounds: win.getBounds(), scale: screen.getPrimaryDisplay().scaleFactor, work: screen.getPrimaryDisplay().workArea }));
+  win.webContents.on('console-message', (_e, level, message) => {
+    console.log('[R]', message);
+  });
+  win.loadFile('index.html');
+  if (process.env.DEVTOOLS) win.webContents.openDevTools({ mode: 'detach' });
+}
+
+app.whenReady().then(() => {
+  createWindow();
+
+  // 穿透开关：Ctrl+Alt+X
+  const hkOk = globalShortcut.register('Control+Alt+X', () => {
+    passthrough = !passthrough;
+    win.setIgnoreMouseEvents(passthrough, { forward: true });
+    win.webContents.send('passthrough', passthrough);
+  });
+  const hk2 = globalShortcut.register('Control+Alt+F9', () => {});
+  fs.writeFileSync(path.join(__dirname, 'hotkey.txt'), 'X=' + hkOk + ' F9=' + hk2);
+
+  // 截图诊断：Ctrl+Alt+S
+  globalShortcut.register('Control+Alt+S', async () => {
+    const img = await win.webContents.capturePage();
+    const out = path.join(__dirname, `snap-${Date.now()}.png`);
+    fs.writeFileSync(out, img.toPNG());
+    win.webContents.send('snapped', out);
+  });
+
+  ipcMain.handle('info', () => ({
+    dpr: screen.getPrimaryDisplay().scaleFactor,
+    workArea: screen.getPrimaryDisplay().workArea,
+  }));
+
+  ipcMain.on('move', (_e, n) => { fs.appendFileSync(path.join(__dirname, 'move.log'), n + '\n'); });
+
+ipcMain.on('hit', (_e, btn) => {
+  fs.appendFileSync(path.join(__dirname, 'hit.log'), Date.now() + ' btn' + btn + '\n');
+});
+
+ipcMain.on('log', (_e, msg) => console.log('[renderer]', msg));
+
+  if (process.env.AUTOSNAP) {
+    setTimeout(async () => {
+      const img = await win.webContents.capturePage();
+      const out = path.join(__dirname, 'snap-auto.png');
+      fs.writeFileSync(out, img.toPNG());
+      console.log('SNAP_OK ' + out);
+      app.quit();
+    }, 6000);
+  }
+});
+
+app.on('will-quit', () => globalShortcut.unregisterAll());
+app.on('window-all-closed', () => app.quit());

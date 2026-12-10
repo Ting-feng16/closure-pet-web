@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: transparent; overflow: hidden;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    font-size: 12.5px; color: #ece8f2;
+    user-select: none; -webkit-user-select: none;
+  }
+  #m {
+    background: #131118; border: 1px solid #2c2734; border-radius: 8px;
+    padding: 5px 0; box-shadow: 0 10px 32px rgba(0,0,0,.55);
+  }
+  .it {
+    padding: 6px 18px 6px 12px; margin: 1px 5px; border-radius: 5px;
+    display: flex; align-items: center; gap: 8px; white-space: nowrap;
+    cursor: pointer;
+  }
+  .it:hover { background: #ff7a45; color: #16131a; }
+  .it.dis { color: #6f6a7a; cursor: default; }
+  .it.dis:hover { background: none; color: #6f6a7a; }
+  .sep { height: 1px; background: #2c2734; margin: 4px 10px; }
+  .mk { width: 11px; text-align: center; font-size: 11px; color: #ff7a45; }
+  .it:hover .mk { color: #16131a; }
+  .it .tx { flex: 1; }
+  .it .k { color: #6f6a7a; font-size: 10.5px; }
+  .it:hover .k { color: #4a2a1c; }
+</style>
+</head>
+<body>
+<div id="m"></div>
+<script>
+let items = [];
+const box = document.getElementById('m');
+
+function render() {
+  box.innerHTML = items.map((it, i) => {
+    if (it.type === 'sep') return '<div class="sep"></div>';
+    if (it.type === 'head') return `<div class="it dis"><span class="mk"></span><span class="tx">${it.label}</span></div>`;
+    const mk = it.checked ? '✓' : '';
+    const k = it.k ? `<span class="k">${it.k}</span>` : '';
+    return `<div class="it" data-i="${i}"><span class="mk">${mk}</span><span class="tx">${it.label}</span>${k}</div>`;
+  }).join('');
+}
+
+box.addEventListener('click', (e) => {
+  const el = e.target.closest('.it');
+  if (!el || el.classList.contains('dis')) return;
+  const i = Number(el.dataset.i);
+  const it = items[i];
+  if (!it || !it.id) return;
+  window.petMenu.pick(it.id);
+});
+
+window.initMenu = (list) => {
+  items = list || [];
+  render();
+  return { w: box.offsetWidth, h: box.offsetHeight };
+};
+</script>
+</body>
+</html>

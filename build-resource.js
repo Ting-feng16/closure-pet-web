@@ -1,0 +1,55 @@
+// 把 electron.exe 的图标与版本信息换成可露希尔的
+// 用法：node build-resource.js <exe路径> <ico路径>
+const fs = require('fs');
+const path = require('path');
+const ResEdit = require('resedit');
+
+const exePath = process.argv[2];
+const icoPath = process.argv[3] || path.join(__dirname, 'assets', 'res', 'app.ico');
+
+if (!exePath || !fs.existsSync(exePath)) {
+  console.error('EXE_NOT_FOUND', exePath);
+  process.exit(1);
+}
+if (!fs.existsSync(icoPath)) {
+  console.error('ICO_NOT_FOUND', icoPath);
+  process.exit(1);
+}
+
+const data = fs.readFileSync(exePath);
+const exe = ResEdit.NtExecutable.from(data, { ignoreCert: true });
+const res = ResEdit.NtExecutableResource.from(exe);
+
+// ── 图标 ──
+const iconFile = ResEdit.Data.IconFile.from(fs.readFileSync(icoPath));
+ResEdit.Resource.IconGroupEntry.replaceIconsForResource(
+  res.entries,
+  1,
+  1033,
+  iconFile.icons.map((i) => i.data)
+);
+
+// ── 版本信息 ──
+const viList = ResEdit.Resource.VersionInfo.fromEntries(res.entries);
+const vi = viList[0];
+if (vi) {
+  vi.setFileVersion(4, 0, 0, 0);
+  vi.setProductVersion(4, 0, 0, 0);
+  const lang = 1033;
+  vi.removeStringValue(lang, 'OriginalFilename');
+  vi.setStringValues({ lang, codepage: 1200 }, {
+    CompanyName: 'Closure · R.I.',
+    FileDescription: '可露希尔桌宠',
+    FileVersion: '4.0.0',
+    InternalName: 'closure-pet',
+    LegalCopyright: '© 2026 可露希尔桌宠',
+    OriginalFilename: '可露希尔桌宠.exe',
+    ProductName: '可露希尔桌宠',
+    ProductVersion: '4.0.0',
+  });
+  vi.outputToResourceEntries(res.entries);
+}
+
+res.outputResource(exe);
+fs.writeFileSync(exePath, Buffer.from(exe.generate()));
+console.log('RES_OK', path.basename(exePath));

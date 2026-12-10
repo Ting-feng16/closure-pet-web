@@ -1,0 +1,23 @@
+node_modules/
+dist/
+_orig_anim/
+
+# 日志与调试产物
+*.log
+fixlog*.txt
+buildlog*.txt
+diag-*.png
+snap-s*.png
+burst-*.png
+seq/
+cmp/
+full.png
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 系统
+Thumbs.db
+desktop.ini
+.DS_Store

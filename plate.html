@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  #c { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const FONT = 'ArkPixel12';
+const CH = 5, GAP = 10, SEG_GAP = 6, PADX = 8, PADY = 4;
+
+let fontReady = false;
+const ready = (async () => {
+  try {
+    const f = new FontFace(FONT, 'url(assets/fonts/ArkPixel12.ttf)');
+    await f.load();
+    document.fonts.add(f);
+  } catch (e) { console.log('font fail', e && e.message); }
+  fontReady = true;
+})();
+window.bootReady = ready;
+
+function oct(ctx, x, y, w, h, ch) {
+  ctx.beginPath();
+  ctx.moveTo(x + ch, y);
+  ctx.lineTo(x + w - ch, y);
+  ctx.lineTo(x + w, y + ch);
+  ctx.lineTo(x + w, y + h - ch);
+  ctx.lineTo(x + w - ch, y + h);
+  ctx.lineTo(x + ch, y + h);
+  ctx.lineTo(x, y + h - ch);
+  ctx.lineTo(x, y + ch);
+  ctx.closePath();
+}
+
+function octInset(ctx, x, y, w, h, ch, ..._unused) {
+  oct(ctx, x, y, w, h, ch);
+}
+
+function draw(segs) {
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  ctx.font = '12px ' + FONT;
+  ctx.textBaseline = 'middle';
+
+  const widths = segs.map((s) => 6 + SEG_GAP + ctx.measureText(s.name + ' ' + s.val).width);
+  const base = widths.reduce((a, b) => a + b, 0) + GAP * Math.max(0, segs.length - 1);
+  const w = Math.round(base + PADX * 2 + 4);
+  const h = Math.round(12) + PADY * 2 + 2;
+
+  cv.width = Math.round((w + 6) * dpr);
+  cv.height = Math.round((h + 6) * dpr);
+  cv.style.width = (w + 6) + 'px';
+  cv.style.height = (h + 6) + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w + 6, h + 6);
+
+  // 硬阴影
+  oct(ctx, 4, 4, w, h, CH);
+  ctx.fillStyle = '#0b0610';
+  ctx.fill();
+
+  // 外框
+  oct(ctx, 0, 0, w, h, CH);
+  ctx.fillStyle = '#7a3fa0';
+  ctx.fill();
+
+  // 内底
+  ctx.beginPath();
+  ctx.moveTo(CH - 1, 2);
+  ctx.lineTo(w - CH + 1, 2);
+  ctx.lineTo(w - 2, CH - 1);
+  ctx.lineTo(w - 2, h - CH + 1);
+  ctx.lineTo(w - CH + 1, h - 2);
+  ctx.lineTo(CH - 1, h - 2);
+  ctx.lineTo(2, h - CH + 1);
+  ctx.lineTo(2, CH - 1);
+  ctx.closePath();
+  ctx.fillStyle = '#24112f';
+  ctx.fill();
+
+  let x = PADX;
+  segs.forEach((s, i) => {
+    ctx.fillStyle = s.level;
+    ctx.fillRect(x, (h - 6) / 2, 6, 6);
+    x += 6 + SEG_GAP;
+    ctx.fillStyle = '#f4e7c3';
+    const head = s.name + ' ';
+    ctx.fillText(head, x, Math.round(h / 2));
+    x += ctx.measureText(head).width;
+    ctx.fillStyle = s.color;
+    ctx.fillText(s.val, x, Math.round(h / 2));
+    x += ctx.measureText(s.val).width + GAP;
+    void i;
+  });
+
+  return { w: w + 6, h: h + 6 };
+}
+
+window.renderPlate = async (segs) => {
+  await ready;
+  return draw(segs || []);
+};
+</script>
+</body>
+</html>

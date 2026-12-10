@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face {
+    font-family: ArkPixel;
+    src: url('assets/fonts/ArkPixel12.ttf') format('truetype');
+    font-display: block;
+  }
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+const INK = '#20232a';
+
+function factor(cfg) {
+  const bs = Math.max(50, Math.min(200, Number(cfg.bubbleScale ?? 100)));
+  let f = bs / 100;
+  // 气泡跟着桌宠大小走一点，免得小人配巨幅字
+  const s = Number(cfg.scale || 0.40);
+  f *= Math.max(0.85, Math.min(1.5, 0.55 + 0.45 * (s / 0.40)));
+  return f;
+}
+
+function polyPath(w, h, tailX, tailUp, cc, tw, th) {
+  const p = new Path2D();
+  const pts = [];
+  if (th <= 0) {
+    pts.push([cc, 0], [w - cc, 0], [w - cc, cc], [w, cc], [w, h - cc], [w - cc, h - cc],
+             [w - cc, h], [cc, h], [cc, h - cc], [0, h - cc], [0, cc]);
+  } else if (!tailUp) {
+    const body = h - th;
+    pts.push([cc, 0], [w - cc, 0], [w - cc, cc], [w, cc], [w, body - cc], [w - cc, body - cc],
+             [w - cc, body], [tailX + tw, body], [tailX + tw, h], [tailX, h],
+             [tailX, body], [cc, body], [cc, body - cc], [0, body - cc], [0, cc]);
+  } else {
+    const top = th;
+    pts.push([cc, top], [tailX, top], [tailX, 0], [tailX + tw, 0], [tailX + tw, top],
+             [w - cc, top], [w - cc, top + cc], [w, top + cc], [w, h - cc], [w - cc, h - cc],
+             [w - cc, h], [cc, h], [cc, h - cc], [0, h - cc], [0, top + cc], [cc, top + cc]);
+  }
+  p.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) p.lineTo(pts[i][0], pts[i][1]);
+  p.closePath();
+  return p;
+}
+
+// 逐字换行（按像素宽度），并把标点收到上一行末尾
+function wrapText(text, maxW, font) {
+  ctx.font = font;
+  const out = [];
+  for (const seg of String(text).split('\n')) {
+    if (ctx.measureText(seg).width <= maxW) { out.push(seg); continue; }
+    let cur = '';
+    for (const ch of seg) {
+      if (cur && ctx.measureText(cur + ch).width > maxW) { out.push(cur); cur = ch; }
+      else cur += ch;
+    }
+    if (cur) out.push(cur);
+  }
+  const marks = '，。！？、；：）】」』”’…～';
+  for (let i = out.length - 1; i > 0; i--) {
+    if (out[i] && marks.includes(out[i][0])) {
+      out[i - 1] += out[i][0];
+      out[i] = out[i].slice(1);
+    }
+  }
+  const r = out.filter(l => l.length);
+  return r.length ? r : [''];
+}
+
+// 第一步：只测量，返回气泡逻辑尺寸
+function measure(p) {
+  const dpr = window.devicePixelRatio || 1;
+  const cfg = p.cfg || {};
+  const center = (cfg.bubblePos || 'above') === 'center';
+  const petW = p.petW || 0, petH = p.petH || 0;
+  const screenW = p.screenW || 1920;
+  const tailOn = !center;
+  let boost = center ? 0.74 : 1.0;
+  let w = 0, h = 0, px = 12, lineH = 16, padPx = 6, cc = 3, tw = 7, th = 5, lines = [''];
+
+  for (let it = 0; it < 4; it++) {
+    const f = factor(cfg) * boost;
+    // 字号取 12（字体设计尺寸）的整数倍，像素字落在整格上才锐利
+    px = 12 * Math.max(1, Math.round(24 * f * dpr / 12.0));
+    const u = px / 24.0;
+    lineH = px + Math.max(2, Math.round(6 * u));
+    padPx = Math.max(2, Math.round(12 * u));
+    cc = Math.max(2, Math.round(6 * u));
+    tw = Math.max(6, Math.round(14 * u));
+    th = tailOn ? Math.max(4, Math.round(10 * u)) : 0;
+    let cap = 420 * u;
+    if (center && petW) cap = Math.min(cap, petW * dpr * 0.58);
+    if (petW && cfg.form === 'base') cap = Math.min(cap, petW * dpr * 0.94);
+    const maxW = Math.min(Math.round(cap), Math.max(60, Math.round(screenW * dpr) - 80));
+    const font = `${px}px ArkPixel, monospace`;
+    lines = wrapText(p.text, maxW, font);
+    ctx.font = font;
+    let widest = 0;
+    for (const l of lines) widest = Math.max(widest, ctx.measureText(l).width);
+    w = Math.ceil(widest) + padPx * 2 + 4;
+    h = lineH * lines.length + padPx * 2 + th + 2;
+    w += (-w) % 2;
+    h += (-h) % 2;
+    if (center && petH && h > petH * dpr * 0.46) { boost *= 0.82; continue; }
+    if (!center && cfg.form === 'base' && petH && h > petH * dpr * 0.72) { boost *= 0.82; continue; }
+    break;
+  }
+
+  return {
+    w: Math.round((w + 6) / dpr), h: Math.round((h + 6) / dpr),
+    physW: w, physH: h, px, lineH, padPx, cc, tw, th, lines, dpr, center,
+  };
+}
+
+// 第二步：真正绘制（tailX 由主进程按落点算好传进来）
+function draw(p) {
+  const m = measure(p);
+  const dpr = m.dpr;
+  const { physW: w, physH: h, px, lineH, padPx, cc, tw, th, lines } = m;
+
+  c.width = w + 6;
+  c.height = h + 6;
+  c.style.width = ((w + 6) / dpr) + 'px';
+  c.style.height = ((h + 6) / dpr) + 'px';
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  const u = px / 24.0;
+  const sh = Math.max(2, Math.round(3 * u));
+  const penW = Math.max(2, Math.round(2 * u));
+
+  let tailX = Math.round(p.tailX || 0);
+  tailX = Math.min(Math.max(8, tailX - Math.floor(tw / 2)), Math.max(8, w - tw - 8));
+  const tailUp = !!p.tailUp;
+
+  const poly = polyPath(w, h, tailX, tailUp, cc, tw, th);
+
+  // 硬阴影
+  ctx.save();
+  ctx.translate(sh, sh);
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.fill(poly);
+  ctx.restore();
+
+  // 白底 + 2px 描边
+  ctx.fillStyle = '#ffffff';
+  ctx.fill(poly);
+  ctx.lineWidth = penW;
+  ctx.lineJoin = 'miter';
+  ctx.lineCap = 'butt';
+  ctx.strokeStyle = INK;
+  ctx.stroke(poly);
+
+  // 文字
+  ctx.font = `${px}px ArkPixel, monospace`;
+  ctx.fillStyle = INK;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  const y0 = (tailUp ? th : 0) + padPx;
+  for (let i = 0; i < lines.length; i++) {
+    ctx.fillText(lines[i], padPx + penW, y0 + i * lineH + lineH / 2);
+  }
+
+  return { w: m.w, h: m.h };
+}
+
+window.draw = draw;
+window.measure = measure;
+window.bootReady = document.fonts.ready.then(() => document.fonts.load('12px ArkPixel')).then(() => 1);
+</script>
+</body>
+</html>
