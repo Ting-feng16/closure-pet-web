@@ -36,4 +36,12 @@ contextBridge.exposeInMainWorld('pet', {
   onAnchor: (cb) => ipcRenderer.on('anchor', (_e, v) => cb(v)),
   reportState: (s) => ipcRenderer.send('state:set', s),
   getState: () => ipcRenderer.invoke('state:get'),
+  onAiState: (cb) => ipcRenderer.on('ai:state', (_e, v) => cb(v)),
+  chatOpen: () => ipcRenderer.invoke('chat:open'),
+  aiCfg: () => ipcRenderer.invoke('ai:cfg'),
+  aiSave: (patch) => ipcRenderer.invoke('ai:save', patch),
+  aiKeySet: (id, key) => ipcRenderer.invoke('ai:key:set', id, key),
+  aiTest: (p) => ipcRenderer.invoke('ai:test', p),
+  aiMemoryClear: () => ipcRenderer.invoke('ai:memory:clear'),
+  aiUsage: () => ipcRenderer.invoke('ai:usage'),
 });

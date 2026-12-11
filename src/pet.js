@@ -511,11 +511,23 @@ window.addEventListener('mousemove', (e) => {
   window.pet.move(posX, posY);
 });
 
+let pendingClick = null;
+
 window.addEventListener('mouseup', () => {
   if (!dragging) return;
   dragging = false;
   if (movedPixels < 4) {
-    onPetClick();
+    if ((cfg.dblClickAction || 'panel') === 'chat') {
+      if (pendingClick) {
+        clearTimeout(pendingClick);
+        pendingClick = null;
+        window.pet.chatOpen();
+      } else {
+        pendingClick = setTimeout(() => { pendingClick = null; onPetClick(); }, 230);
+      }
+    } else {
+      onPetClick();
+    }
   } else {
     // 松手时判断落点：脚踩在窗口上沿就站上去，落在窗口里面就坐下
     window.pet.perch().then(() => window.pet.pos()).then((p) => {
@@ -687,6 +699,10 @@ function scheduleChatter() {
     if (!c) return;
     if (c.type === 'mood') setMood(c.v);
     if (c.type === 'through') { cfg.through = !!c.v; }
+  });
+  window.pet.onAiState((v) => {
+    if (v === 'thinking') setMood('think');
+    else if (v === 'idle') setMood('idle');
   });
   window.pet.onResized((ns) => {
     if (!ns) return;

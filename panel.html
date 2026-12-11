@@ -107,6 +107,21 @@
     position: fixed; right: 10px; bottom: 6px; font-size: 10px;
     color: #2f2a3c; letter-spacing: .12em; pointer-events: none;
   }
+.sel, .inp, .ta {
+    flex: 1; min-width: 0; background: #221e2c; border: 1px solid #2c2734;
+    color: #ece8f2; border-radius: 5px; padding: 0 7px; height: 26px;
+    font-size: 11.5px; font-family: inherit; outline: none;
+    user-select: text; -webkit-user-select: text;
+  }
+  .sel:focus, .inp:focus, .ta:focus { border-color: #ff7a45; }
+  .ta { height: 76px; padding: 7px; resize: none; line-height: 1.5; }
+  .mini {
+    height: 26px; padding: 0 9px; border-radius: 5px; background: #221e2c;
+    border: 1px solid #2c2734; color: #d9d3e4; cursor: pointer;
+    font-size: 11.5px; font-family: inherit; flex: none;
+  }
+  .mini:hover { border-color: #ff7a45; color: #fff; }
+  .mini.wide { flex: 1; }
 </style>
 </head>
 <body>
@@ -125,6 +140,7 @@
     <button data-p="3">声音</button>
     <button data-p="4">提醒</button>
     <button data-p="5">天气</button>
+    <button data-p="6">AI</button>
   </nav>
   <main id="pages">
     <!-- 形态 -->
@@ -238,6 +254,56 @@
         <label class="chk"><input type="checkbox" data-chk="weatherSpeak"><i></i>语音朗读</label>
         <div class="row"><span style="flex:1"></span><button class="btn" id="wNow">立刻播一次</button></div>
         <div class="note">数据来自 wttr.in，每天只拉一次；拉不到就安静地跳过，不打扰你。</div>
+      </div>
+    </div>
+
+    <!-- AI -->
+    <div class="page" data-p="6">
+      <div class="card">
+        <div class="row"><span class="lbl">服务商</span>
+          <select id="aiTpl" class="sel"></select>
+        </div>
+        <div class="row"><span class="lbl">Base URL</span>
+          <input id="aiBase" class="inp" type="text" placeholder="https://api.deepseek.com/v1" spellcheck="false">
+        </div>
+        <div class="row"><span class="lbl">API Key</span>
+          <input id="aiKey" class="inp" type="password" placeholder="sk-..." spellcheck="false">
+          <button class="mini" id="aiKeySave">存</button>
+        </div>
+        <div class="row"><span class="lbl">模型</span>
+          <input id="aiModel" class="inp" type="text" placeholder="deepseek-chat" spellcheck="false">
+        </div>
+        <div class="row">
+          <button class="mini wide" id="aiTest">测试连接</button>
+          <button class="mini wide" id="aiChatOpen">打开对话</button>
+        </div>
+        <div class="note" id="aiTestMsg">Key 用系统加密存在本机（DPAPI），不写进 config.json，也不会传到别处。</div>
+      </div>
+
+      <div class="card">
+        <div class="row"><span class="lbl">温度</span>
+          <input type="range" id="aiTemp" min="0" max="150" step="5"><span class="val" id="aiTempV"></span>
+        </div>
+        <div class="row"><span class="lbl">回复上限</span>
+          <input type="range" id="aiMax" min="128" max="2048" step="64"><span class="val" id="aiMaxV"></span>
+        </div>
+        <label class="chk"><input type="checkbox" id="aiMirror"><i></i>回复同时显示在气泡里</label>
+        <label class="chk"><input type="checkbox" id="aiMemory"><i></i>记住之前聊过的内容</label>
+        <div class="row">
+          <button class="mini wide" id="aiSaveProf">保存设置</button>
+          <button class="mini wide" id="aiClearMem">清空记忆</button>
+        </div>
+        <div class="note" id="aiUsage"></div>
+      </div>
+
+      <div class="card">
+        <div class="row"><span class="lbl" style="width:auto">自定义人设</span></div>
+        <textarea id="aiPersona" class="ta" placeholder="留空则用可露希尔默认人设。想换成自己的角色，就在这里写。"></textarea>
+        <div class="row">
+          <button class="mini wide" id="aiPersonaSave">保存人设</button>
+          <button class="mini wide" id="aiResetPersona">恢复默认</button>
+        </div>
+        <div class="note">支持占位符：{{time}} 当前时间、{{weather}} 天气、{{state}} 桌宠形态。</div>
       </div>
     </div>
   </main>
@@ -397,6 +463,128 @@ window.setPanelStatus = setStatus;
   tick();
   setInterval(tick, 1500);
 })();
+
+// ───────── AI 设置 ─────────
+let AIState = null;
+const aiTplEl = $('#aiTpl');
+const aiBaseEl = $('#aiBase');
+const aiKeyEl = $('#aiKey');
+const aiModelEl = $('#aiModel');
+const aiMsgEl = $('#aiTestMsg');
+
+function aiMsg(text, kind) {
+  aiMsgEl.textContent = text;
+  aiMsgEl.style.color = kind === 'ok' ? '#5ec27a' : kind === 'err' ? '#ff5c6c' : '#6f6a7a';
+}
+
+async function loadAi() {
+  try { AIState = await window.pet.aiCfg(); } catch (_) { return; }
+  const ai = (AIState && AIState.ai) || {};
+  const tpls = (AIState && AIState.templates) || [];
+  aiTplEl.innerHTML = tpls.map((t) => `<option value="${t.id}">${t.name}</option>`).join('');
+  const list = ai.profiles || [];
+  const act = list.find((p) => p.id === ai.activeProfile) || list[0];
+  if (act) {
+    aiTplEl.value = act.id;
+    aiBaseEl.value = act.baseUrl || '';
+    aiModelEl.value = act.model || '';
+    aiKeyEl.value = '';
+    aiKeyEl.placeholder = act.hasKey ? '已保存，留空则不修改' : 'sk-...';
+    const temp = typeof act.temperature === 'number' ? act.temperature : 0.8;
+    $('#aiTemp').value = Math.round(temp * 100);
+    $('#aiTempV').textContent = temp.toFixed(2);
+    const mx = act.maxTokens || 512;
+    $('#aiMax').value = mx;
+    $('#aiMaxV').textContent = mx;
+  }
+  $('#aiMirror').checked = !(ai.window && ai.window.bubbleMirror === false);
+  $('#aiMemory').checked = !(ai.persona && ai.persona.memory === false);
+  $('#aiPersona').value = (ai.persona && ai.persona.custom) || '';
+  const u = (AIState && AIState.usage) || {};
+  $('#aiUsage').textContent = `已聊 ${u.calls || 0} 次 · 累计约 ${(u.prompt || 0) + (u.completion || 0)} tokens`;
+}
+
+aiTplEl.addEventListener('change', () => {
+  const t = ((AIState && AIState.templates) || []).find((x) => x.id === aiTplEl.value);
+  if (!t) return;
+  if (t.baseUrl) aiBaseEl.value = t.baseUrl;
+  if (t.model) aiModelEl.value = t.model;
+  aiMsg(t.note || '', '');
+});
+
+async function saveKey() {
+  const k = aiKeyEl.value.trim();
+  if (!k) { aiMsg('先输入 Key 再保存', 'err'); return; }
+  await window.pet.aiKeySet(aiTplEl.value, k);
+  aiKeyEl.value = '';
+  aiKeyEl.placeholder = '已保存，留空则不修改';
+  aiMsg('Key 已加密保存', 'ok');
+}
+
+$('#aiKeySave').onclick = saveKey;
+
+$('#aiTemp').addEventListener('input', (e) => { $('#aiTempV').textContent = (e.target.value / 100).toFixed(2); });
+$('#aiMax').addEventListener('input', (e) => { $('#aiMaxV').textContent = e.target.value; });
+
+async function saveAiProfiles() {
+  const ai = (AIState && AIState.ai) || {};
+  const list = JSON.parse(JSON.stringify(ai.profiles || []));
+  const id = aiTplEl.value || 'custom';
+  const tpl = ((AIState && AIState.templates) || []).find((t) => t.id === id) || { name: id };
+  let p = list.find((x) => x.id === id);
+  if (!p) { p = { id, name: tpl.name || id }; list.push(p); }
+  p.baseUrl = aiBaseEl.value.trim();
+  p.model = aiModelEl.value.trim();
+  p.temperature = Number($('#aiTemp').value) / 100;
+  p.maxTokens = Number($('#aiMax').value);
+  await window.pet.aiSave({ profiles: list, activeProfile: id });
+  AIState = await window.pet.aiCfg();
+}
+
+$('#aiSaveProf').onclick = async () => {
+  await saveAiProfiles();
+  await window.pet.aiSave({
+    window: { bubbleMirror: $('#aiMirror').checked },
+    persona: { custom: $('#aiPersona').value, memory: $('#aiMemory').checked },
+  });
+  AIState = await window.pet.aiCfg();
+  aiMsg('设置已保存', 'ok');
+};
+
+$('#aiTest').onclick = async () => {
+  aiMsg('测试中…', '');
+  await saveAiProfiles();
+  const r = await window.pet.aiTest({
+    id: aiTplEl.value,
+    baseUrl: aiBaseEl.value.trim(),
+    model: aiModelEl.value.trim(),
+  });
+  if (r && r.ok) {
+    aiMsg('连通正常' + (r.reply ? '：' + r.reply : ''), 'ok');
+  } else {
+    aiMsg('失败：' + ((r && r.error) || '未知'), 'err');
+  }
+};
+
+$('#aiClearMem').onclick = async () => {
+  await window.pet.aiMemoryClear();
+  aiMsg('记忆已清空', 'ok');
+};
+
+$('#aiPersonaSave').onclick = async () => {
+  await window.pet.aiSave({ persona: { custom: $('#aiPersona').value, memory: $('#aiMemory').checked } });
+  aiMsg('人设已保存', 'ok');
+};
+
+$('#aiResetPersona').onclick = async () => {
+  $('#aiPersona').value = '';
+  await window.pet.aiSave({ persona: { custom: '', memory: $('#aiMemory').checked } });
+  aiMsg('已恢复默认可露希尔人设', 'ok');
+};
+
+$('#aiChatOpen').onclick = () => window.pet.chatOpen();
+
+loadAi();
 </script>
 </body>
 </html>

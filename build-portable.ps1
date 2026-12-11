@@ -16,9 +16,10 @@ Remove-Item (Join-Path $OUT "resources\default_app.asar") -ErrorAction SilentlyC
 Remove-Item (Join-Path $OUT "debug.log") -ErrorAction SilentlyContinue
 
 # 2) 应用代码
-$files = @("main.js","preload.js","update-preload.js","menu-preload.js","index.html","bubble.html","panel.html","update.html","menu.html","plate.html","package.json","version.json","winprobe.ps1")
+$files = @("main.js","preload.js","update-preload.js","menu-preload.js","chat-preload.js","index.html","bubble.html","chat.html","panel.html","update.html","menu.html","plate.html","package.json","version.json","winprobe.ps1")
 foreach ($f in $files) { Copy-Item (Join-Path $APP $f) $APPDIR -Force }
 Copy-Item (Join-Path $APP "src") $APPDIR -Recurse -Force
+Copy-Item (Join-Path $APP "ai") $APPDIR -Recurse -Force
 Copy-Item (Join-Path $APP "assets") $APPDIR -Recurse -Force
 
 # 3) 去掉开发态字段，保留 name/version 供 app.getVersion 用
@@ -26,7 +27,7 @@ $pkg = Get-Content (Join-Path $APPDIR "package.json") -Raw | ConvertFrom-Json
 $newPkg = [ordered]@{
   name = "closure-pet-web"
   productName = "可露希尔桌宠"
-  version = "4.1.0"
+  version = "4.2.0"
   description = "可露希尔桌宠 · Electron 版"
   main = "main.js"
 }

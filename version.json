@@ -1,6 +1,6 @@
 {
-  "latest": "4.1.0",
-  "date": "2026-12-10",
+  "latest": "4.2.0",
+  "date": "2026-12-11",
   "url": "https://ting-feng16.github.io/closure-pet-web/",
-  "notes": "· 底层改用 Electron 重写，动画改走 ImageDecoder 逐帧解码，120fps 不再掉帧\n· 气泡换成独立透明窗口，长台词不再被窗口边界裁掉\n· 修好了走一帧窗口宽度就涨 1px 的老毛病\n· 新增控制面板（形态 / 外观 / 互动 / 声音 / 提醒 / 天气）"
+  "notes": "· 新增 AI 对话：自己填 Base URL / API Key / 模型名，可接 DeepSeek、Kimi、智谱、通义、硅基流动、火山方舟、Ollama、LM Studio 等任意 OpenAI 兼容服务\n· 三种入口：桌宠右键「和可露希尔说话」、托盘菜单、Ctrl+Alt+C\n· 流式输出，回复可以只在头顶气泡里冒，也可以开完整对话窗翻历史\n· 会记住聊过的内容，聊太多自动压缩成摘要，不额外花钱\n· 人设可改，支持 {{time}} {{weather}} {{state}} 占位符\n· 一键测试连接，401 / 余额不足 / 模型不存在 / 连不上都会说明白\n· 每次回复显示 tokens 与预估花费"
 }

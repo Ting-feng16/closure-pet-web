@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>可露希尔</title>
+<style>
+  @font-face {
+    font-family: ArkPixel;
+    src: url('assets/fonts/ArkPixel12.ttf') format('truetype');
+    font-display: swap;
+  }
+  :root {
+    --bg: #141018;
+    --panel: #1c1722;
+    --line: #2e2636;
+    --ink: #e8e2ef;
+    --dim: #9a8fa8;
+    --acc: #ff7a45;
+    --ok: #5ec27a;
+    --err: #ff5c6c;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font-family: ArkPixel, "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 13px; overflow: hidden;
+  }
+  #bar {
+    -webkit-app-region: drag;
+    height: 44px; display: flex; align-items: center; gap: 8px;
+    padding: 0 12px;
+    background: linear-gradient(180deg, #201927, #161220);
+    border-bottom: 1px solid var(--line);
+  }
+  #bar .dot {
+    width: 8px; height: 8px; background: var(--acc);
+    box-shadow: 0 0 8px var(--acc);
+  }
+  #bar b { font-size: 14px; letter-spacing: 1px; }
+  #bar .tag {
+    font-size: 11px; color: var(--dim); border: 1px solid var(--line);
+    padding: 2px 6px; border-radius: 2px; max-width: 190px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .grow { flex: 1; }
+  .ico {
+    -webkit-app-region: no-drag;
+    width: 26px; height: 24px; background: transparent; color: var(--dim);
+    border: 1px solid var(--line); cursor: pointer; font-size: 12px;
+    font-family: inherit;
+  }
+  .ico:hover { color: var(--ink); border-color: var(--acc); }
+
+  #list {
+    height: calc(100% - 44px - 96px);
+    overflow-y: auto; padding: 14px 12px 6px;
+    display: flex; flex-direction: column; gap: 10px;
+    scrollbar-width: thin; scrollbar-color: #3a3044 transparent;
+  }
+  #list::-webkit-scrollbar { width: 6px; }
+  #list::-webkit-scrollbar-thumb { background: #3a3044; }
+
+  .msg { display: flex; }
+  .msg.me { justify-content: flex-end; }
+  .bub {
+    max-width: 82%; padding: 8px 10px; line-height: 1.55;
+    border: 1px solid var(--line); background: var(--panel);
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .msg.me .bub {
+    background: #2a1e14; border-color: #4a3520; color: #ffd9bf;
+  }
+  .msg.ai .bub { border-left: 2px solid var(--acc); }
+  .bub.typing::after {
+    content: '▍'; color: var(--acc); animation: bl 1s steps(2) infinite;
+  }
+  @keyframes bl { 50% { opacity: 0; } }
+
+  .hint { color: var(--dim); font-size: 11px; text-align: center; padding: 6px 0; }
+
+  #foot {
+    height: 96px; border-top: 1px solid var(--line);
+    background: #17131d; padding: 8px 10px 10px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  #status {
+    font-size: 11px; color: var(--dim); height: 14px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #status.err { color: var(--err); }
+  #status.ok { color: var(--ok); }
+  .row { display: flex; gap: 8px; align-items: flex-end; flex: 1; }
+  #in {
+    flex: 1; height: 100%; max-height: 60px; resize: none;
+    background: #100d14; color: var(--ink);
+    border: 1px solid var(--line); padding: 8px 9px;
+    font-family: inherit; font-size: 13px; line-height: 1.4;
+    outline: none;
+  }
+  #in:focus { border-color: var(--acc); }
+  #in::placeholder { color: #5f566c; }
+  #send {
+    width: 62px; height: 34px; align-self: flex-end;
+    background: var(--acc); color: #16131a; border: none;
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    cursor: pointer;
+  }
+  #send:disabled { background: #3a3044; color: #6b6277; cursor: default; }
+</style>
+</head>
+<body>
+
+<div id="bar">
+  <span class="dot"></span>
+  <b>可露希尔</b>
+  <span class="tag" id="model">—</span>
+  <span class="grow"></span>
+  <button class="ico" id="min" title="最小化">—</button>
+  <button class="ico" id="close" title="关闭">✕</button>
+</div>
+
+<div id="list">
+  <div class="hint">这里说的话会记进她的记忆里，除非你在面板里关掉</div>
+</div>
+
+<div id="foot">
+  <div id="status">就绪</div>
+  <div class="row">
+    <textarea id="in" rows="1" placeholder="和可露希尔说话…（Enter 发送，Shift+Enter 换行）"></textarea>
+    <button id="send">发送</button>
+  </div>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const list = $('#list');
+const input = $('#in');
+const sendBtn = $('#send');
+const statusEl = $('#status');
+
+let cur = null;
+let busy = false;
+let lastFocus = 0;
+
+function scrollBottom() { list.scrollTop = list.scrollHeight; }
+
+function addMsg(role, text) {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg ' + role;
+  const bub = document.createElement('div');
+  bub.className = 'bub';
+  bub.textContent = text || '';
+  wrap.appendChild(bub);
+  list.appendChild(wrap);
+  scrollBottom();
+  return bub;
+}
+
+function setStatus(text, cls) {
+  statusEl.textContent = text || '';
+  statusEl.className = cls || '';
+}
+
+async function send() {
+  const t = input.value.trim();
+  if (!t || busy) return;
+  input.value = '';
+  autoGrow();
+  busy = true;
+  sendBtn.disabled = true;
+  addMsg('me', t);
+  cur = null;
+  setStatus('正在想…');
+  const r = await window.chat.send(t);
+  busy = false;
+  sendBtn.disabled = false;
+  if (!r || !r.ok) {
+    setStatus('出错了：' + ((r && r.error) || '未知错误'), 'err');
+    if (!cur) addMsg('ai', '（' + ((r && r.error) || '没说出话来') + '）');
+  }
+}
+
+function autoGrow() {
+  input.style.height = 'auto';
+  input.style.height = Math.min(60, Math.max(34, input.scrollHeight)) + 'px';
+}
+
+input.addEventListener('input', autoGrow);
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    send();
+  }
+});
+sendBtn.addEventListener('click', send);
+$('#close').addEventListener('click', () => window.chat.close());
+$('#min').addEventListener('click', () => window.chat.minimize());
+
+window.chat.onUser((text) => {
+  // 主进程已经加过用户消息就会重复，这里只在没有对应节点时补一条
+  if (Date.now() - lastFocus < 300) return;
+  const nodes = list.querySelectorAll('.msg.me .bub');
+  if (nodes.length && nodes[nodes.length - 1].textContent === text) return;
+  addMsg('me', text);
+});
+
+window.chat.onDelta((d) => {
+  if (!cur) {
+    cur = addMsg('ai', '');
+    cur.classList.add('typing');
+  }
+  cur.textContent = d.full || '';
+  scrollBottom();
+});
+
+window.chat.onDone((d) => {
+  if (cur) {
+    cur.classList.remove('typing');
+    if (d && d.text) cur.textContent = d.text;
+  } else if (d && d.text) {
+    cur = addMsg('ai', d.text);
+  }
+  const u = (d && d.usage) || {};
+  const parts = ['完成'];
+  if (u.profile) parts.push(u.profile);
+  if (typeof u.prompt === 'number') parts.push(`输入 ${u.prompt} / 输出 ${u.completion} tokens`);
+  if (typeof u.cost === 'number') parts.push(`约 ¥${u.cost}`);
+  setStatus(parts.join(' · '), 'ok');
+  cur = null;
+  scrollBottom();
+});
+
+window.chat.onError((d) => {
+  setStatus('出错了：' + ((d && d.error) || '未知'), 'err');
+  if (cur) cur.classList.remove('typing');
+  cur = null;
+});
+
+window.chat.onFocus(() => {
+  lastFocus = Date.now();
+  input.focus();
+});
+
+(async () => {
+  try {
+    const c = await window.chat.cfg();
+    const ai = (c && c.ai) || {};
+    const list2 = ai.profiles || [];
+    const act = list2.find((p) => p.id === ai.activeProfile) || list2[0];
+    if (act) {
+      $('#model').textContent = act.name + ' · ' + act.model;
+      const local = /127\.0\.0\.1|localhost/.test(String(act.baseUrl || ''));
+      if (!act.hasKey && !local) {
+        setStatus('还没填 API Key，去控制面板 → AI 配置', 'err');
+      }
+    } else {
+      setStatus('还没有配置任何 AI 服务商', 'err');
+    }
+  } catch (_) {}
+  input.focus();
+  const now = new Date();
+  const h = now.getHours();
+  const greet = h < 6 ? '博士，这么晚还不睡？' : h < 11 ? '早啊博士，今天想干点什么？' : h < 18 ? '下午好，博士。' : '晚上好，博士。';
+  addMsg('ai', greet);
+})();
+</script>
+</body>
+</html>

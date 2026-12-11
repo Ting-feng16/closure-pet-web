@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, screen, Tray, Menu, globalShortcut, nativeImage, session, desktopCapturer } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, Tray, Menu, globalShortcut, nativeImage, session, desktopCapturer, safeStorage } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -40,6 +40,22 @@ const DEFAULTS = {
   roamSpeed: 0,
   animRate: 1,
   walkTurn: true,
+  dblClickAction: 'panel',
+  ai: {
+    enabled: true,
+    profiles: [{
+      id: 'deepseek',
+      name: 'DeepSeek',
+      baseUrl: 'https://api.deepseek.com/v1',
+      model: 'deepseek-chat',
+      temperature: 0.8,
+      maxTokens: 512,
+    }],
+    activeProfile: 'deepseek',
+    window: { bubbleMirror: true, bubbleMaxChars: 60 },
+    persona: { custom: '', memory: true },
+    hotkey: 'Control+Alt+C',
+  },
 };
 
 let cfg = { ...DEFAULTS };
@@ -51,6 +67,45 @@ try {
 function saveCfg() {
   try { fs.writeFileSync(CFG_PATH, JSON.stringify(cfg, null, 2)); return true; } catch (e) { return false; }
 }
+
+// ───────── AI：密钥加密存储 + 对话记忆 ─────────
+const AI = require('./ai');
+const AIMemory = require('./ai/memory');
+const AITemplates = require('./ai/templates');
+
+const SECRET_PATH = path.join(APP_DATA, 'secret.bin');
+const AI_MEM_PATH = path.join(APP_DATA, 'ai-memory.json');
+
+function loadSecrets() {
+  try {
+    const buf = fs.readFileSync(SECRET_PATH);
+    if (!buf || !buf.length) return {};
+    const txt = safeStorage.isEncryptionAvailable() ? safeStorage.decryptString(buf) : buf.toString('utf8');
+    return JSON.parse(txt) || {};
+  } catch (_) { return {}; }
+}
+
+function saveSecrets(obj) {
+  try {
+    const txt = JSON.stringify(obj || {});
+    const buf = safeStorage.isEncryptionAvailable()
+      ? safeStorage.encryptString(txt)
+      : Buffer.from(txt, 'utf8');
+    fs.writeFileSync(SECRET_PATH, buf);
+    return true;
+  } catch (_) { return false; }
+}
+
+// 给配置里的每个 profile 注入对应的 Key（Key 不进 config.json）
+function effectiveAiCfg() {
+  const secrets = loadSecrets();
+  const c = JSON.parse(JSON.stringify(cfg.ai || {}));
+  for (const p of (c.profiles || [])) p.apiKey = secrets[p.id] || '';
+  return c;
+}
+
+const aiMemory = new AIMemory(AI_MEM_PATH);
+let aiAbort = null;
 
 // ───────── 几何（与原版 main.py 对齐）─────────
 const BASE_DIM = { skin: [888, 748], base: [430, 505] };
@@ -360,6 +415,9 @@ function setupHotkey() {
     saveCfg();
   });
   try { fs.writeFileSync(path.join(__dirname, 'hotkey.txt'), String(ok)); } catch (_) {}
+
+  // 呼出对话
+  try { globalShortcut.register('Control+Alt+C', () => { openChat(); }); } catch (_) {}
 }
 
 function setupTray() {
@@ -370,6 +428,7 @@ function setupTray() {
   tray.setToolTip('可露希尔桌宠');
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: '显示 / 隐藏', click: () => { if (win) { win.isVisible() ? win.hide() : win.show(); } } },
+    { label: '和可露希尔说话…', click: () => openChat() },
     { label: '控制面板…', click: () => openPanel() },
     { type: 'separator' },
     { label: '立绘形态', click: () => setForm('skin') },
@@ -437,6 +496,57 @@ function setupIpc() {
 
   ipcMain.handle('panel:open', () => { openPanel(); return true; });
   ipcMain.handle('panel:close', () => { if (panelWin && !panelWin.isDestroyed()) panelWin.hide(); return true; });
+
+  // ── AI 对话 ──
+  ipcMain.handle('chat:open', async () => { await openChat(); return true; });
+  ipcMain.handle('chat:close', () => { if (chatWin && !chatWin.isDestroyed()) chatWin.close(); return true; });
+  ipcMain.handle('chat:min', () => { if (chatWin && !chatWin.isDestroyed()) chatWin.minimize(); return true; });
+  ipcMain.handle('ai:send', async (_e, text) => aiSend(text));
+  ipcMain.handle('ai:cancel', () => { try { if (aiAbort) aiAbort.abort(); } catch (_) {} return true; });
+
+  ipcMain.handle('ai:cfg', () => {
+    const secrets = loadSecrets();
+    const ai = JSON.parse(JSON.stringify(cfg.ai || {}));
+    for (const p of (ai.profiles || [])) {
+      p.hasKey = !!secrets[p.id];
+      delete p.apiKey;
+    }
+    return {
+      ai,
+      templates: AITemplates,
+      usage: aiMemory.data.usage,
+      memoryTurns: aiMemory.data.turns.length,
+      summary: aiMemory.data.summary,
+    };
+  });
+
+  ipcMain.handle('ai:save', (_e, patch) => {
+    if (patch && typeof patch === 'object') {
+      cfg.ai = Object.assign({}, cfg.ai, patch);
+      if (Array.isArray(cfg.ai.profiles)) {
+        cfg.ai.profiles = cfg.ai.profiles.map((p) => {
+          const q = { ...p };
+          delete q.apiKey;
+          delete q.hasKey;
+          return q;
+        });
+      }
+      saveCfg();
+    }
+    return { ok: true };
+  });
+
+  ipcMain.handle('ai:key:set', (_e, id, key) => {
+    if (!id) return { ok: false };
+    const secrets = loadSecrets();
+    if (key) secrets[id] = String(key).trim();
+    else delete secrets[id];
+    return { ok: saveSecrets(secrets) };
+  });
+
+  ipcMain.handle('ai:test', async (_e, profile) => aiTest(profile));
+  ipcMain.handle('ai:memory:clear', () => { aiMemory.clear(); return true; });
+  ipcMain.handle('ai:usage', () => aiMemory.data.usage);
   ipcMain.handle('weather:now', async () => {
     const t = await fetchWeather(true);
     if (t && win && !win.isDestroyed()) win.webContents.send('weather', t);
@@ -559,7 +669,8 @@ function ensureBubble() {
   return bwin;
 }
 
-async function showBubble(text, durMs) {
+async function showBubble(text, durMs, opts) {
+  opts = opts || {};
   if (!cfg.bubble || !win || !text) return false;
   const b = ensureBubble();
   if (b.webContents.isLoading()) {
@@ -606,6 +717,13 @@ async function showBubble(text, durMs) {
   } catch (_) {}
 
   b.setBounds({ x: left, y: top, width: lw, height: lh });
+  if (opts.sticky) {
+    try { b.setOpacity(1); } catch (_) {}
+    b.showInactive();
+    b.setAlwaysOnTop(true, 'normal');
+    clearTimeout(bubbleHideTimer);
+    return true;
+  }
   b.setOpacity(0);
   b.showInactive();
   b.setAlwaysOnTop(true, 'normal');
@@ -639,6 +757,138 @@ async function showBubble(text, durMs) {
 function hideBubbleNow() {
   clearTimeout(bubbleHideTimer);
   if (bwin && !bwin.isDestroyed()) bwin.hide();
+}
+
+// ───────── AI 对话：聊天窗 + 流式气泡 ─────────
+let chatWin = null;
+let lastWeatherText = '';
+let streamFlushTimer = null;
+let streamLastText = '';
+let streamBusy = false;
+
+function aiVars() {
+  const d = new Date();
+  const p2 = (n) => String(n).padStart(2, '0');
+  return {
+    time: `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`,
+    weather: lastWeatherText || '未知',
+    state: (lastState && lastState.form === 'base') ? '基建小人形态' : '立绘形态',
+  };
+}
+
+function chatSend(channel, payload) {
+  if (chatWin && !chatWin.isDestroyed()) {
+    try { chatWin.webContents.send(channel, payload); } catch (_) {}
+  }
+}
+
+async function openChat() {
+  if (chatWin && !chatWin.isDestroyed()) {
+    chatWin.show();
+    chatWin.focus();
+    chatSend('chat:focus', true);
+    return chatWin;
+  }
+  chatWin = new BrowserWindow({
+    width: 430, height: 580,
+    minWidth: 360, minHeight: 420,
+    show: false, frame: false, backgroundColor: '#141018',
+    resizable: true, minimizable: true, maximizable: false, skipTaskbar: false,
+    title: '可露希尔',
+    webPreferences: {
+      preload: path.join(__dirname, 'chat-preload.js'),
+      contextIsolation: true, nodeIntegration: false,
+    },
+  });
+  await new Promise((resolve) => {
+    chatWin.webContents.once('did-finish-load', resolve);
+    chatWin.loadFile('chat.html');
+  });
+  chatWin.show();
+  chatWin.focus();
+  chatWin.on('closed', () => { chatWin = null; });
+  return chatWin;
+}
+
+function streamBubbleTick() {
+  if (streamFlushTimer) return;
+  streamFlushTimer = setTimeout(() => {
+    streamFlushTimer = null;
+    if (!streamLastText) return;
+    showBubble(streamLastText, 0, { sticky: true });
+  }, 150);
+}
+
+async function aiSend(userText) {
+  if (streamBusy) return { ok: false, error: '上一句还没说完，稍等一下' };
+  const text = String(userText || '').trim();
+  if (!text) return { ok: false, error: '空消息' };
+
+  const aiCfg = effectiveAiCfg();
+  if (!aiCfg.enabled) return { ok: false, error: 'AI 功能已关闭' };
+
+  streamBusy = true;
+  streamLastText = '';
+  aiAbort = new AbortController();
+
+  if (!chatWin || chatWin.isDestroyed()) await openChat();
+  chatSend('chat:user', text);
+  if (win && !win.isDestroyed()) win.webContents.send('ai:state', 'thinking');
+
+  try {
+    const r = await AI.send({
+      cfg: { ai: aiCfg },
+      memory: aiMemory,
+      userText: text,
+      vars: aiVars(),
+      signal: aiAbort.signal,
+      onDelta: (d, full) => {
+        streamLastText = full;
+        chatSend('chat:delta', { delta: d, full });
+        streamBubbleTick();
+      },
+    });
+
+    const mirror = !(cfg.ai && cfg.ai.window && cfg.ai.window.bubbleMirror === false);
+    if (r.text && mirror) {
+      const chars = r.text.replace(/\s/g, '').length;
+      const dur = Math.min(24000, Math.max(3600, chars * 110));
+      showBubble(r.text, dur);
+    }
+    chatSend('chat:done', {
+      text: r.text,
+      usage: { prompt: r.promptTokens, completion: r.completionTokens, cost: r.costCny, profile: r.profile },
+    });
+    if (win && !win.isDestroyed()) win.webContents.send('ai:state', 'idle');
+    return { ok: true, text: r.text, usage: { prompt: r.promptTokens, completion: r.completionTokens, cost: r.costCny } };
+  } catch (e) {
+    const msg = (e && e.name === 'AbortError') ? '已取消' : ((e && e.message) || '未知错误');
+    chatSend('chat:error', { error: msg, code: (e && e.code) || '' });
+    if (win && !win.isDestroyed()) win.webContents.send('ai:state', 'idle');
+    return { ok: false, error: msg, code: (e && e.code) || '' };
+  } finally {
+    streamBusy = false;
+    aiAbort = null;
+    streamLastText = '';
+  }
+}
+
+async function aiTest(profile) {
+  const p = { ...(profile || {}) };
+  if (!p.apiKey) {
+    const secrets = loadSecrets();
+    p.apiKey = secrets[p.id] || '';
+  }
+  try {
+    const r = await AI.testConnection({
+      baseUrl: p.baseUrl,
+      apiKey: p.apiKey,
+      model: p.model,
+    });
+    return { ok: true, reply: String(r.text || '').slice(0, 40) };
+  } catch (e) {
+    return { ok: false, error: (e && e.message) || '失败', code: (e && e.code) || '', detail: (e && e.detail) || '' };
+  }
 }
 
 // ───────── 窗沿站立：常驻 pwsh 探针枚举 Win32 窗口 ─────────
@@ -767,6 +1017,8 @@ let menuAnchor = { x: 0, y: 0 };
 function buildMenuItems() {
   const pct = Math.round(cfg.scale * 100);
   return [
+    { id: 'chat', label: '和可露希尔说话', k: 'Ctrl+Alt+C' },
+    { type: 'sep' },
     { type: 'head', label: '形态' },
     { id: 'form:skin', label: '原版立绘', checked: cfg.form === 'skin' },
     { id: 'form:base', label: '基建小人', checked: cfg.form === 'base' },
@@ -857,6 +1109,7 @@ function runMenuAction(id) {
     }
     return;
   }
+  if (kind === 'chat') { openChat(); return; }
   if (kind === 'panel') { openPanel(); return; }
   if (kind === 'reset') {
     const s = winSize(cfg.form, cfg.scale);
@@ -1049,6 +1302,7 @@ async function fetchWeather(force) {
 function scheduleWeather() {
   setTimeout(async () => {
     const t = await fetchWeather(false);
+    if (t) lastWeatherText = t;
     if (t && win && !win.isDestroyed()) win.webContents.send('weather', t);
   }, 6000);
 }

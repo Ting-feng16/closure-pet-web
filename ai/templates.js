@@ -1,0 +1,86 @@
+'use strict';
+
+// 服务商模板：只是"快捷填充"，所有字段玩家都能改
+// needKey=false 的模板（本地模型）允许 Key 留空
+module.exports = [
+  {
+    id: 'deepseek',
+    name: 'DeepSeek',
+    baseUrl: 'https://api.deepseek.com/v1',
+    model: 'deepseek-chat',
+    needKey: true,
+    note: '便宜、中文好，新手推荐',
+  },
+  {
+    id: 'ollama',
+    name: 'Ollama（本地）',
+    baseUrl: 'http://127.0.0.1:11434/v1',
+    model: 'qwen2.5:7b',
+    needKey: false,
+    note: '本机跑模型，不花钱、断网可用，需要先装 Ollama',
+  },
+  {
+    id: 'kimi',
+    name: '月之暗面 Kimi',
+    baseUrl: 'https://api.moonshot.cn/v1',
+    model: 'moonshot-v1-8k',
+    needKey: true,
+    note: '长上下文',
+  },
+  {
+    id: 'zhipu',
+    name: '智谱 GLM',
+    baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
+    model: 'glm-4-flash',
+    needKey: true,
+    note: 'flash 系列有免费额度',
+  },
+  {
+    id: 'dashscope',
+    name: '阿里通义千问',
+    baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+    model: 'qwen-plus',
+    needKey: true,
+    note: '走兼容模式，模型名可换 qwen-turbo / qwen-max',
+  },
+  {
+    id: 'siliconflow',
+    name: '硅基流动',
+    baseUrl: 'https://api.siliconflow.cn/v1',
+    model: 'Qwen/Qwen2.5-7B-Instruct',
+    needKey: true,
+    note: '聚合平台，模型名按它控制台里的写',
+  },
+  {
+    id: 'volc',
+    name: '火山方舟（豆包）',
+    baseUrl: 'https://ark.cn-beijing.volces.com/api/v3',
+    model: 'doubao-pro-32k',
+    needKey: true,
+    note: '模型名填你开通的接入点 ID',
+  },
+  {
+    id: 'openai',
+    name: 'OpenAI',
+    baseUrl: 'https://api.openai.com/v1',
+    model: 'gpt-4o-mini',
+    needKey: true,
+    note: '国内需自备网络环境',
+  },
+  {
+    id: 'oneapi',
+    name: 'OneAPI / New API 中转',
+    baseUrl: '',
+    model: '',
+    needKey: true,
+    note: '填你自己中转站的地址和模型名',
+  },
+  {
+    id: 'custom',
+    name: '自定义',
+    baseUrl: '',
+    model: '',
+    needKey: false,
+    note: '完全手动填写，兼容任意 OpenAI 格式服务',
+  },
+];
