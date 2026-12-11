@@ -1,14 +1,19 @@
 {
   "channel": "dev",
-  "latest": "4.5.0",
+  "latest": "4.5.1",
   "date": "2026-12-12",
-  "notes": "· 聊天朗读上线：回复念完自动播，聊天窗右上角喇叭一键静音\n· 声线换成她本人的：拿游戏里的原声训了 20 轮，不再是通用女声\n· 声音面板能切引擎，本机没装本地模型时自动退回通用女声\n· 语音服务独立于桌宠，重开程序不用等模型重新加载\n· 这版没修 bug，全是新东西",
+  "notes": "· 修了：点启动等 32 秒就报「服务起不来」，其实模型还要再等 20 秒才加载完\n· 修了：等待期间状态行不刷新，看着像卡死，现在会实时显示已等几秒\n· 改：报错不再一律让你查 Python 路径，路径真不对才这么说",
   "min": "4.2.2",
   "full": {
-    "url": "https://github.com/Ting-feng16/closure-pet-web/releases/download/v4.5.0/ClosurePetWeb-4.5.0-win-x64.zip",
-    "size": 404559091
+    "url": "https://github.com/Ting-feng16/closure-pet-web/releases/download/v4.5.1/ClosurePetWeb-4.5.1-win-x64.zip",
+    "size": 404559606
   },
   "patches": [
+    {
+      "from": "4.5.0",
+      "url": "https://github.com/Ting-feng16/closure-pet-web/releases/download/v4.5.1/patch-4.5.0-to-4.5.1.zip",
+      "size": 29626
+    },
     {
       "from": "4.4.0",
       "url": "https://github.com/Ting-feng16/closure-pet-web/releases/download/v4.5.0/patch-4.4.0-to-4.5.0.zip",

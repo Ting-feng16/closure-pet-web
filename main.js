@@ -677,13 +677,23 @@ function setupIpc() {
   ipcMain.handle('tts:gsvState', async () => TTS.GSV.health((cfg.tts && cfg.tts.gsv) || {}));
   ipcMain.handle('tts:gsvStart', async () => {
     const g = (cfg.tts && cfg.tts.gsv) || {};
-    const ok = TTS.GSV.ensure(g);
-    for (let i = 0; i < 16; i++) {
+    const miss = [];
+    if (!g.python || !fs.existsSync(g.python)) miss.push('python');
+    if (!g.root || !fs.existsSync(path.join(g.root, 'gsv_server.py'))) miss.push('root');
+    if (miss.length) {
+      return { ok: false, reason: 'path', miss, state: { ok: false, ready: false, msg: 'path' } };
+    }
+    const h0 = await TTS.GSV.health(g);
+    if (h0.ready) return { ok: true, state: h0 };
+    const spawned = TTS.GSV.ensure(Object.assign({ autoStart: true }, g));
+    // 首启要先 import torch 再加载两个模型，实测 50 秒上下，这里给足 150 秒
+    for (let i = 0; i < 75; i++) {
       await new Promise((r) => setTimeout(r, 2000));
       const h = await TTS.GSV.health(g);
       if (h.ready) return { ok: true, state: h };
+      if (!spawned && i >= 2) return { ok: false, reason: 'spawn', state: h };
     }
-    return { ok: !!ok, state: await TTS.GSV.health(g) };
+    return { ok: false, reason: 'timeout', state: await TTS.GSV.health(g) };
   });
   ipcMain.handle('tts:test', async (_e, patch) => {
     const t = Object.assign({}, cfg.tts, patch || {});

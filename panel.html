@@ -507,7 +507,7 @@ function ttsSyncUI() {
   const sel = $('#ttsVoice');
   if (sel) { sel.disabled = isGsv; sel.style.opacity = isGsv ? 0.45 : 1; }
   $('#ttsNote').textContent = isGsv
-    ? '本地模型用的是她本人的声线，参考音来自游戏原声。第一次启动要等半分钟加载；服务没起来时会自动退回通用女声，不会哑。'
+    ? '本地模型用的是她本人的声线，参考音来自游戏原声。第一次启动要等一分钟上下加载；服务没起来时会自动退回通用女声，不会哑。'
     : '走微软 Edge 的朗读接口，不用 Key 也不花钱，但音色是通用女声。嫌吵就在聊天窗右上角点喇叭，或者直接关掉这里。';
   $('#gsvBoot').style.display = isGsv ? '' : 'none';
 }
@@ -553,13 +553,23 @@ $('#ttsRate').addEventListener('change', (e) => ttsApply({ rate: Number(e.target
 $('#gsvBoot').addEventListener('click', async () => {
   const btn = $('#gsvBoot');
   btn.disabled = true;
-  btn.textContent = '启动中…';
-  setStatus('正在拉起本地语音服务，第一次要三十秒左右', 30000);
+  btn.textContent = '加载中…';
+  const t0 = Date.now();
+  const tick = setInterval(() => {
+    const s = Math.round((Date.now() - t0) / 1000);
+    setStatus('正在加载模型，已等 ' + s + ' 秒（第一次要一分钟上下）', 0);
+    $('#gsvState').textContent = '加载中 ' + s + 's';
+    $('#gsvState').style.color = '#e0b04a';
+  }, 1000);
   try {
     const r = await window.pet.ttsGsvStart();
     gsvBadge(r && r.state);
-    setStatus(r && r.state && r.state.ready ? '本地服务就绪，点试听听听' : '服务起不来，检查面板里配的 Python 路径', 6000);
+    if (r && r.state && r.state.ready) setStatus('本地服务就绪，点试听听听', 6000);
+    else if (r && r.reason === 'path') setStatus('路径不对：' + ((r.miss || []).join(' / ')) + ' 找不到，去更新页里改', 9000);
+    else if (r && r.reason === 'spawn') setStatus('服务没拉起来，日志在 %TEMP%\\closure-voice-log', 9000);
+    else setStatus('等了两分半还没就绪，看看日志 %TEMP%\\closure-voice-log\\err.log', 9000);
   } finally {
+    clearInterval(tick);
     btn.disabled = false;
     btn.textContent = '启动';
   }
