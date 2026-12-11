@@ -21,15 +21,32 @@
   }
   * { box-sizing: border-box; }
   html, body {
-    margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    margin: 0; height: 100%; color: var(--ink);
     font-family: ArkPixel, "Microsoft YaHei", "PingFang SC", sans-serif;
     font-size: 13px; overflow: hidden;
+  }
+  html { background: var(--bg); }
+  body { background: transparent; }
+  body::before {
+    content: '';
+    position: fixed; inset: -14px;
+    background: url('assets/ui/chat-bg.jpg') center 4% / cover no-repeat;
+    filter: blur(2px) saturate(1.06) brightness(.86);
+    z-index: -2;
+    pointer-events: none;
+  }
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background: linear-gradient(180deg, rgba(20,16,24,.14), rgba(20,16,24,.40));
+    z-index: -1;
+    pointer-events: none;
   }
   #bar {
     -webkit-app-region: drag;
     height: 44px; display: flex; align-items: center; gap: 8px;
     padding: 0 12px;
-    background: linear-gradient(180deg, #201927, #161220);
+    background: linear-gradient(180deg, rgba(32,25,39,.93), rgba(22,18,32,.93));
     border-bottom: 1px solid var(--line);
   }
   #bar .dot {
@@ -64,11 +81,11 @@
   .msg.me { justify-content: flex-end; }
   .bub {
     max-width: 82%; padding: 8px 10px; line-height: 1.55;
-    border: 1px solid var(--line); background: var(--panel);
+    border: 1px solid var(--line); background: rgba(28,23,34,.88);
     white-space: pre-wrap; word-break: break-word;
   }
   .msg.me .bub {
-    background: #2a1e14; border-color: #4a3520; color: #ffd9bf;
+    background: rgba(42,30,20,.90); border-color: #4a3520; color: #ffd9bf;
   }
   .msg.ai .bub { border-left: 2px solid var(--acc); }
   .bub.typing::after {
@@ -80,7 +97,7 @@
 
   #foot {
     height: 96px; border-top: 1px solid var(--line);
-    background: #17131d; padding: 8px 10px 10px;
+    background: rgba(23,19,29,.94); padding: 8px 10px 10px;
     display: flex; flex-direction: column; gap: 6px;
   }
   #status {
@@ -92,7 +109,7 @@
   .row { display: flex; gap: 8px; align-items: flex-end; flex: 1; }
   #in {
     flex: 1; height: 100%; max-height: 60px; resize: none;
-    background: #100d14; color: var(--ink);
+    background: rgba(16,13,20,.92); color: var(--ink);
     border: 1px solid var(--line); padding: 8px 9px;
     font-family: inherit; font-size: 13px; line-height: 1.4;
     outline: none;

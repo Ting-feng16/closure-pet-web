@@ -13,7 +13,10 @@
   }
   .box {
     height: 100%; display: flex; flex-direction: column;
-    background: #131118;
+    background:
+      linear-gradient(180deg, rgba(19,17,24,.46), rgba(19,17,24,.72)),
+      url('assets/ui/panel-bg.jpg') center 14% / cover no-repeat,
+      #131118;
     border: 1px solid #2c2734;
     border-radius: 10px;
     overflow: hidden;
@@ -46,8 +49,9 @@
   .page { display: none; }
   .page.on { display: block; }
   .card {
-    background: #1b1822; border: 1px solid #2c2734; border-radius: 8px;
+    background: rgba(27,24,34,.62); border: 1px solid #2c2734; border-radius: 8px;
     padding: 9px 10px; margin-bottom: 8px;
+    backdrop-filter: blur(3px);
   }
   .row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
   .row:first-child { margin-top: 0; }
@@ -180,6 +184,8 @@
         </div>
         <label class="chk"><input type="checkbox" data-chk="mirror"><i></i>左右镜像</label>
         <label class="chk"><input type="checkbox" data-chk="plate"><i></i>硬件挂牌</label>
+        <label class="chk"><input type="checkbox" data-chk="bootAnim"><i></i>PRTS 启动动画</label>
+        <label class="chk"><input type="checkbox" data-chk="bootSound"><i></i>启动音效</label>
       </div>
     </div>
 

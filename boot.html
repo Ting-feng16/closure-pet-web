@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>PRTS</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; }
+  body {
+    font-family: "Helvetica Neue", "Microsoft YaHei", Arial, sans-serif;
+    color: #fff; cursor: none; user-select: none;
+    /* 半透明遮罩：桌面依旧可见，中央更实一点保证文字可读 */
+    background: radial-gradient(ellipse at 50% 46%,
+      rgba(0,0,0,.86) 0%, rgba(0,0,0,.74) 40%, rgba(0,0,0,.52) 75%, rgba(0,0,0,.36) 100%);
+  }
+
+  .grain {
+    position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: .5;
+    background: repeating-linear-gradient(180deg,
+      rgba(255,255,255,.05) 0px, rgba(255,255,255,.05) 1px,
+      transparent 1px, transparent 4px);
+  }
+  .scanbar {
+    position: fixed; left: 0; right: 0; height: 160px; z-index: 6;
+    background: linear-gradient(180deg, transparent, rgba(255,255,255,.05), transparent);
+    animation: scan 2.8s linear infinite; pointer-events: none;
+  }
+  @keyframes scan { 0% { top: -170px } 100% { top: 100% } }
+
+  /* ───── 第一段：RHODES ISLAND 菱形 ───── */
+  #rhodes {
+    position: fixed; left: 50%; top: 50%;
+    transform: translate(-50%, -50%) scale(.9);
+    width: min(30vh, 260px); height: min(30vh, 260px);
+    opacity: 0; transition: opacity .45s ease, transform .55s cubic-bezier(.2,.8,.3,1);
+    z-index: 3;
+  }
+  #rhodes.in { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  #rhodes.out { opacity: 0; transform: translate(-50%, -50%) scale(1.06); transition-duration: .3s; }
+  #rhodes svg { width: 100%; height: 100%; display: block; }
+
+  /* ───── 第二段：PRTS 终端 ───── */
+  .stage {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    z-index: 2; display: flex; flex-direction: column; align-items: center;
+  }
+  .prts {
+    display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto;
+    column-gap: .08em; row-gap: .05em;
+    font-family: Impact, "Arial Black", "Haettenschweiler", sans-serif;
+    font-size: min(16vw, 175px);
+    line-height: .84; letter-spacing: .01em;
+    margin-bottom: .2em;
+  }
+  .prts .ch {
+    display: block; opacity: 0; transform: scaleY(.35);
+    transform-origin: center bottom;
+    transition: opacity .08s linear, transform .16s cubic-bezier(.15,.9,.3,1);
+  }
+  .prts .ch.on { opacity: 1; transform: scaleY(1); }
+
+  .rule {
+    height: 2px; width: 0; background: #fff;
+    transition: width .44s cubic-bezier(.4,0,.2,1);
+    margin-bottom: .6em;
+  }
+  .rule.on { width: min(60vw, 600px); }
+
+  .sub1 {
+    font-size: min(2.4vw, 24px); font-weight: 700; letter-spacing: .07em;
+    opacity: 0; transition: opacity .28s linear;
+  }
+  .sub1.on { opacity: 1; }
+
+  .sub2 {
+    font-size: min(4.6vw, 48px); font-weight: 300; letter-spacing: .24em;
+    opacity: 0; transform: translateY(5px);
+    transition: opacity .42s ease, transform .42s ease;
+    margin-top: .14em; padding-left: .24em;
+  }
+  .sub2.on { opacity: 1; transform: none; }
+  .sub2 b { font-weight: 700; letter-spacing: .04em; }
+
+  .foot {
+    position: fixed; bottom: 7%; left: 0; right: 0; text-align: center;
+    font-size: min(1.5vw, 15px); letter-spacing: .3em; color: #e2e2e2;
+    opacity: 0; transition: opacity .5s linear; z-index: 3;
+  }
+  .foot.on { opacity: 1; }
+
+  .flash {
+    position: fixed; inset: 0; background: #fff; opacity: 0; z-index: 9;
+    pointer-events: none; transition: opacity .1s linear;
+  }
+  .flash.on { opacity: .35; }
+
+  /* 淡出时只让内容消失，遮罩一起走 */
+  .bye #rhodes, .bye .stage, .bye .foot,
+  .bye .scanbar, .bye .grain { opacity: 0 !important; transition: opacity .4s ease; }
+  .bye { transition: background .4s ease; background: rgba(0,0,0,0); }
+</style>
+</head>
+<body>
+  <div class="grain"></div>
+  <div class="scanbar"></div>
+
+  <!-- RHODES ISLAND 菱形 -->
+  <div id="rhodes">
+    <svg viewBox="0 0 200 200">
+      <g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="square">
+        <rect x="42" y="42" width="116" height="116" transform="rotate(45 100 100)"/>
+        <line x1="42" y1="42" x2="158" y2="158"/>
+        <line x1="158" y1="42" x2="42" y2="158"/>
+        <line x1="100" y1="36" x2="100" y2="70"/>
+        <line x1="100" y1="130" x2="100" y2="164"/>
+      </g>
+      <text x="100" y="95" text-anchor="middle" font-size="12"
+            font-family="Helvetica, Arial, sans-serif" font-weight="700"
+            fill="#fff" letter-spacing="1.4">RHODES</text>
+      <text x="100" y="110" text-anchor="middle" font-size="12"
+            font-family="Helvetica, Arial, sans-serif" font-weight="700"
+            fill="#fff" letter-spacing="1.4">ISLAND</text>
+      <text x="100" y="124" text-anchor="middle" font-size="9"
+            font-family="Helvetica, Arial, sans-serif"
+            fill="#fff" letter-spacing="1">2.0</text>
+    </svg>
+  </div>
+
+  <!-- PRTS 终端 -->
+  <div class="stage" id="stage">
+    <div class="prts" id="prts">
+      <span class="ch">P</span><span class="ch">R</span>
+      <span class="ch">T</span><span class="ch">S</span>
+    </div>
+    <div class="rule" id="rule"></div>
+    <div class="sub1" id="sub1">SYNTHESIZE INFORMATION</div>
+    <div class="sub2" id="sub2">ANALYSIS <b>OS</b></div>
+  </div>
+
+  <div class="foot" id="foot">POWERED BY RHODES ISLAND</div>
+  <div class="flash" id="flash"></div>
+
+  <audio id="voice" src="assets/audio/boot-voice.m4a" preload="auto"></audio>
+
+<script>
+  const q = (s) => document.querySelector(s);
+  const at = (ms, fn) => setTimeout(fn, ms);
+  const soundOn = !location.search.includes('sound=0');
+  const voice = q('#voice');
+
+  if (soundOn) {
+    at(180, () => {
+      try {
+        voice.volume = 1;
+        const p = voice.play();
+        if (p && p.catch) p.catch((e) => console.warn('voice blocked', e && e.message));
+      } catch (e) { console.warn('voice failed', e); }
+    });
+  }
+
+  // ── 第一段：菱形 logo ──
+  at(140,  () => q('#rhodes').classList.add('in'));
+  at(1020, () => q('#rhodes').classList.add('out'));
+  at(1360, () => { q('#rhodes').style.display = 'none'; });
+
+  // ── 第二段：PRTS ──
+  at(1000, () => {
+    document.querySelectorAll('.prts .ch').forEach((el, i) => {
+      at(i * 115, () => el.classList.add('on'));
+    });
+  });
+  at(1520, () => q('#rule').classList.add('on'));
+  at(1760, () => q('#sub1').classList.add('on'));
+  at(2160, () => q('#sub2').classList.add('on'));
+  at(2520, () => q('#foot').classList.add('on'));
+
+  // ── 收尾（语音 5.5s，留足尾音再淡出）──
+  at(4950, () => q('#flash').classList.add('on'));
+  at(5060, () => q('#flash').classList.remove('on'));
+  at(5200, () => document.documentElement.classList.add('bye'));
+</script>
+</body>
+</html>

@@ -21,6 +21,9 @@ const PS_EXE = (() => {
 })();
 const hasPwsh = !!PS_EXE && /pwsh/i.test(PS_EXE);
 
+// 开机音效不需要用户点击即可自动播放
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
 // ───────── 单实例锁 ─────────
 // 第二次启动直接把已有实例叫到前面来，不再开一份新的占内存
 if (!app.requestSingleInstanceLock()) {
@@ -82,6 +85,8 @@ const DEFAULTS = {
   walkTurn: true,
   dblClickAction: 'panel',
   updateChannel: 'stable',
+  bootAnim: true,
+  bootSound: true,
   ai: {
     enabled: true,
     profiles: [{
@@ -196,6 +201,42 @@ function defaultPos(size) {
   };
 }
 
+// ───────── PRTS 开机动画 ─────────
+let bootWin = null;
+
+function showBoot() {
+  if (!cfg.bootAnim) return;
+  try {
+    const b = screen.getPrimaryDisplay().bounds;
+    bootWin = new BrowserWindow({
+      x: b.x, y: b.y, width: b.width, height: b.height,
+      frame: false,
+      transparent: true,
+      backgroundColor: '#00000000',
+      hasShadow: false,
+      resizable: false,
+      movable: false,
+      minimizable: false,
+      maximizable: false,
+      skipTaskbar: true,
+      focusable: false,
+      show: true,
+      webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
+    });
+    bootWin.setAlwaysOnTop(true, 'screen-saver');
+    bootWin.loadFile(path.join(__dirname, 'boot.html'), {
+      search: cfg.bootSound ? 'sound=1' : 'sound=0',
+    });
+    // boot.html 自己在 5.2s 开始淡出，语音到 5.7s，留足余量后关窗
+    setTimeout(() => {
+      try { if (bootWin && !bootWin.isDestroyed()) bootWin.close(); } catch (_) {}
+      bootWin = null;
+    }, 6500);
+  } catch (e) {
+    console.warn('boot animation failed:', e && e.message);
+  }
+}
+
 function createWindow() {
   sizeCache = winSize(cfg.form, cfg.scale);
   const pos = cfg.pos ? { x: cfg.pos[0], y: cfg.pos[1] } : defaultPos(sizeCache);
@@ -263,6 +304,7 @@ app.whenReady().then(() => {
     });
   } catch (_) {}
 
+  showBoot();
   createWindow();
   setupIpc();
   setupTray();

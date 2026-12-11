@@ -29,7 +29,7 @@ Remove-Item (Join-Path $OUT "resources\default_app.asar") -ErrorAction SilentlyC
 Remove-Item (Join-Path $OUT "debug.log") -ErrorAction SilentlyContinue
 
 # 2) 应用代码（lib 是更新器，必须进包）
-$files = @("main.js","preload.js","update-preload.js","menu-preload.js","chat-preload.js","index.html","bubble.html","chat.html","panel.html","update.html","menu.html","plate.html","package.json","version.json","winprobe.ps1")
+$files = @("main.js","preload.js","update-preload.js","menu-preload.js","chat-preload.js","index.html","bubble.html","chat.html","panel.html","update.html","menu.html","plate.html","boot.html","package.json","version.json","winprobe.ps1")
 foreach ($f in $files) { Copy-Item (Join-Path $APP $f) $APPDIR -Force }
 foreach ($d in @("src","ai","lib","assets")) {
   Copy-Item (Join-Path $APP $d) $APPDIR -Recurse -Force
