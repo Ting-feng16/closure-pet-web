@@ -372,12 +372,12 @@ footer a:hover{color:var(--cyan)}
 
       <div class="urow flip">
         <div class="utxt">
-          <h3><b>04</b>顺手修的几个老毛病</h3>
-          <p>都是这两天调动画时冒出来的，一起解决了，不是新东西不修。</p>
+          <h3><b>04</b>这版修了三个坑</h3>
+          <p>都是 4.4.0 自己的毛病，不是翻旧账。之前几版的修复记在下面的更新日志里。</p>
           <ul>
             <li>doctor 说不完窗口就关了，时间轴差着 0.7 秒</li>
             <li>音量推了两轮还是小，这次索性按响度标准整个重做</li>
-            <li>冷启动会先闪一下桌面，现在一上来就是黑的</li>
+            <li>冷启动会先露一下桌面再黑屏，现在一上来就是黑的</li>
           </ul>
         </div>
         <div class="ushot fixvis">
@@ -455,15 +455,39 @@ footer a:hover{color:var(--cyan)}
         <ul>
           <li>底层由 Python / PySide6 迁移到 Electron，动画改走 ImageDecoder 逐帧解码</li>
           <li>气泡换成独立透明窗口，长台词不再被窗口边界裁掉</li>
-          <li>修掉了走一帧窗口宽度就涨 1px 的老问题</li>
-          <li class="fix">修复：深色壁纸下脸颊透出一块灰斑（素材 alpha 通道问题）</li>
+          <li class="fix">修：走一帧窗口宽度就涨 1px</li>
+          <li class="fix">修：深色壁纸下脸颊透出一块灰斑（素材 alpha 通道）</li>
+          <li class="fix">修：系统 PATH 里缺 System32 时探针起不来，主进程直接弹报错</li>
           <li>新增控制面板：形态 / 外观 / 互动 / 声音 / 提醒 / 天气</li>
+        </ul>
+      </div>
+      <div class="rel">
+        <div class="v"><b>v4.2.1</b><span>2026.12</span></div>
+        <ul>
+          <li>动态帧率，跳帧解码，最小化时暂停</li>
+          <li class="fix">修：连点两次图标会开出两只桌宠，加了单实例锁</li>
+        </ul>
+      </div>
+      <div class="rel">
+        <div class="v"><b>v4.2.0</b><span>2026.12</span></div>
+        <ul>
+          <li>接入 AI 对话，支持自定义服务商（BYOK）、流式回复、记忆和人设</li>
+        </ul>
+      </div>
+      <div class="rel">
+        <div class="v"><b>v4.1.0</b><span>2026.12</span></div>
+        <ul>
+          <li>Electron 版首次入库，功能对齐 Python 版</li>
+          <li class="fix">修：摆臂速度过快，慢速档又慢得像在抽筋</li>
+          <li class="fix">修：脸上糊着一块黑</li>
         </ul>
       </div>
       <div class="rel">
         <div class="v">v3.x<span>更早的 Python 版</span></div>
         <ul>
-          <li>首版桌宠，PySide6 单文件实现，功能已全部并入 4.x</li>
+          <li>首版桌宠，PySide6 单文件实现，功能并入 4.x 后停更</li>
+          <li class="fix">修：素材有丢帧，动作偶尔跳一下（重编码补帧）</li>
+          <li class="fix">修：气泡定死尺寸，长台词后半句被切（4.2.2 换独立窗口才彻底解决）</li>
         </ul>
       </div>
     </div>
