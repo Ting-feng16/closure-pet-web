@@ -173,7 +173,7 @@ body::after{
 
 /* 更新日志 */
 .log{display:flex;flex-direction:column;gap:0}
-.rel{display:grid;grid-template-columns:150px 1fr;gap:26px;padding:26px 0;border-top:1px solid var(--line)}
+.rel{display:grid;grid-template-columns:150px 1fr 206px;gap:26px;align-items:start;padding:26px 0;border-top:1px solid var(--line)}
 .rel:first-child{border-top:none}
 .rel .v{font-family:ArkPixel,monospace;font-size:19px;letter-spacing:1px;white-space:nowrap;line-height:1.4}
 .rel .v b{display:block;font-weight:normal}
@@ -182,6 +182,36 @@ body::after{
 .rel li{position:relative;padding-left:18px;font-size:14px;color:#b6bbc9}
 .rel li::before{content:"";position:absolute;left:0;top:11px;width:7px;height:7px;background:var(--red);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .rel li.fix::before{background:var(--cyan)}
+
+/* 日志内缩略示意 */
+.rmedia{display:flex;flex-direction:column;gap:8px}
+.mini{border:1px solid #232833;background:linear-gradient(180deg,#0c0f15,#080a0e);padding:8px}
+.mini img{display:block;width:100%;height:74px;object-fit:cover;object-position:center 30%}
+.mini .cap{
+  font-family:ArkPixel,monospace;font-size:9px;letter-spacing:.5px;
+  color:#6d7486;margin-top:7px;display:flex;justify-content:space-between;gap:8px;
+}
+.mini .cap b{font-weight:normal;color:#9aa1b2}
+.mwrow{display:flex;justify-content:space-between;align-items:center;font-family:ArkPixel,monospace;font-size:8.5px;color:#7c8394;letter-spacing:.4px}
+.mwbar{height:5px;background:#171b23;margin:8px 0 6px;overflow:hidden}
+.mwbar i{display:block;height:100%;width:62%;background:linear-gradient(90deg,#2b8496,#5fd6e6)}
+.mwbar.slow i{width:34%;background:linear-gradient(90deg,#5a4a2a,#c9a25a)}
+.chips{display:flex;gap:4px;margin-top:2px}
+.chips span{
+  flex:1;text-align:center;font-family:ArkPixel,monospace;font-size:8px;
+  padding:5px 0;border:1px solid #232833;color:#5c6374;
+}
+.chips span.on{background:rgba(232,58,74,.12);border-color:rgba(232,58,74,.5);color:#ef8b94}
+.bub{
+  border:1px solid #2a3040;background:#11141b;padding:7px 8px;
+  font-size:10px;line-height:1.55;color:#aab1c0;
+}
+.bub .who{font-family:ArkPixel,monospace;font-size:8px;color:#7d8799;margin-bottom:4px}
+.bubwrap{position:relative}
+.bubwrap .cut{
+  position:absolute;right:0;top:0;width:9px;height:100%;
+  background:rgba(232,58,74,.16);border-left:1px dashed rgba(232,58,74,.55);
+}
 
 /* 说明表 */
 .rows{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
@@ -328,6 +358,8 @@ footer a:hover{color:var(--cyan)}
   .hero-art img{width:190px}
   .grid{grid-template-columns:1fr 1fr}
   .rel{grid-template-columns:1fr;gap:10px}
+  .rmedia{flex-direction:row;flex-wrap:wrap}
+  .mini{flex:1 1 150px}
   .row{grid-template-columns:1fr;gap:4px}
 }
 @media (max-width:600px){
@@ -510,6 +542,19 @@ footer a:hover{color:var(--cyan)}
           <li class="fix">修：启动音量偏小，按 −9 LUFS 重做</li>
           <li class="fix">修：冷启动会先闪一下桌面</li>
         </ul>
+        <div class="rmedia">
+          <div class="mini">
+            <img src="img/prts.jpg" style="object-fit:contain;background:#050608" alt="PRTS 开机画面">
+            <div class="cap"><b>PRTS 开机</b><span>5.5s</span></div>
+          </div>
+          <div class="mini">
+            <div style="display:flex;gap:5px">
+              <img src="img/panel.png" style="flex:1;width:50%;object-position:center top" alt="控制面板背景">
+              <img src="img/chat.png" style="flex:1;width:50%;object-position:center top" alt="聊天框背景">
+            </div>
+            <div class="cap"><b>面板 / 聊天 换皮</b><span>暗红 · 粉白</span></div>
+          </div>
+        </div>
       </div>
       <div class="rel">
         <div class="v"><b>v4.3.0</b><span>2026-12-11</span></div>
@@ -520,6 +565,18 @@ footer a:hover{color:var(--cyan)}
           <li class="fix">三条更新通道：正式版 / 测试版 / 内测版，面板里随时切换</li>
           <li>更新窗重做：显示下载进度、速度与实际体积</li>
         </ul>
+        <div class="rmedia">
+          <div class="mini">
+            <div class="mwrow"><span>可露希尔 更新中</span><span>62%</span></div>
+            <div class="mwbar"><i></i></div>
+            <div class="mwrow"><span>166 KB</span><span>12.4 MB/s</span></div>
+            <div class="cap"><b>更新窗</b><span>体积 · 速度</span></div>
+          </div>
+          <div class="mini">
+            <div class="chips"><span class="on">正式</span><span>测试</span><span>内测</span></div>
+            <div class="cap" style="margin-top:9px"><b>三条通道</b><span>随时切</span></div>
+          </div>
+        </div>
       </div>
       <div class="rel">
         <div class="v"><b>v4.2.2</b><span>2026-12-10</span></div>
@@ -531,6 +588,20 @@ footer a:hover{color:var(--cyan)}
           <li class="fix">修：系统 PATH 里缺 System32 时探针起不来，主进程直接弹报错</li>
           <li>新增控制面板：形态 / 外观 / 互动 / 声音 / 提醒 / 天气</li>
         </ul>
+        <div class="rmedia">
+          <div class="mini">
+            <div class="bub">
+              <div class="who">可露希尔</div>
+              博士，长台词现在整段都放得下，不会再被窗口边切掉了。
+            </div>
+            <div class="cap"><b>气泡独立窗</b><span>长台词不裁</span></div>
+          </div>
+          <div class="mini">
+            <div class="mwrow"><span>120 fps</span><span>144 Hz</span></div>
+            <div class="mwbar"><i style="width:88%"></i></div>
+            <div class="cap"><b>逐帧解码</b><span>ImageDecoder</span></div>
+          </div>
+        </div>
       </div>
       <div class="rel">
         <div class="v"><b>v4.2.1</b><span>2026.12</span></div>
@@ -538,12 +609,43 @@ footer a:hover{color:var(--cyan)}
           <li>动态帧率，跳帧解码，最小化时暂停</li>
           <li class="fix">修：连点两次图标会开出两只桌宠，加了单实例锁</li>
         </ul>
+        <div class="rmedia">
+          <div class="mini">
+            <div class="mwrow"><span>连点图标 ×2</span><span>只开一只</span></div>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:9px">
+              <span class="sq desk">图标</span>
+              <span class="ar">→</span>
+              <span class="sq dark" style="color:#9aa1b2">单实例锁</span>
+            </div>
+            <div class="cap"><b>不会开出两只</b><span>4.2.1</span></div>
+          </div>
+          <div class="mini">
+            <div class="mwrow"><span>最小化</span><span>暂停解码</span></div>
+            <div class="mwbar slow"><i style="width:26%"></i></div>
+            <div class="cap"><b>动态帧率</b><span>省电</span></div>
+          </div>
+        </div>
       </div>
       <div class="rel">
         <div class="v"><b>v4.2.0</b><span>2026.12</span></div>
         <ul>
           <li>接入 AI 对话，支持自定义服务商（BYOK）、流式回复、记忆和人设</li>
         </ul>
+        <div class="rmedia">
+          <div class="mini">
+            <div class="bub">
+              <div class="who">可露希尔</div>
+              博士，这次接哪家的模型都行。
+            </div>
+            <div class="cap"><b>AI 对话</b><span>流式 · 记忆</span></div>
+          </div>
+          <div class="mini">
+            <div class="mwrow"><span>服务商</span><span>OpenAI 兼容</span></div>
+            <div class="mwrow" style="margin-top:6px"><span>API Key</span><span>sk-••••••</span></div>
+            <div class="mwrow" style="margin-top:6px"><span>模型</span><span>自己填</span></div>
+            <div class="cap"><b>BYOK</b><span>不绑死</span></div>
+          </div>
+        </div>
       </div>
       <div class="rel">
         <div class="v"><b>v4.1.0</b><span>2026.12</span></div>
@@ -552,6 +654,17 @@ footer a:hover{color:var(--cyan)}
           <li class="fix">修：摆臂速度过快，慢速档又慢得像在抽筋</li>
           <li class="fix">修：脸上糊着一块黑</li>
         </ul>
+        <div class="rmedia">
+          <div class="mini">
+            <div class="chips"><span>PySide6</span><span class="on">Electron</span></div>
+            <div class="cap" style="margin-top:9px"><b>底层重写</b><span>4.1.0</span></div>
+          </div>
+          <div class="mini">
+            <div class="mwrow"><span>摆臂</span><span>正常速</span></div>
+            <div class="mwbar"><i style="width:70%"></i></div>
+            <div class="cap"><b>不再抽筋</b><span>修</span></div>
+          </div>
+        </div>
       </div>
       <div class="rel">
         <div class="v">v3.x<span>更早的 Python 版</span></div>
@@ -560,6 +673,13 @@ footer a:hover{color:var(--cyan)}
           <li class="fix">修：素材有丢帧，动作偶尔跳一下（重编码补帧）</li>
           <li class="fix">修：气泡定死尺寸，长台词后半句被切（4.2.2 换独立窗口才彻底解决）</li>
         </ul>
+        <div class="rmedia">
+          <div class="mini">
+            <div class="mwrow"><span>main.py</span><span>单文件</span></div>
+            <div class="mwbar slow"><i style="width:30%"></i></div>
+            <div class="cap"><b>PySide6 首版</b><span>已并入 4.x</span></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
