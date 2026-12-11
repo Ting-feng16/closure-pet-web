@@ -199,9 +199,32 @@ footer a:hover{color:var(--cyan)}
 .wf{display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:22px;position:relative;z-index:1}
 .wf i{flex:1;background:linear-gradient(180deg,var(--red),rgba(224,58,63,.35));min-height:3px}
 
+/* 修复对比图 */
+.fixvis{padding:26px 24px}
+.fvh{font-family:ArkPixel,monospace;font-size:10.5px;letter-spacing:2.5px;color:var(--dim);margin-bottom:12px}
+.fvh + .tlrow{margin-top:0}
+.tlrow{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;margin-bottom:9px}
+.tlrow em{font-style:normal;font-family:ArkPixel,monospace;font-size:11px;color:#8b92a3}
+.tlrow .bar{display:flex;height:16px;background:#10131a;border:1px solid #262c38;overflow:hidden}
+.tlrow .bar i{display:block;height:100%}
+.tlrow .bar .ok{background:linear-gradient(90deg,rgba(224,58,63,.85),rgba(224,58,63,.45))}
+.tlrow .bar .cut{
+  background:repeating-linear-gradient(45deg,#8d2226 0 4px,#3a1013 4px 8px);
+  position:relative;
+}
+.tlrow .bar .cut::after{
+  content:"✂";position:absolute;right:-7px;top:-3px;font-size:13px;color:#ff6b6f;
+}
+.fvnote{font-size:11.5px;color:#6d7385;margin:-2px 0 18px 64px}
+.lu{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:center;margin-bottom:8px}
+.lu span{font-family:ArkPixel,monospace;font-size:11px;color:#8b92a3;text-align:right}
+.lu i{display:block;height:14px;background:linear-gradient(90deg,rgba(111,208,221,.75),rgba(111,208,221,.28))}
+.lu.dim i{background:linear-gradient(90deg,rgba(120,128,148,.5),rgba(120,128,148,.16))}
+.lu.dim span{color:#5d6373}
+
 /* ===== 分享 ===== */
 .share{
-  margin:-26px 0 58px;padding:24px 24px 20px;
+  margin:0 0 44px;padding:24px 24px 20px;
   background:linear-gradient(135deg,rgba(224,58,63,.10),rgba(111,208,221,.05));
   border:1px solid var(--line);
   clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
@@ -277,7 +300,7 @@ footer a:hover{color:var(--cyan)}
     <div>
       <div class="kicker">ARKNIGHTS · FAN DESKTOP PET</div>
       <h1>可露希尔<em>桌宠</em></h1>
-      <p class="desc">会自己在屏幕上溜达，累了爬上窗口边沿站着，吃到系统声音会跟着晃。全部素材逐帧解码，120fps 不掉帧。</p>
+      <p class="desc">自己会在屏幕上溜达，走累了找个窗口边沿爬上去站着，放歌它就跟着摇。全部素材逐帧硬解，144Hz 屏上也是 120 帧。</p>
       <div class="meta">
         <span>版本 <i id="ver">4.4.0</i></span>
         <span>更新 <i id="date">2026-12-11</i></span>
@@ -295,30 +318,6 @@ footer a:hover{color:var(--cyan)}
     </div>
   </section>
 
-  <section class="share">
-    <div class="share-h"><h3>分享给同事</h3><span>SHARE</span></div>
-    <p class="lead">生成一张带二维码的分享卡，或者直接把链接丢到群里。</p>
-    <div class="share-btns">
-      <button class="sbtn primary" id="btnCard">
-        <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M4 15v4a2 2 0 002 2h12a2 2 0 002-2v-4"/></svg>
-        保存分享图 PNG
-      </button>
-      <button class="sbtn qq" id="btnQQ">
-        <svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 00-7 7c0 2.6.7 4.4 1 6 .2 1.1 1.4 2 2.6 2h6.8c1.2 0 2.4-.9 2.6-2 .3-1.6 1-3.4 1-6a7 7 0 00-7-7z"/><circle cx="9.5" cy="10" r="1"/><circle cx="14.5" cy="10" r="1"/></svg>
-        分享到 QQ
-      </button>
-      <button class="sbtn wx" id="btnWX">
-        <svg viewBox="0 0 24 24"><path d="M4 11.5a7.5 7.5 0 0115 0c0 1.8-.6 3.2-1.4 4.3L18.5 20l-3.4-1.3a7.6 7.6 0 01-2.6.4 7.5 7.5 0 01-8.5-7.6z"/><circle cx="9.5" cy="10.5" r="1"/><circle cx="14" cy="10.5" r="1"/></svg>
-        分享到微信
-      </button>
-      <button class="sbtn" id="btnCopy">
-        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-        复制链接
-      </button>
-    </div>
-    <div class="share-msg" id="shareMsg"></div>
-  </section>
-
   <section class="sec">
     <div class="sec-h"><h2>本次更新</h2><span>WHAT'S NEW · v4.4.0</span><div class="ln"></div></div>
     <div class="upd">
@@ -326,24 +325,24 @@ footer a:hover{color:var(--cyan)}
       <div class="urow">
         <div class="ushot wide"><img src="img/prts.jpg" alt="PRTS 终端界面"></div>
         <div class="utxt">
-          <h3><b>01</b>PRTS 开机动画</h3>
-          <p>启动瞬间铺满屏幕：RHODES ISLAND 菱形线稿先淡入，接着巨型 PRTS 终端界面逐字落位，白闪一下淡出进桌面。</p>
+          <h3><b>01</b>开机先走一遍 PRTS</h3>
+          <p>点开先是黑底亮起 RHODES ISLAND 那个菱形，接着 PRTS 两个大字压下来，底下 SYNTHESIZE INFORMATION、ANALYSIS OS 一行行浮出来，最后白闪一下进桌面。</p>
           <ul>
-            <li>背景是半透明遮罩，桌面壁纸和图标全程透出，不是死黑屏</li>
-            <li>全程约 5 秒，冷启动时正好把加载时间盖住</li>
-            <li>面板里一个开关就能关掉</li>
+            <li>底子是半透明的，你桌面上的图标和壁纸全程看得见，不是一块死黑</li>
+            <li>五秒不到，冷启动那点加载时间刚好被它盖掉</li>
+            <li>嫌烦可以在面板里关掉，不影响别的</li>
           </ul>
         </div>
       </div>
 
       <div class="urow flip">
         <div class="utxt">
-          <h3><b>02</b>启动语音</h3>
-          <p>还原原版 PRTS 播报，就是那句「permission level 8 — welcome back doctor」。</p>
+          <h3><b>02</b>那句 welcome back doctor</h3>
+          <p>原版 PRTS 播报，从 permission level eight 到最后一声 doctor，一个字没少。</p>
           <ul>
-            <li>音频按 −9 LUFS 做响度标准化，笔记本音量 30% 就能听清</li>
-            <li>尾音完整，不会在 doctor 说一半的时候被掐掉</li>
-            <li>和动画分开控制，想静音只关音效就行</li>
+            <li>响度按 −9 LUFS 拉的，笔记本音量开三成也够</li>
+            <li>doctor 说完才走，尾巴不切</li>
+            <li>跟动画分开开关，只想安静就单关声音</li>
           </ul>
         </div>
         <div class="ushot voice">
@@ -361,13 +360,35 @@ footer a:hover{color:var(--cyan)}
           <figure><img src="img/chat.png" alt="聊天框背景"><figcaption>聊天框<br>亮调贴纸风</figcaption></figure>
         </div>
         <div class="utxt">
-          <h3><b>03</b>换了新背景</h3>
-          <p>控制面板和聊天框都换成了可露希尔的图，做成了半透明叠层，卡片和气泡在高亮壁纸下也不会糊成一片。</p>
+          <h3><b>03</b>面板和聊天框换了皮</h3>
+          <p>控制面板铺的是暗调红黑那张，聊天框换成白粉的贴纸风。底下都压了半透明，卡片和气泡浮在图上。</p>
           <ul>
-            <li>面板卡片加了毛玻璃，字压在图上也读得清</li>
-            <li>聊天窗先模糊再压一层渐变，头像和气泡保持对比</li>
-            <li>亮度调过三轮，亮部不发灰、暗部不糊死不吞字</li>
+            <li>面板卡片加了毛玻璃，字压在图上照样读得清</li>
+            <li>聊天框先虚化再压一层渐变，气泡不会跟背景糊成一片</li>
+            <li>亮度来回调了三遍，亮的地方不发灰、暗的地方不吃字</li>
           </ul>
+        </div>
+      </div>
+
+      <div class="urow flip">
+        <div class="utxt">
+          <h3><b>04</b>顺手修的几个老毛病</h3>
+          <p>都是这两天调动画时冒出来的，一起解决了，不是新东西不修。</p>
+          <ul>
+            <li>doctor 说不完窗口就关了，时间轴差着 0.7 秒</li>
+            <li>音量推了两轮还是小，这次索性按响度标准整个重做</li>
+            <li>冷启动会先闪一下桌面，现在一上来就是黑的</li>
+          </ul>
+        </div>
+        <div class="ushot fixvis">
+          <div class="fvh">关窗时间 VS 语音长度</div>
+          <div class="tlrow"><em>修复前</em><div class="bar"><i class="ok" style="width:86%"></i><i class="cut" style="width:14%"></i></div></div>
+          <div class="fvnote">5.8s 就关窗，doctor 后半截没了</div>
+          <div class="tlrow"><em>修复后</em><div class="bar"><i class="ok" style="width:100%"></i></div></div>
+          <div class="fvnote">等到 6.5s，语音 5.7s 播完再关</div>
+          <div class="fvh" style="margin-top:22px">启动音量</div>
+          <div class="lu dim"><span>−15</span><i style="width:58%"></i></div>
+          <div class="lu"><span>−9</span><i style="width:96%"></i></div>
         </div>
       </div>
 
@@ -413,8 +434,10 @@ footer a:hover{color:var(--cyan)}
           <li>新增 PRTS 开机动画：菱形 logo → 终端界面 → 淡出，半透明透出桌面</li>
           <li>新增启动语音：原版「permission level 8 — welcome back doctor」</li>
           <li>控制面板与聊天框换上可露希尔背景图</li>
-          <li class="fix">修：动画尾音被截断、整体音量偏小</li>
-          <li>外观页新增两个独立开关，动画和音效可以分别关</li>
+          <li>外观页新增两个开关，动画和音效可以分别关</li>
+          <li class="fix">修：doctor 尾音被关窗切掉</li>
+          <li class="fix">修：启动音量偏小，按 −9 LUFS 重做</li>
+          <li class="fix">修：冷启动会先闪一下桌面</li>
         </ul>
       </div>
       <div class="rel">
@@ -428,7 +451,7 @@ footer a:hover{color:var(--cyan)}
         </ul>
       </div>
       <div class="rel">
-        <div class="v"><b>v<span id="ver2">4.2.2</span></b><span id="date2">2026-12-10</span></div>
+        <div class="v"><b>v4.2.2</b><span>2026-12-10</span></div>
         <ul>
           <li>底层由 Python / PySide6 迁移到 Electron，动画改走 ImageDecoder 逐帧解码</li>
           <li>气泡换成独立透明窗口，长台词不再被窗口边界裁掉</li>
@@ -455,6 +478,30 @@ footer a:hover{color:var(--cyan)}
       <div class="row"><k>配置文件</k><v><code>%APPDATA%\ClosurePetWeb\config.json</code>，删掉即恢复默认</v></div>
       <div class="row"><k>卸载</k><v>直接删除程序文件夹与上面那个配置目录，不留残留</v></div>
     </div>
+  </section>
+
+  <section class="share">
+    <div class="share-h"><h3>分享给粥友</h3><span>SHARE</span></div>
+    <p class="lead">做张带码的图扔群里，或者直接把链接甩过去。</p>
+    <div class="share-btns">
+      <button class="sbtn primary" id="btnCard">
+        <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M4 15v4a2 2 0 002 2h12a2 2 0 002-2v-4"/></svg>
+        保存分享图 PNG
+      </button>
+      <button class="sbtn qq" id="btnQQ">
+        <svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 00-7 7c0 2.6.7 4.4 1 6 .2 1.1 1.4 2 2.6 2h6.8c1.2 0 2.4-.9 2.6-2 .3-1.6 1-3.4 1-6a7 7 0 00-7-7z"/><circle cx="9.5" cy="10" r="1"/><circle cx="14.5" cy="10" r="1"/></svg>
+        分享到 QQ
+      </button>
+      <button class="sbtn wx" id="btnWX">
+        <svg viewBox="0 0 24 24"><path d="M4 11.5a7.5 7.5 0 0115 0c0 1.8-.6 3.2-1.4 4.3L18.5 20l-3.4-1.3a7.6 7.6 0 01-2.6.4 7.5 7.5 0 01-8.5-7.6z"/><circle cx="9.5" cy="10.5" r="1"/><circle cx="14" cy="10.5" r="1"/></svg>
+        分享到微信
+      </button>
+      <button class="sbtn" id="btnCopy">
+        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        复制链接
+      </button>
+    </div>
+    <div class="share-msg" id="shareMsg"></div>
   </section>
 
   <footer>
@@ -503,9 +550,7 @@ const SITE = "https://ting-feng16.github.io/closure-pet-web/";
     links.forEach(a => { a.style.display = 'none'; });
   }
   document.getElementById('ver').textContent = VERSION;
-  document.getElementById('ver2').textContent = VERSION;
   document.getElementById('date').textContent = DATE;
-  document.getElementById('date2').textContent = DATE;
 })();
 
 /* ================= 分享 ================= */
