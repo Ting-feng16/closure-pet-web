@@ -40,12 +40,12 @@ if (vi) {
   vi.setStringValues({ lang, codepage: 1200 }, {
     CompanyName: 'Closure · R.I.',
     FileDescription: '可露希尔桌宠',
-    FileVersion: '4.2.0',
+    FileVersion: '4.2.1',
     InternalName: 'closure-pet',
     LegalCopyright: '© 2026 可露希尔桌宠',
     OriginalFilename: '可露希尔桌宠.exe',
     ProductName: '可露希尔桌宠',
-    ProductVersion: '4.2.0',
+    ProductVersion: '4.2.1',
   });
   vi.outputToResourceEntries(res.entries);
 }

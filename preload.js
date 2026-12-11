@@ -37,6 +37,7 @@ contextBridge.exposeInMainWorld('pet', {
   reportState: (s) => ipcRenderer.send('state:set', s),
   getState: () => ipcRenderer.invoke('state:get'),
   onAiState: (cb) => ipcRenderer.on('ai:state', (_e, v) => cb(v)),
+  onPause: (cb) => ipcRenderer.on('pet:pause', (_e, v) => cb(v)),
   chatOpen: () => ipcRenderer.invoke('chat:open'),
   aiCfg: () => ipcRenderer.invoke('ai:cfg'),
   aiSave: (patch) => ipcRenderer.invoke('ai:save', patch),

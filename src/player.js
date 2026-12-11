@@ -73,7 +73,7 @@ class ClipPlayer {
 
   _pump() {
     if (this.pumpTimer) return;
-    this.pumpTimer = setInterval(() => this._pumpOnce(), 4);
+    this.pumpTimer = setInterval(() => this._pumpOnce(), 8);
   }
 
   _pumpOnce() {
@@ -141,17 +141,38 @@ class ClipPlayer {
     });
   }
 
+  // 跳过 n 帧只解最后一帧：静止时不需要中间帧，省掉大半解码
+  _advanceN(n) {
+    if (this.onceMode || this.sequence) {
+      for (let i = 0; i < n; i++) this._advance();
+      return;
+    }
+    const target = (this.cur + n) % this.total;
+    for (let i = 1; i < n; i++) {
+      const idx = (this.cur + i) % this.total;
+      const f = this.cache.get(idx);
+      if (f) { this.cache.delete(idx); try { f.close(); } catch (_) {} }
+    }
+    const f = this.cache.get(target);
+    if (f) {
+      this.cache.delete(target);
+      this.cur = target;
+      if (this.onFrame) this.onFrame(f);
+    }
+    if (this.onProgress) this.onProgress(this.cur, this.total);
+  }
+
   tick(now) {
     const dt = Math.min(80, now - this.last);
     this.last = now;
     if (!this.total) return;
     this.acc += dt;
     const step = 1000 / (this.fps * this.rate);
-    let guard = 0;
-    while (this.acc >= step && guard++ < 4) {
-      this.acc -= step;
-      this._advance();
-    }
+    let n = 0;
+    while (this.acc >= step && n < 8) { this.acc -= step; n += 1; }
+    if (!n) return;
+    if (n === 1) this._advance();
+    else this._advanceN(n);
   }
 
   setRate(r) { this.rate = Math.max(0.05, r); }

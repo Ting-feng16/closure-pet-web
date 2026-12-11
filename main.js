@@ -7,6 +7,24 @@ const { execFile, spawn, spawnSync } = require('child_process');
 // 打包版可能跑在没有 pwsh 7 的机器上，退回到系统自带的 5.1
 const hasPwsh = spawnSync('where', ['pwsh'], { windowsHide: true }).status === 0;
 
+// ───────── 单实例锁 ─────────
+// 第二次启动直接把已有实例叫到前面来，不再开一份新的占内存
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+  return;
+}
+app.on('second-instance', () => {
+  if (!win || win.isDestroyed()) return;
+  try {
+    win.show();
+    win.setAlwaysOnTop(true);
+    setTimeout(() => {
+      try { win.setAlwaysOnTop(cfg.top !== false); } catch (_) {}
+    }, 1500);
+    showBubble('已经在这儿了，博士。', 2400);
+  } catch (_) {}
+});
+
 // ───────── 配置 ─────────
 const APP_DATA = path.join(process.env.APPDATA || __dirname, 'ClosurePetWeb');
 fs.mkdirSync(APP_DATA, { recursive: true });
@@ -199,6 +217,15 @@ function createWindow() {
   win.on('resize', () => {
     console.log('RESIZE', JSON.stringify(win.getBounds()));
   });
+
+  // 最小化 / 隐藏时让渲染层彻底停下，别在看不见的时候继续解码
+  const sendPause = (v) => {
+    try { if (win && !win.isDestroyed()) win.webContents.send('pet:pause', v); } catch (_) {}
+  };
+  win.on('minimize', () => sendPause(true));
+  win.on('restore', () => sendPause(false));
+  win.on('hide', () => sendPause(true));
+  win.on('show', () => sendPause(false));
 }
 
 app.whenReady().then(() => {

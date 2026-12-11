@@ -462,9 +462,48 @@ function tickMotion(dt) {
 }
 
 // ───────── 主循环 ─────────
+// 动态帧率：站着不动 30fps 省电，走路 / 动作 / 拖拽才拉满
+let paused = false;
+let rafId = 0;
+let ecoMode = false;
+
+function capFps() {
+  return Math.max(30, Number(cfg && cfg.fps) || 120);
+}
+
+function wantFps() {
+  const cap = capFps();
+  if (dragging) return cap;
+  if (player.busy) return cap;
+  if (roam.state === 'walk' || roam.state === 'fall') return cap;
+  if (fadeAlpha < 1) return cap;
+  return 30;
+}
+
+function startLoop() {
+  if (rafId || paused) return;
+  loop._t = performance.now();
+  loop._r = 0;
+  rafId = requestAnimationFrame(loop);
+}
+
+function stopLoop() {
+  if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+}
+
 function loop(now) {
+  rafId = 0;
+  if (paused) return;
+  const want = wantFps();
+  ecoMode = want < capFps();
+  player.cacheSize = ecoMode ? 10 : 24;
+  if (now - (loop._r || 0) < 1000 / want - 0.8) {
+    rafId = requestAnimationFrame(loop);
+    return;
+  }
   const dt = Math.min(0.08, (now - (loop._t || now)) / 1000) || 0.016;
   loop._t = now;
+  loop._r = now;
   player.tick(now);
   tickRoam(now);
   tickMotion(dt);
@@ -480,14 +519,14 @@ function loop(now) {
     rafCount = 0;
     lastHud = now;
     // 面板状态栏用：形态 / 实际帧率 / 音乐采集是否可用
-    window.pet.reportState({ fps: Math.round(measuredFps), form, music: music.ok });
+    window.pet.reportState({ fps: Math.round(measuredFps), form, music: music.ok, eco: ecoMode });
     if (hud.style.display !== 'none') {
       hud.textContent =
-        `${curClipName}\n${player.current}/${player.frames}\n${measuredFps.toFixed(0)} fps\n`
+        `${curClipName}\n${player.current}/${player.frames}\n${measuredFps.toFixed(0)} fps${ecoMode ? ' eco' : ''}\n`
         + `rate ${player.rate.toFixed(2)}\n${roam.state} ${Math.round(posX)},${Math.round(posY)}`;
     }
   }
-  requestAnimationFrame(loop);
+  rafId = requestAnimationFrame(loop);
 }
 
 // ───────── 拖动 / 点击 ─────────
@@ -688,7 +727,7 @@ function scheduleChatter() {
   applyRate();
   loopClip(form === 'base' ? 'base_idle' : 'idle');
   roam.last = performance.now();
-  requestAnimationFrame(loop);
+  startLoop();
   loadVoiceData();
   if (cfg.dance) startMusic();
   scheduleIdleAction();
@@ -703,6 +742,16 @@ function scheduleChatter() {
   window.pet.onAiState((v) => {
     if (v === 'thinking') setMood('think');
     else if (v === 'idle') setMood('idle');
+  });
+  window.pet.onPause((v) => {
+    paused = !!v;
+    if (paused) stopLoop();
+    else startLoop();
+  });
+  document.addEventListener('visibilitychange', () => {
+    paused = document.hidden;
+    if (paused) stopLoop();
+    else startLoop();
   });
   window.pet.onResized((ns) => {
     if (!ns) return;

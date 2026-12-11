@@ -457,7 +457,7 @@ window.setPanelStatus = setStatus;
     if (!s) return;
     const cap = cfg.fps || 120;
     setStatus(
-      `${FORM_ZH[s.form] || s.form} · 帧率 ${s.fps}/${cap} fps · 音乐 ${s.music ? '可用' : '不可用'}`
+      `${FORM_ZH[s.form] || s.form} · 帧率 ${s.fps}/${cap} fps${s.eco ? '（静止降频）' : ''} · 音乐 ${s.music ? '可用' : '不可用'}`
     );
   };
   tick();
