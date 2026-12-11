@@ -45,4 +45,8 @@ contextBridge.exposeInMainWorld('pet', {
   aiTest: (p) => ipcRenderer.invoke('ai:test', p),
   aiMemoryClear: () => ipcRenderer.invoke('ai:memory:clear'),
   aiUsage: () => ipcRenderer.invoke('ai:usage'),
+  updateState: () => ipcRenderer.invoke('update:state'),
+  updateCheck: () => ipcRenderer.invoke('update:check'),
+  updateChannel: (ch) => ipcRenderer.invoke('update:channel', ch),
+  updatePage: () => ipcRenderer.invoke('update:open'),
 });

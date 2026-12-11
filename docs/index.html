@@ -246,6 +246,16 @@ footer a:hover{color:var(--cyan)}
     <div class="sec-h"><h2>更新日志</h2><span>CHANGELOG</span><div class="ln"></div></div>
     <div class="log">
       <div class="rel">
+        <div class="v"><b>v4.3.0</b><span>2026-12-11</span></div>
+        <ul>
+          <li>新增启动器：更新后自动替换文件并重开，不用手动解压</li>
+          <li>增量更新：只下载改动过的文件，4.2.2 → 4.3.0 实测只有 166 KB</li>
+          <li>大文件走二进制差分，180 MB 的主程序补丁压到 8.6 KB</li>
+          <li class="fix">三条更新通道：正式版 / 测试版 / 内测版，面板里随时切换</li>
+          <li>更新窗重做：显示下载进度、速度与实际体积</li>
+        </ul>
+      </div>
+      <div class="rel">
         <div class="v"><b>v<span id="ver2">4.2.2</span></b><span id="date2">2026-12-10</span></div>
         <ul>
           <li>底层由 Python / PySide6 迁移到 Electron，动画改走 ImageDecoder 逐帧解码</li>
@@ -289,8 +299,8 @@ footer a:hover{color:var(--cyan)}
 <script>
 /* ====== 只需要改这里 ====== */
 const REPO = "Ting-feng16/closure-pet-web";   // 填了下载按钮才会跳到 Releases
-const VERSION = "4.2.2";
-const DATE = "2026-12-10";
+const VERSION = "4.3.0";
+const DATE = "2026-12-11";
 /* ======================== */
 
 (function(){

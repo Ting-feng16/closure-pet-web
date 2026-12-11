@@ -24,3 +24,8 @@ desktop.ini
 
 # 发布包（走 Release，不入库）
 *.zip
+
+# 构建缓存与临时验证脚本
+build/
+_*.js
+_*.ps1

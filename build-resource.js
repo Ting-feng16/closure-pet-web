@@ -30,22 +30,30 @@ ResEdit.Resource.IconGroupEntry.replaceIconsForResource(
 );
 
 // ── 版本信息 ──
+// 版本号跟着 package.json 走；同一版本重复构建结果完全一致（已实测幂等），
+// 所以只要版本没变，exe 的字节就不会变，增量包就不会把它算进去
+let pkgVer = '4.1.0';
+try {
+  pkgVer = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).version || pkgVer;
+} catch (_) {}
+const [vMaj, vMin, vPat] = pkgVer.split('.').map((n) => parseInt(n, 10) || 0);
+
 const viList = ResEdit.Resource.VersionInfo.fromEntries(res.entries);
 const vi = viList[0];
 if (vi) {
-  vi.setFileVersion(4, 1, 0, 0);
-  vi.setProductVersion(4, 1, 0, 0);
+  vi.setFileVersion(vMaj, vMin, vPat, 0);
+  vi.setProductVersion(vMaj, vMin, vPat, 0);
   const lang = 1033;
   vi.removeStringValue(lang, 'OriginalFilename');
   vi.setStringValues({ lang, codepage: 1200 }, {
     CompanyName: 'Closure · R.I.',
     FileDescription: '可露希尔桌宠',
-    FileVersion: '4.2.2',
+    FileVersion: pkgVer,
     InternalName: 'closure-pet',
     LegalCopyright: '© 2026 可露希尔桌宠',
     OriginalFilename: '可露希尔桌宠.exe',
     ProductName: '可露希尔桌宠',
-    ProductVersion: '4.2.2',
+    ProductVersion: pkgVer,
   });
   vi.outputToResourceEntries(res.entries);
 }

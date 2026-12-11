@@ -141,6 +141,7 @@
     <button data-p="4">提醒</button>
     <button data-p="5">天气</button>
     <button data-p="6">AI</button>
+    <button data-p="7">更新</button>
   </nav>
   <main id="pages">
     <!-- 形态 -->
@@ -304,6 +305,36 @@
           <button class="mini wide" id="aiResetPersona">恢复默认</button>
         </div>
         <div class="note">支持占位符：{{time}} 当前时间、{{weather}} 天气、{{state}} 桌宠形态。</div>
+      </div>
+    </div>
+
+    <!-- 更新 -->
+    <div class="page" data-p="7">
+      <div class="card">
+        <div class="row"><span class="lbl">当前版本</span>
+          <span class="val" id="upCur" style="flex:1;color:#ece8f2">—</span>
+        </div>
+        <div class="row"><span class="lbl">更新通道</span>
+          <select id="upChan" class="sel">
+            <option value="stable">正式版 · 最稳</option>
+            <option value="beta">测试版 · 新功能先到</option>
+            <option value="dev">内测版 · 改动最激进</option>
+          </select>
+        </div>
+        <div class="row">
+          <button class="mini wide" id="upCheck">检查更新</button>
+          <button class="mini wide" id="upPage">打开发布页</button>
+        </div>
+        <div class="note" id="upMsg">启动时会自动检查一次，有新版直接弹窗。</div>
+      </div>
+
+      <div class="card">
+        <div class="row"><span class="lbl" style="width:auto">关于更新</span></div>
+        <div class="note">
+          三条通道各自独立：正式版最稳，测试版能先玩到新功能，内测版改动最激进。<br><br>
+          更新走增量：只下载改动过的文件，通常几 MB、几秒钟。版本跨度太大时才整包下载。<br><br>
+          下载完点「重启并安装」，桌宠会自己关掉再开，不用手动解压。
+        </div>
       </div>
     </div>
   </main>
@@ -585,6 +616,33 @@ $('#aiResetPersona').onclick = async () => {
 $('#aiChatOpen').onclick = () => window.pet.chatOpen();
 
 loadAi();
+
+// ── 更新 ──
+(async () => {
+  const s = await window.pet.updateState();
+  $('#upCur').textContent = 'v' + s.cur;
+  $('#upChan').value = s.channel || 'stable';
+
+  $('#upChan').onchange = async () => {
+    $('#upMsg').textContent = '切换中…';
+    const r = await window.pet.updateChannel($('#upChan').value);
+    $('#upMsg').textContent = (r && r.plan)
+      ? `这个通道有新版 v${r.plan.version}，已经弹窗提示了`
+      : '这个通道暂时没有新版';
+  };
+
+  $('#upCheck').onclick = async () => {
+    $('#upMsg').textContent = '检查中…';
+    const r = await window.pet.updateCheck();
+    if (r && r.ok) {
+      $('#upMsg').textContent = `发现 v${r.plan.version}（${r.plan.mode === 'patch' ? '增量' : '完整包'}），已弹窗`;
+    } else {
+      $('#upMsg').textContent = `已经是最新版 v${s.cur}`;
+    }
+  };
+
+  $('#upPage').onclick = () => window.pet.updatePage();
+})();
 </script>
 </body>
 </html>

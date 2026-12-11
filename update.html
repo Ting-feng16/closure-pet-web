@@ -29,38 +29,63 @@
   .tt { flex: 1; }
   .tt .t1 { font-size: 13.5px; font-weight: 600; }
   .tt .t2 { font-size: 11px; color: #8b8496; margin-top: 2px; }
-  .body { flex: 1; padding: 2px 14px 10px; overflow-y: auto; }
+  .body { flex: 1; padding: 2px 14px 8px; overflow-y: auto; }
   .ver {
     display: flex; align-items: baseline; gap: 10px;
     background: #1b1822; border: 1px solid #2c2734; border-radius: 7px;
-    padding: 8px 10px; margin-bottom: 8px;
+    padding: 8px 10px; margin-bottom: 7px;
   }
   .ver .now { color: #8b8496; }
   .ver .new { color: #ff9c70; font-weight: 600; font-size: 13px; }
   .ver .arrow { color: #4b4558; }
+  .meta {
+    display: flex; gap: 6px; align-items: center;
+    font-size: 11px; color: #8b8496; margin-bottom: 7px; padding-left: 2px;
+  }
+  .tag {
+    background: #221e2c; border: 1px solid #2c2734; border-radius: 4px;
+    padding: 1px 6px; color: #b9b2c6; font-size: 10.5px;
+  }
+  .tag.hot { border-color: #4a3a2c; color: #ff9c70; }
   .notes {
     background: #1b1822; border: 1px solid #2c2734; border-radius: 7px;
     padding: 9px 10px; color: #b9b2c6; line-height: 1.7; font-size: 11.5px;
-    max-height: 118px; overflow-y: auto; white-space: pre-wrap;
+    max-height: 104px; overflow-y: auto; white-space: pre-wrap;
   }
   .notes::-webkit-scrollbar { width: 6px; }
   .notes::-webkit-scrollbar-thumb { background: #2c2734; border-radius: 3px; }
-  footer { display: flex; gap: 8px; padding: 10px 14px 14px; }
+  .prog { margin-top: 9px; display: none; }
+  .prog .track {
+    height: 5px; background: #221e2c; border-radius: 3px; overflow: hidden;
+  }
+  .prog .bar {
+    height: 100%; width: 0%; border-radius: 3px;
+    background: linear-gradient(90deg, #ff7a45, #ffb27a);
+    transition: width .18s linear;
+  }
+  .prog .txt {
+    display: flex; justify-content: space-between;
+    font-size: 10.5px; color: #8b8496; margin-top: 5px;
+  }
+  .prog .txt .err { color: #ff6b6b; }
+  footer { display: flex; gap: 8px; padding: 9px 14px 13px; }
   button {
     flex: 1; height: 30px; border-radius: 6px; cursor: pointer;
     font-family: inherit; font-size: 12px;
     background: #221e2c; border: 1px solid #2c2734; color: #d9d3e4;
+    transition: filter .15s;
   }
   button.primary { background: #ff7a45; border-color: #ff9c70; color: #16131a; font-weight: 600; }
-  button:hover { filter: brightness(1.1); }
+  button:hover:not(:disabled) { filter: brightness(1.12); }
+  button:disabled { opacity: .55; cursor: default; }
 </style>
 </head>
 <body>
 <div class="box">
   <header>
-    <div class="badge">!</div>
+    <div class="badge" id="badge">!</div>
     <div class="tt">
-      <div class="t1">检测到新版本</div>
+      <div class="t1" id="title">检测到新版本</div>
       <div class="t2" id="sub">可露希尔桌宠有新版本可以装了</div>
     </div>
   </header>
@@ -70,35 +95,163 @@
       <span class="arrow">→</span>
       <span class="new" id="lat">v0.0.0</span>
     </div>
+    <div class="meta">
+      <span class="tag hot" id="mode">增量更新</span>
+      <span class="tag" id="size">—</span>
+      <span class="tag" id="chan">正式版</span>
+    </div>
     <div class="notes" id="notes">—</div>
+    <div class="prog" id="prog">
+      <div class="track"><div class="bar" id="bar"></div></div>
+      <div class="txt"><span id="ptxt">准备中…</span><span id="ppct">0%</span></div>
+    </div>
   </div>
   <footer>
     <button id="later">稍后再说</button>
-    <button class="primary" id="go">去下载</button>
+    <button class="primary" id="go">立即更新</button>
   </footer>
 </div>
 <script>
 const q = new URLSearchParams(location.search);
-document.getElementById('cur').textContent = '当前 v' + (q.get('cur') || '—');
-document.getElementById('lat').textContent = 'v' + (q.get('lat') || '—');
-const notes = q.get('notes') || '（这次没有写更新说明）';
-document.getElementById('notes').textContent = notes;
-const hasUrl = !!(q.get('url') || '').trim();
-if (q.get('date')) {
-  document.getElementById('sub').textContent =
-    '发布于 ' + q.get('date') + (hasUrl ? ' · 点「去下载」拿新包' : ' · 发布页还没配，先记一下版本号');
-}
-if (!hasUrl) {
-  const go = document.getElementById('go');
-  go.textContent = '知道了';
-  document.getElementById('later').style.display = 'none';
+const cur = q.get('cur') || '—';
+const lat = q.get('lat') || '—';
+const mode = q.get('mode') || 'patch';
+const size = Number(q.get('size')) || 0;
+const chKey = q.get('ch') || 'stable';
+
+const $ = (id) => document.getElementById(id);
+const go = $('go');
+const later = $('later');
+const bar = $('bar');
+const prog = $('prog');
+const ptxt = $('ptxt');
+const ppct = $('ppct');
+
+$('cur').textContent = '当前 v' + cur;
+$('lat').textContent = 'v' + lat;
+$('notes').textContent = q.get('notes') || '（这次没有写更新说明）';
+$('mode').textContent = mode === 'patch' ? '增量更新' : '完整包';
+$('chan').textContent = ({ stable: '正式版', beta: '测试版', dev: '内测版' })[chKey] || '正式版';
+$('size').textContent = fmtSize(size) || '大小未知';
+
+function fmtSize(n) {
+  if (!n) return '';
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1048576).toFixed(1) + ' MB';
 }
 
-document.getElementById('later').onclick = () => window.close();
-document.getElementById('go').onclick = () => {
-  if (hasUrl) window.petUpdate.openPage();
-  else window.close();
+let state = 'idle';
+let startedAt = 0;
+let unsub = null;
+
+if (q.get('date')) {
+  $('sub').textContent = '发布于 ' + q.get('date');
+}
+if (mode === 'full') {
+  $('mode').textContent = '完整包';
+}
+// 完整包太大时提醒一句
+if (mode === 'full' && size > 200 * 1048576) {
+  $('sub').textContent = '这次要换的东西比较多，会整包下载';
+}
+
+function setProgress(p) {
+  const got = p.got || 0;
+  const total = p.total || size || 0;
+  prog.style.display = 'block';
+  if (p.phase === 'download') {
+    const pct = total ? Math.min(100, Math.round((got / total) * 100)) : 0;
+    bar.style.width = pct + '%';
+    ppct.textContent = pct + '%';
+    const sec = (Date.now() - startedAt) / 1000;
+    const speed = sec > 0.4 ? got / sec : 0;
+    ptxt.textContent = `下载中 ${fmtSize(got)} / ${fmtSize(total)}` +
+      (speed > 0 ? ` · ${fmtSize(speed)}/s` : '');
+  } else if (p.phase === 'extract') {
+    bar.style.width = '100%';
+    ppct.textContent = '100%';
+    ptxt.textContent = '正在解压…';
+  }
+}
+
+function fail(msg) {
+  state = 'error';
+  prog.style.display = 'block';
+  bar.style.width = '0%';
+  ptxt.innerHTML = '';
+  const e = document.createElement('span');
+  e.className = 'err';
+  e.textContent = '失败：' + msg;
+  ptxt.appendChild(e);
+  ppct.textContent = '';
+  go.disabled = false;
+  go.textContent = '重试';
+  later.textContent = '关闭';
+}
+
+async function doInstall() {
+  state = 'downloading';
+  startedAt = Date.now();
+  go.disabled = true;
+  go.textContent = '下载中…';
+  later.textContent = '取消';
+  prog.style.display = 'block';
+  bar.style.width = '0%';
+  ptxt.textContent = '正在连接…';
+  ppct.textContent = '0%';
+
+  if (!unsub && window.petUpdate.onProgress) {
+    unsub = window.petUpdate.onProgress(setProgress);
+  }
+
+  const r = await window.petUpdate.install();
+  if (!r || !r.ok) {
+    fail((r && r.err) || '未知错误');
+    return;
+  }
+  state = 'ready';
+  bar.style.width = '100%';
+  ppct.textContent = '100%';
+  ptxt.textContent = `已就绪 · ${r.fileCount} 个文件，重启后生效`;
+  $('title').textContent = '准备就绪';
+  $('badge').textContent = '✓';
+  $('badge').style.background = '#5bd6a0';
+  $('sub').textContent = '点下面的按钮，桌宠会自己重开一次';
+  go.disabled = false;
+  go.textContent = '重启并安装';
+  later.textContent = '稍后';
+}
+
+go.onclick = async () => {
+  if (state === 'ready') {
+    go.disabled = true;
+    go.textContent = '正在重启…';
+    await window.petUpdate.apply();
+    return;
+  }
+  doInstall();
 };
+
+later.onclick = async () => {
+  if (state === 'downloading') {
+    await window.petUpdate.cancel();
+  }
+  window.close();
+};
+
+window.addEventListener('beforeunload', () => {
+  if (unsub) { try { unsub(); } catch (_) {} }
+});
+
+// 本地调试：直接看界面
+if (location.search.includes('debug=1')) {
+  state = 'ready';
+  prog.style.display = 'block';
+  bar.style.width = '62%';
+  ppct.textContent = '62%';
+  ptxt.textContent = '下载中 1.2 MB / 2.0 MB · 380 KB/s';
+}
 </script>
 </body>
 </html>

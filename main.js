@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const { execFile, spawn, spawnSync } = require('child_process');
+const UPD = require('./lib/updater');
 
 // 打包版可能跑在没有 pwsh 7 的机器上，退回到系统自带的 5.1
 // 注意：有些机器 PATH 里没有 System32（被优化工具删掉），所以一律走绝对路径
@@ -80,6 +81,7 @@ const DEFAULTS = {
   animRate: 1,
   walkTurn: true,
   dblClickAction: 'panel',
+  updateChannel: 'stable',
   ai: {
     enabled: true,
     profiles: [{
@@ -602,9 +604,69 @@ function setupIpc() {
   });
 
   ipcMain.handle('update:open', async () => {
-    const url = String((latestInfo && latestInfo.url) || '').trim();
+    const url = String((latestInfo && latestInfo.url) ||
+      'https://ting-feng16.github.io/closure-pet-web/').trim();
     if (!url) return false;
     try { await require('electron').shell.openExternal(url); } catch (_) {}
+    return true;
+  });
+
+  ipcMain.handle('update:state', () => ({
+    cur: APP_VERSION,
+    channel: cfg.updateChannel || 'stable',
+    plan: updatePlan,
+    phase: updatePhase,
+    channels: UPD.CHANNELS,
+    names: UPD.CHANNEL_NAMES,
+  }));
+
+  ipcMain.handle('update:check', async () => {
+    const plan = await checkUpdate();
+    return { ok: !!plan, plan };
+  });
+
+  ipcMain.handle('update:channel', async (_e, ch) => {
+    cfg.updateChannel = UPD.normalizeChannel(ch);
+    saveCfg();
+    const plan = await checkUpdate();
+    return { channel: cfg.updateChannel, plan };
+  });
+
+  ipcMain.handle('update:install', async () => {
+    if (!updatePlan) return { ok: false, err: '没有可用的更新' };
+    try {
+      updatePhase = { phase: 'download', got: 0, total: updatePlan.size, err: '' };
+      const r = await UPD.prepareUpdate({
+        plan: updatePlan,
+        dataDir: APP_DATA,
+        appDir: path.dirname(process.execPath),
+        onProgress: (p) => {
+          updatePhase = { phase: p.phase, got: p.got, total: p.total, err: '' };
+          if (updateWin && !updateWin.isDestroyed()) {
+            try { updateWin.webContents.send('update:progress', p); } catch (_) {}
+          }
+        },
+      });
+      updatePhase = { phase: 'ready', got: 0, total: 0, err: '' };
+      return { ok: true, ...r };
+    } catch (err) {
+      const msg = String((err && err.message) || err);
+      updatePhase = { phase: 'error', got: 0, total: 0, err: msg };
+      return { ok: false, err: msg };
+    }
+  });
+
+  ipcMain.handle('update:apply', async () => {
+    if (!UPD.hasPending(APP_DATA)) return { ok: false, err: '还没有下载完成' };
+    const r = spawnApplier();
+    if (!r.ok) return r;
+    setTimeout(() => app.quit(), 500);
+    return { ok: true, via: r.via };
+  });
+
+  ipcMain.handle('update:cancel', () => {
+    UPD.cleanUpdate(APP_DATA);
+    updatePhase = { phase: 'idle', got: 0, total: 0, err: '' };
     return true;
   });
 
@@ -1387,58 +1449,50 @@ function scheduleWeather() {
   }, 6000);
 }
 
-// ───────── 版本更新检测 ─────────
+// ───────── 版本更新检测（多通道 + 增量） ─────────
 const APP_VERSION = app.getVersion();  // 读 package.json，避免版本号写死漏改
-let latestInfo = null;
+let latestInfo = null;    // 发布页链接等
+let updatePlan = null;    // 当前可用的更新方案
+let updatePhase = { phase: 'idle', got: 0, total: 0, err: '' };
 
-function cmpVer(a, b) {
-  const pa = String(a).split('.').map((x) => parseInt(x, 10) || 0);
-  const pb = String(b).split('.').map((x) => parseInt(x, 10) || 0);
-  for (let i = 0; i < 3; i++) {
-    const x = pa[i] || 0, y = pb[i] || 0;
-    if (x > y) return 1;
-    if (x < y) return -1;
-  }
-  return 0;
-}
+const cmpVer = UPD.cmpVer;
 
 async function checkUpdate() {
-  let info = null;
-  // 1) 随包分发的 version.json（默认源，离线也能提示）
-  try {
-    const p = path.join(__dirname, 'version.json');
-    if (fs.existsSync(p)) {
-      info = JSON.parse(fs.readFileSync(p, 'utf8').replace(/^\uFEFF/, ''));
-    }
-  } catch (_) {}
-  // 2) 远程源（默认走 GitHub Pages，配置里填了就优先用配置的）
-  const server = String(cfg.updateServer || 'https://ting-feng16.github.io/closure-pet-web/version.json').trim();
-  if (server) {
-    try {
-      const r = await fetch(server, { signal: AbortSignal.timeout(8000) });
-      const j = await r.json();
-      if (j && j.latest) info = j;
-    } catch (_) {}
-  }
-  if (!info || !info.latest) return;
-  if (cmpVer(info.latest, APP_VERSION) <= 0) return;
-  latestInfo = info;
-  showUpdateWindow(info);
+  if (!cfg.updateChannel) cfg.updateChannel = 'stable';
+  const info = await UPD.fetchChannel({
+    channel: cfg.updateChannel,
+    base: cfg.updateBase || undefined,
+    localJsonPath: path.join(__dirname, 'version.json'),
+  });
+  if (!info.ok) return null;
+  const plan = UPD.planUpdate(info, APP_VERSION);
+  if (!plan) { updatePlan = null; return null; }
+  updatePlan = plan;
+  latestInfo = {
+    latest: info.latest,
+    url: (info.full && info.full.url) || '',
+    notes: info.notes,
+    date: info.date,
+  };
+  showUpdateWindow(plan);
+  return plan;
 }
 
 let updateWin = null;
 
-function showUpdateWindow(info) {
+function showUpdateWindow(plan) {
   if (updateWin && !updateWin.isDestroyed()) { updateWin.show(); return; }
   const q = new URLSearchParams({
     cur: APP_VERSION,
-    lat: String(info.latest || ''),
-    notes: String(info.notes || ''),
-    date: String(info.date || ''),
-    url: String(info.url || ''),
+    lat: String(plan.version || ''),
+    notes: String(plan.notes || ''),
+    date: String(plan.date || ''),
+    mode: String(plan.mode || 'patch'),
+    size: String(plan.size || 0),
+    ch: String(plan.channel || ''),
   });
   updateWin = new BrowserWindow({
-    width: 400, height: 288, frame: false, transparent: true,
+    width: 412, height: 344, frame: false, transparent: true,
     backgroundColor: '#00000000', resizable: false, hasShadow: true,
     skipTaskbar: false, title: '检测到新版本',
     webPreferences: {
@@ -1449,6 +1503,55 @@ function showUpdateWindow(info) {
   updateWin.loadFile('update.html', { search: q.toString() });
   updateWin.setAlwaysOnTop(true, 'normal');
   updateWin.on('closed', () => { updateWin = null; });
+}
+
+// 没有启动器时退回的 PowerShell 补装脚本
+function buildApplyScript() {
+  return [
+    'param([string]$AppDir)',
+    "$ErrorActionPreference = 'SilentlyContinue'",
+    'Start-Sleep -Milliseconds 1500',
+    "$u = Join-Path $env:APPDATA 'ClosurePetWeb\\update'",
+    "$staging = Join-Path $u 'staging'",
+    "$root = ''",
+    '$del = @()',
+    "Get-Content -LiteralPath (Join-Path $u 'pending.txt') -Encoding UTF8 | ForEach-Object {",
+    "  if ($_ -like 'root=*') { $root = $_.Substring(5) }",
+    "  elseif ($_ -like 'delete=*') { $del += $_.Substring(7) }",
+    '}',
+    'if ($root) { $src = Join-Path $staging $root } else { $src = $staging }',
+    'if (Test-Path -LiteralPath $src) {',
+    "  Copy-Item -Path (Join-Path $src '*') -Destination $AppDir -Recurse -Force",
+    '  foreach ($d in $del) {',
+    '    $p = Join-Path $AppDir $d',
+    '    if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force -Recurse }',
+    '  }',
+    '}',
+    'Remove-Item -LiteralPath $u -Recurse -Force',
+    "Start-Process -FilePath (Join-Path $AppDir '可露希尔桌宠.exe')",
+  ].join('\n');
+}
+
+// 拉起"安装器"：优先启动器，没有就退回 PowerShell
+function spawnApplier() {
+  const appDir = path.dirname(process.execPath);
+  const launcher = path.join(appDir, '可露希尔启动器.exe');
+  if (fs.existsSync(launcher)) {
+    try {
+      spawn(launcher, [], { detached: true, stdio: 'ignore', cwd: appDir }).unref();
+      return { ok: true, via: 'launcher' };
+    } catch (_) {}
+  }
+  if (!PS_EXE) return { ok: false, err: '找不到启动器，也没有可用的 PowerShell' };
+  try {
+    const ps1 = path.join(APP_DATA, 'apply.ps1');
+    fs.writeFileSync(ps1, '\uFEFF' + buildApplyScript(), 'utf8');
+    spawn(PS_EXE, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', ps1, '-AppDir', appDir],
+      { detached: true, stdio: 'ignore' }).unref();
+    return { ok: true, via: 'powershell' };
+  } catch (e) {
+    return { ok: false, err: String((e && e.message) || e) };
+  }
 }
 
 // ───────── 闹钟 ─────────
