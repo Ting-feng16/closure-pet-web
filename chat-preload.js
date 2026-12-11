@@ -11,4 +11,7 @@ contextBridge.exposeInMainWorld('chat', {
   onDone: (cb) => ipcRenderer.on('chat:done', (_e, v) => cb(v)),
   onError: (cb) => ipcRenderer.on('chat:error', (_e, v) => cb(v)),
   onFocus: (cb) => ipcRenderer.on('chat:focus', () => cb()),
+  onSpeak: (cb) => ipcRenderer.on('chat:speak', (_e, v) => cb(v)),
+  ttsCfg: () => ipcRenderer.invoke('tts:cfg'),
+  ttsSet: (patch) => ipcRenderer.invoke('tts:set', patch),
 });

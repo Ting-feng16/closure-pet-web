@@ -1,6 +1,6 @@
 {
   "name": "closure-pet-web",
-  "version": "4.4.0",
+  "version": "4.5.0",
   "description": "validation skeleton",
   "main": "main.js",
   "scripts": {
@@ -10,6 +10,7 @@
     "electron": "^33.0.0"
   },
   "dependencies": {
+    "msedge-tts": "^2.1.1",
     "resedit": "^3.1.1"
   }
 }

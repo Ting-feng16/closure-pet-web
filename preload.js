@@ -49,4 +49,9 @@ contextBridge.exposeInMainWorld('pet', {
   updateCheck: () => ipcRenderer.invoke('update:check'),
   updateChannel: (ch) => ipcRenderer.invoke('update:channel', ch),
   updatePage: () => ipcRenderer.invoke('update:open'),
+  ttsCfg: () => ipcRenderer.invoke('tts:cfg'),
+  ttsSet: (patch) => ipcRenderer.invoke('tts:set', patch),
+  ttsTest: (patch) => ipcRenderer.invoke('tts:test', patch),
+  ttsGsvState: () => ipcRenderer.invoke('tts:gsvState'),
+  ttsGsvStart: () => ipcRenderer.invoke('tts:gsvStart'),
 });

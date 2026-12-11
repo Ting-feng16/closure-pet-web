@@ -123,6 +123,7 @@
     cursor: pointer;
   }
   #send:disabled { background: #3a3044; color: #6b6277; cursor: default; }
+  #spk.off { opacity: .38; }
 </style>
 </head>
 <body>
@@ -132,6 +133,7 @@
   <b>可露希尔</b>
   <span class="tag" id="model">—</span>
   <span class="grow"></span>
+  <button class="ico" id="spk" title="朗读开关">🔊</button>
   <button class="ico" id="min" title="最小化">—</button>
   <button class="ico" id="close" title="关闭">✕</button>
 </div>
@@ -257,6 +259,45 @@ window.chat.onFocus(() => {
   lastFocus = Date.now();
   input.focus();
 });
+
+// ── 朗读：回复结束后自动念，喇叭可一键关 ──
+const voiceAudio = new Audio();
+let ttsOn = true;
+
+function paintSpk() {
+  const b = $('#spk');
+  if (!b) return;
+  b.textContent = ttsOn ? '🔊' : '🔇';
+  b.classList.toggle('off', !ttsOn);
+}
+
+$('#spk').addEventListener('click', async () => {
+  ttsOn = !ttsOn;
+  paintSpk();
+  if (!ttsOn) { try { voiceAudio.pause(); } catch (_) {} }
+  try { await window.chat.ttsSet({ enabled: ttsOn }); } catch (_) {}
+});
+
+window.chat.onSpeak((d) => {
+  if (!d) return;
+  if (d.error) { setStatus('语音：' + d.error, 'err'); return; }
+  if (!d.url) return;
+  try {
+    voiceAudio.pause();
+    voiceAudio.currentTime = 0;
+    voiceAudio.src = d.url;
+    voiceAudio.volume = 0.92;
+    voiceAudio.play().catch(() => {});
+  } catch (_) {}
+});
+
+(async () => {
+  try {
+    const c = await window.chat.ttsCfg();
+    ttsOn = !!(c && c.tts && c.tts.enabled);
+  } catch (_) {}
+  paintSpk();
+})();
 
 (async () => {
   try {

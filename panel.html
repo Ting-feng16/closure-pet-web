@@ -233,6 +233,29 @@
         </div>
         <div class="note">台词和语音都来自素材包里的原始录音，切语言只换音轨，字幕还是中文。</div>
       </div>
+
+      <div class="card">
+        <div class="row"><span class="lbl">聊天朗读</span>
+          <label class="chk" style="margin:0"><input type="checkbox" id="ttsOn"><i></i>回复后念出来</label>
+          <span style="flex:1"></span>
+          <button class="btn" id="ttsTest">试听</button>
+        </div>
+        <div class="row"><span class="lbl">引擎</span>
+          <select id="ttsEngine" style="flex:1"></select>
+        </div>
+        <div class="row"><span class="lbl">音色</span>
+          <select id="ttsVoice" style="flex:1"></select>
+        </div>
+        <div class="row"><span class="lbl">语速</span>
+          <input type="range" id="ttsRate" min="0.8" max="1.4" step="0.05"><span class="val" id="ttsRateV"></span>
+        </div>
+        <div class="row"><span class="lbl">本地模型</span>
+          <span class="val" id="gsvState" style="white-space:nowrap">检测中…</span>
+          <span style="flex:1"></span>
+          <button class="btn" id="gsvBoot">启动</button>
+        </div>
+        <div class="note" id="ttsNote">默认用本地模型念，就是她本人的声线；显卡吃不住的时候会自动退回通用女声，不会没声。</div>
+      </div>
     </div>
 
     <!-- 提醒 -->
@@ -465,6 +488,111 @@ function setStatus(s, hold) {
 }
 window.setPanelStatus = setStatus;
 
+// ───────── 聊天朗读 ─────────
+let TTSState = null;
+const ttsAudio = new Audio();
+
+function gsvBadge(st) {
+  const el = $('#gsvState');
+  if (!el) return;
+  const s = st || {};
+  if (!s.ok) { el.textContent = '未启动'; el.style.color = '#8b93a7'; return; }
+  if (s.ready) { el.textContent = '就绪'; el.style.color = '#3ddc97'; return; }
+  el.textContent = s.msg || '加载中'; el.style.color = '#e0b04a';
+}
+
+function ttsSyncUI() {
+  const engine = (TTSState && TTSState.engine) || 'gsv';
+  const isGsv = engine === 'gsv';
+  const sel = $('#ttsVoice');
+  if (sel) { sel.disabled = isGsv; sel.style.opacity = isGsv ? 0.45 : 1; }
+  $('#ttsNote').textContent = isGsv
+    ? '本地模型用的是她本人的声线，参考音来自游戏原声。第一次启动要等半分钟加载；服务没起来时会自动退回通用女声，不会哑。'
+    : '走微软 Edge 的朗读接口，不用 Key 也不花钱，但音色是通用女声。嫌吵就在聊天窗右上角点喇叭，或者直接关掉这里。';
+  $('#gsvBoot').style.display = isGsv ? '' : 'none';
+}
+
+async function initTTS() {
+  try {
+    const r = await window.pet.ttsCfg();
+    TTSState = (r && r.tts) || {};
+    const voices = (r && r.voices) || [];
+    const engines = (r && r.engines) || [];
+    const esel = $('#ttsEngine');
+    esel.innerHTML = engines.map((v) => `<option value="${v.id}">${v.name}</option>`).join('');
+    esel.value = TTSState.engine || 'gsv';
+    const sel = $('#ttsVoice');
+    sel.innerHTML = voices.map((v) => `<option value="${v.id}">${v.name}</option>`).join('');
+    sel.value = TTSState.voice || (voices[0] && voices[0].id) || '';
+    $('#ttsOn').checked = !!TTSState.enabled;
+    const rate = TTSState.rate ?? 1.05;
+    $('#ttsRate').value = rate;
+    $('#ttsRateV').textContent = Number(rate).toFixed(2) + '×';
+    gsvBadge(r && r.gsvState);
+    ttsSyncUI();
+  } catch (_) {}
+}
+
+function ttsApply(patch) {
+  TTSState = Object.assign({}, TTSState || {}, patch);
+  window.pet.ttsSet(patch).catch(() => {});
+}
+
+$('#ttsOn').addEventListener('change', (e) => ttsApply({ enabled: e.target.checked }));
+$('#ttsEngine').addEventListener('change', (e) => {
+  ttsApply({ engine: e.target.value });
+  ttsSyncUI();
+  if (e.target.value === 'gsv') window.pet.ttsGsvState().then(gsvBadge).catch(() => {});
+});
+$('#ttsVoice').addEventListener('change', (e) => ttsApply({ voice: e.target.value }));
+$('#ttsRate').addEventListener('input', (e) => {
+  $('#ttsRateV').textContent = Number(e.target.value).toFixed(2) + '×';
+});
+$('#ttsRate').addEventListener('change', (e) => ttsApply({ rate: Number(e.target.value) }));
+
+$('#gsvBoot').addEventListener('click', async () => {
+  const btn = $('#gsvBoot');
+  btn.disabled = true;
+  btn.textContent = '启动中…';
+  setStatus('正在拉起本地语音服务，第一次要三十秒左右', 30000);
+  try {
+    const r = await window.pet.ttsGsvStart();
+    gsvBadge(r && r.state);
+    setStatus(r && r.state && r.state.ready ? '本地服务就绪，点试听听听' : '服务起不来，检查面板里配的 Python 路径', 6000);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '启动';
+  }
+});
+
+$('#ttsTest').addEventListener('click', async () => {
+  const btn = $('#ttsTest');
+  btn.disabled = true;
+  btn.textContent = '合成中…';
+  setStatus('正在合成试听…', 8000);
+  try {
+    const r = await window.pet.ttsTest({
+      engine: $('#ttsEngine').value, voice: $('#ttsVoice').value, rate: Number($('#ttsRate').value),
+    });
+    if (r && r.ok && r.url) {
+      ttsAudio.src = r.url;
+      ttsAudio.volume = 0.92;
+      await ttsAudio.play().catch(() => {});
+      if (r.engine === 'edge' && $('#ttsEngine').value === 'gsv') {
+        setStatus('本地服务没就绪，这条是通用女声兜底的', 5000);
+      } else {
+        setStatus('试听播完就没了，正式对话自动念', 4000);
+      }
+      window.pet.ttsGsvState().then(gsvBadge).catch(() => {});
+    } else {
+      setStatus('试听失败：' + ((r && r.error) || '未知'), 4000);
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '试听';
+  }
+});
+
 // ── 初始化 ──
 (async () => {
   const r = await window.pet.getCfg();
@@ -485,6 +613,7 @@ window.setPanelStatus = setStatus;
 
   renderAlarms();
   setStatus('可露希尔桌宠 · v4');
+  await initTTS();
 
   // 状态栏：形态 · 实际帧率 · 音乐采集
   const FORM_ZH = { base: '基建小人', skin: '立绘' };

@@ -35,6 +35,19 @@ foreach ($d in @("src","ai","lib","assets")) {
   Copy-Item (Join-Path $APP $d) $APPDIR -Recurse -Force
 }
 
+# 2.5) 运行时第三方模块：只有语音合成用到的 msedge-tts 依赖树，单独 vendor 一份
+#      不直接拷主 node_modules，否则会把 electron 本体几百 MB 也带进去
+$vendor = Join-Path $APP "build\vendor"
+$vendorMod = Join-Path $vendor "node_modules\msedge-tts"
+if (-not (Test-Path $vendorMod)) {
+  New-Item -ItemType Directory -Path $vendor -Force | Out-Null
+  Push-Location $vendor
+  & npm i msedge-tts --omit=dev --no-fund --no-audit --loglevel=error
+  Pop-Location
+  if (-not (Test-Path $vendorMod)) { throw 'vendor 安装 msedge-tts 失败' }
+}
+Copy-Item (Join-Path $vendor "node_modules") (Join-Path $APPDIR "node_modules") -Recurse -Force
+
 # 3) 重写 package.json：去掉开发态字段，保留 name/version 给 app.getVersion 用
 $srcPkg = Get-Content (Join-Path $APP "package.json") -Raw | ConvertFrom-Json
 $newPkg = [ordered]@{

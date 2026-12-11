@@ -102,6 +102,23 @@ const DEFAULTS = {
     persona: { custom: '', memory: true },
     hotkey: 'Control+Alt+C',
   },
+  tts: {
+    enabled: true,
+    engine: 'gsv',
+    voice: 'zh-CN-XiaoyiNeural',
+    rate: 1.05,
+    pitch: 0,
+    maxChars: 90,
+    chatOnly: true,
+    gsv: {
+      root: 'E:\\AI\\gsv\\GPT-SoVITS',
+      python: 'E:\\AI\\gsv\\venv\\Scripts\\python.exe',
+      port: 9880,
+      ref: 'E:/AI/gsv/refs/ref_coffee.wav',
+      refText: '给，咖啡。看你那黑眼圈，昨晚又熬夜了吧？',
+      autoStart: true,
+    },
+  },
 };
 
 let cfg = { ...DEFAULTS };
@@ -109,6 +126,7 @@ let lastState = { fps: 0, form: 'base', music: false };
 try {
   Object.assign(cfg, JSON.parse(fs.readFileSync(CFG_PATH, 'utf8')));
 } catch (_) {}
+cfg.tts = Object.assign({}, DEFAULTS.tts, cfg.tts || {});
 
 function saveCfg() {
   try { fs.writeFileSync(CFG_PATH, JSON.stringify(cfg, null, 2)); return true; } catch (e) { return false; }
@@ -118,6 +136,7 @@ function saveCfg() {
 const AI = require('./ai');
 const AIMemory = require('./ai/memory');
 const AITemplates = require('./ai/templates');
+const TTS = require('./lib/tts');
 
 const SECRET_PATH = path.join(APP_DATA, 'secret.bin');
 const AI_MEM_PATH = path.join(APP_DATA, 'ai-memory.json');
@@ -312,6 +331,11 @@ app.whenReady().then(() => {
   scheduleWeather();
   setTimeout(startPlate, 2500);
   setInterval(checkAlarms, 20000);
+
+  // 本地语音模型加载要半分钟，开机就让它先热起来，别等第一句话
+  if (cfg.tts && cfg.tts.engine === 'gsv') {
+    setTimeout(() => { try { TTS.GSV.ensure(cfg.tts.gsv || {}); } catch (_) {} }, 4000);
+  }
   // 启动 8 秒后查一次更新（之后每 6 小时一次）
   setTimeout(checkUpdate, 8000);
   setInterval(checkUpdate, 6 * 3600 * 1000);
@@ -639,6 +663,39 @@ function setupIpc() {
   ipcMain.handle('ai:test', async (_e, profile) => aiTest(profile));
   ipcMain.handle('ai:memory:clear', () => { aiMemory.clear(); return true; });
   ipcMain.handle('ai:usage', () => aiMemory.data.usage);
+
+  // ── 语音 ──
+  ipcMain.handle('tts:cfg', async () => ({
+    tts: cfg.tts, voices: TTS.VOICES, engines: TTS.ENGINES,
+    gsvState: await TTS.GSV.health((cfg.tts && cfg.tts.gsv) || {}),
+  }));
+  ipcMain.handle('tts:set', (_e, patch) => {
+    cfg.tts = Object.assign({}, cfg.tts, patch || {});
+    saveCfg();
+    return { ok: true, tts: cfg.tts };
+  });
+  ipcMain.handle('tts:gsvState', async () => TTS.GSV.health((cfg.tts && cfg.tts.gsv) || {}));
+  ipcMain.handle('tts:gsvStart', async () => {
+    const g = (cfg.tts && cfg.tts.gsv) || {};
+    const ok = TTS.GSV.ensure(g);
+    for (let i = 0; i < 16; i++) {
+      await new Promise((r) => setTimeout(r, 2000));
+      const h = await TTS.GSV.health(g);
+      if (h.ready) return { ok: true, state: h };
+    }
+    return { ok: !!ok, state: await TTS.GSV.health(g) };
+  });
+  ipcMain.handle('tts:test', async (_e, patch) => {
+    const t = Object.assign({}, cfg.tts, patch || {});
+    try {
+      const r = await TTS.synthWait('博士，这是可露希尔的声音，听着还习惯吗？', {
+        engine: t.engine, voice: t.voice, rate: t.rate, pitch: t.pitch, gsv: t.gsv,
+      });
+      return { ok: true, url: TTS.toDataUrl(r.buf, r.mime), engine: r.engine };
+    } catch (e) {
+      return { ok: false, error: (e && e.message) || '合成失败', engineDown: !!(e && e.engineDown) };
+    }
+  });
   ipcMain.handle('weather:now', async () => {
     const t = await fetchWeather(true);
     if (t && win && !win.isDestroyed()) win.webContents.send('weather', t);
@@ -934,6 +991,45 @@ function chatSend(channel, payload) {
   }
 }
 
+// ───────── 语音：把回复念出来 ─────────
+let ttsSeq = 0;
+
+// 念之前先洗一遍：去掉括号动作、markdown 和表情，别让她把符号也读出来
+function cleanForSpeech(s) {
+  let t = String(s || '');
+  t = t.replace(/（[^）]{0,40}）/g, '').replace(/\([^)]{0,40}\)/g, '');
+  t = t.replace(/[*_`#>~|]/g, '');
+  t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '');
+  t = t.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+  t = t.replace(/\s+/g, ' ').trim();
+  return t;
+}
+
+async function speakReply(text) {
+  const t = cfg.tts || {};
+  if (!t.enabled) return;
+  let say = cleanForSpeech(text);
+  if (!say) return;
+  const cap = Number(t.maxChars) || 90;
+  if (say.length > cap) {
+    say = say.slice(0, cap);
+    // 尽量断在标点上，别把词咬断
+    const p = Math.max(say.lastIndexOf('。'), say.lastIndexOf('！'), say.lastIndexOf('？'), say.lastIndexOf('，'));
+    if (p > cap * 0.6) say = say.slice(0, p + 1);
+    say += '……';
+  }
+  const seq = ++ttsSeq;
+  try {
+    const r = await TTS.synth(say, {
+      engine: t.engine, voice: t.voice, rate: t.rate, pitch: t.pitch, gsv: t.gsv,
+    });
+    if (!r || !r.buf || seq !== ttsSeq) return;
+    chatSend('chat:speak', { url: TTS.toDataUrl(r.buf, r.mime), text: say, engine: r.engine });
+  } catch (e) {
+    chatSend('chat:speak', { error: (e && e.message) || '语音合成失败' });
+  }
+}
+
 async function openChat() {
   if (chatWin && !chatWin.isDestroyed()) {
     chatWin.show();
@@ -1012,6 +1108,7 @@ async function aiSend(userText) {
       usage: { prompt: r.promptTokens, completion: r.completionTokens, cost: r.costCny, profile: r.profile },
     });
     if (win && !win.isDestroyed()) win.webContents.send('ai:state', 'idle');
+    speakReply(r.text);
     return { ok: true, text: r.text, usage: { prompt: r.promptTokens, completion: r.completionTokens, cost: r.costCny } };
   } catch (e) {
     const msg = (e && e.name === 'AbortError') ? '已取消' : ((e && e.message) || '未知错误');

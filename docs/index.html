@@ -142,7 +142,7 @@ body::after{
 }
 .rst-h em{font-style:normal;color:#5b6272;letter-spacing:1px;font-size:10.5px}
 .rst-bars{
-  display:grid;grid-template-columns:repeat(7,1fr);gap:14px;align-items:end;
+  display:grid;grid-template-columns:repeat(8,1fr);gap:14px;align-items:end;
   position:relative;
   background-image:repeating-linear-gradient(180deg,rgba(255,255,255,.055) 0 1px,transparent 1px 34px);
   padding-bottom:2px;
@@ -389,11 +389,11 @@ footer a:hover{color:var(--cyan)}
       <h1>可露希尔<em>桌宠</em></h1>
       <p class="desc">自己会在屏幕上溜达，走累了找个窗口边沿爬上去站着，放歌它就跟着摇。全部素材逐帧硬解，144Hz 屏上也是 120 帧。</p>
       <div class="meta">
-        <span>版本 <i id="ver">4.4.0</i></span>
-        <span>更新 <i id="date">2026-12-11</i></span>
+        <span>版本 <i id="ver">4.5.0</i></span>
+        <span>更新 <i id="date">2026-12-12</i></span>
         <span>平台 <i>Windows 10 / 11 x64</i></span>
-        <span>体积 <i>约 551 MB</i></span>
-        <span>新增 <i>PRTS 开机动画</i></span>
+        <span>体积 <i>约 555 MB</i></span>
+        <span>新增 <i>可露希尔声线</i></span>
       </div>
       <div class="dl">
         <a class="btn" id="dlBtn" href="#">下载免安装版 <small>ZIP</small></a>
@@ -406,79 +406,78 @@ footer a:hover{color:var(--cyan)}
   </section>
 
   <section class="sec">
-    <div class="sec-h"><h2>本次更新</h2><span>WHAT'S NEW · v4.4.0</span><div class="ln"></div></div>
+    <div class="sec-h"><h2>本次更新</h2><span>WHAT'S NEW · v4.5.0</span><div class="ln"></div></div>
     <div class="upd">
 
       <div class="urow">
-        <div class="ushot wide"><img src="img/prts.jpg" alt="PRTS 终端界面"></div>
+        <div class="ushot wide"><img src="img/voice.png" alt="声音面板"></div>
         <div class="utxt">
-          <h3><b>01</b>开机亮起PRTS终端图标语音</h3>
-          <p>点开先是黑底亮起 RHODES ISLAND 的菱形图案，接着 PRTS 的大字弹出，底部SYNTHESIZE INFORMATION、ANALYSIS OS 文字浮出，最后白闪一下进桌面。</p>
+          <h3><b>01</b>她开口了</h3>
+          <p>以前聊天只有字，现在回复念完直接开口。聊天窗右上角点喇叭就闭嘴，不用翻面板。</p>
           <ul>
-            <li>开机动画为半透明，不会遮挡桌面上的图标和壁纸</li>
-            <li>五秒不到，冷启动那点加载时间刚好被它盖掉</li>
-            <li>各位刀客塔要是觉得开机动画碍事的话，可以在控制面板外观栏里关掉</li>
+            <li>语速和音量跟着面板的滑块走，改完下一句就生效</li>
+            <li>长回复截到 90 字，断在逗号句号上，不会半句话被咬掉</li>
+            <li>同一句第二次念是秒出的，结果留在本地缓存里</li>
           </ul>
         </div>
       </div>
 
       <div class="urow flip">
         <div class="utxt">
-          <h3><b>02</b>那句 welcome back doctor</h3>
-          <p>原版 PRTS 播报，permission level eight doctor</p>
+          <h3><b>02</b>这声音是她本人的</h3>
+          <p>拿游戏里那 35 句原声、一共 218 秒，训了语音模型。声学侧跑 20 轮，GPT 侧没动。不是找个像的女声凑数。</p>
           <ul>
-            <li>响度按 −9 LUFS 拉的，笔记本音量开30%也够</li>
-            <li>doctor 说完结束动画，为了防止尾音播一半就切走</li>
-            <li>跟动画分开开关，只想安静就单关声音</li>
+            <li>参考音取的是「给，咖啡。看你那黑眼圈」那段，4.19 秒</li>
+            <li>同一句台词原版念 4.82 秒，训完 4.54 秒，气口也跟着她走了</li>
+            <li>语料就三分钟，再往上训她开始背稿，所以停在 20 轮</li>
           </ul>
         </div>
-        <div class="ushot voice">
-          <div class="vtag">PRTS · SYSTEM VOICE</div>
-          <div class="vline">permission level eight</div>
-          <div class="vline big">welcome back, doctor</div>
-          <div class="vsub">RHODES ISLAND · 5.5s · −9 LUFS</div>
-          <div class="wf" aria-hidden="true"></div>
+        <div class="ushot fixvis">
+          <div class="fvh">同一句话 · 念完要多久</div>
+          <div class="tlrow"><em>原版</em><div class="bar"><i class="ok" style="width:100%"></i></div></div>
+          <div class="fvnote">4.82 秒</div>
+          <div class="tlrow"><em>训完</em><div class="bar"><i class="ok" style="width:94%"></i></div></div>
+          <div class="fvnote">4.54 秒，喘气的地方更短</div>
+          <div class="fvh" style="margin-top:22px">听起来差多少</div>
+          <div class="lu dim"><span>通用女声</span><i style="width:42%"></i></div>
+          <div class="lu"><span>本机模型</span><i style="width:96%"></i></div>
         </div>
       </div>
 
       <div class="urow">
-        <div class="uimgs">
-          <figure><img src="img/panel.png" alt="控制面板背景"><figcaption>控制面板<br>暗调红黑</figcaption></figure>
-          <figure><img src="img/chat.png" alt="聊天框背景"><figcaption>聊天框<br>亮调贴纸风</figcaption></figure>
-        </div>
         <div class="utxt">
-          <h3><b>03</b>面板和聊天框换了皮<span class="ps">Ps：均为互联网资源，侵权联系 2589210281</span></h3>
-          <p>控制面板铺的是暗调红黑那张，聊天框换成白粉的贴纸风。底下都压了半透明，卡片和气泡浮在图上。</p>
+          <h3><b>03</b>引擎能切，出不来也不哑</h3>
+          <p>声音页多了个下拉，默认走本机模型；显卡吃不住或者路径没配，自动退回云端通用女声。</p>
           <ul>
-            <li>面板卡片加了毛玻璃，字压在图上照样读得清</li>
-            <li>聊天框先虚化再压一层渐变，气泡不会跟背景糊成一片</li>
-            <li>亮度来回调了三遍，亮的地方不发灰、暗的地方不吃字</li>
+            <li>本机模型得自己备 GPT-SoVITS 环境，配置里填 Python 和目录</li>
+            <li>服务跟桌宠分开跑，重开桌宠不用再等那四十秒加载</li>
+            <li>显存常驻 1.3 GB，6G 的笔记本独显够用</li>
           </ul>
+        </div>
+        <div class="ushot fixvis">
+          <div class="fvh">本机服务三档状态</div>
+          <div class="fr"><em>就绪</em><span class="row"><span class="sq" style="background:#3ddc97;color:#0b1a12">绿</span><span class="ar">→</span><span class="ar" style="color:#7a8296">直接出她的声音</span></span></div>
+          <div class="fr"><em>加载中</em><span class="row"><span class="sq" style="background:#e0b04a;color:#241a05">黄</span><span class="ar">→</span><span class="ar" style="color:#7a8296">这句先用通用女声顶上</span></span></div>
+          <div class="fr"><em>没开</em><span class="row"><span class="sq" style="background:#6b7280">灰</span><span class="ar">→</span><span class="ar" style="color:#7a8296">自动拉起，四十秒左右</span></span></div>
         </div>
       </div>
 
       <div class="urow flip">
         <div class="utxt">
-          <h3><b>04</b>这版修了三个坑</h3>
-          <p>都是 4.4.0 自己的毛病，之前几版的修复记在下面的更新日志里。</p>
+          <h3><b>04</b>现在还差的</h3>
+          <p>4.5.0 全是新东西，前几版的功能一个没动，所以这版没有修复项。</p>
           <ul>
-            <li>doctor 说不完窗口就关了，时间轴差着 0.7 秒</li>
-            <li>音量推了两轮依旧小的没边，直接掀桌按响度标准整个重做</li>
-            <li>冷启动会先露一下桌面再黑屏，现在一上来就是黑的</li>
+            <li>只会说中文，日语台词还念不了</li>
+            <li>情绪不会变，高兴和抱怨是一个调</li>
+            <li>冷启动第一句之前，得等模型加载完</li>
           </ul>
         </div>
-        <div class="ushot fixvis">
-          <div class="fvh">关窗时间 VS 语音长度</div>
-          <div class="tlrow"><em>修复前</em><div class="bar"><i class="ok" style="width:86%"></i><i class="cut" style="width:14%"></i></div></div>
-          <div class="fvnote">5.8s 就关窗，doctor 后半截没了</div>
-          <div class="tlrow"><em>修复后</em><div class="bar"><i class="ok" style="width:100%"></i></div></div>
-          <div class="fvnote">等到 6.5s，语音 5.7s 播完再关</div>
-          <div class="fvh" style="margin-top:22px">启动音量</div>
-          <div class="lu dim"><span>−15</span><i style="width:58%"></i></div>
-          <div class="lu"><span>−9</span><i style="width:96%"></i></div>
-          <div class="fvh" style="margin-top:22px">冷启动第一眼</div>
-          <div class="fr"><em>修复前</em><span class="row"><span class="sq desk">桌面</span><span class="ar">→</span><span class="sq dark">黑屏</span><span class="ar" style="color:#7a8296">先露桌面约 1.5 秒</span></span></div>
-          <div class="fr"><em>修复后</em><span class="row"><span class="sq dark">黑屏</span><span class="ar" style="color:#7a8296">一上来就是黑的</span></span></div>
+        <div class="ushot" style="display:flex;align-items:center;justify-content:center;min-height:220px">
+          <div style="text-align:center;color:#8b93a7;font-size:13px;line-height:1.9">
+            <div style="font-size:42px;color:#ff7a45;font-weight:700;font-family:inherit">0</div>
+            <div>这版修了几个 bug</div>
+            <div style="color:#5d6472;margin-top:6px">有问题的直接私信，下版集中修</div>
+          </div>
         </div>
       </div>
 
@@ -528,10 +527,38 @@ footer a:hover{color:var(--cyan)}
         <div class="col"><b>3</b><i style="height:99px"></i><em>4.2.2</em></div>
         <div class="col"><b>0</b><i class="zero" style="height:5px"></i><em>4.3.0</em></div>
         <div class="col"><b>3</b><i style="height:99px"></i><em>4.4.0</em></div>
+        <div class="col"><b>0</b><i class="zero" style="height:5px"></i><em>4.5.0</em></div>
       </div>
     </div>
 
     <div class="log">
+      <div class="rel">
+        <div class="v"><b>v4.5.0</b><span>2026-12-12</span></div>
+        <ul>
+          <li>聊天朗读：回复念完自动播，聊天窗喇叭一键静音</li>
+          <li>本机语音模型：拿游戏里 35 句原声训出来，念的是她本人的声线</li>
+          <li>声音页新增引擎切换，本机模型不可用时自动退回通用女声</li>
+          <li>语音服务独立进程，桌宠重启不用重新加载模型</li>
+          <li>合成结果做本地缓存，重复的句子直接秒出</li>
+        </ul>
+        <div class="rmedia">
+          <div class="mini">
+            <img src="img/voice.png" style="object-fit:cover;object-position:center top" alt="声音面板">
+            <div class="cap"><b>声音面板</b><span>引擎 · 状态</span></div>
+          </div>
+          <div class="mini">
+            <div style="display:flex;gap:5px;align-items:flex-end;height:46px;padding:0 2px">
+              <i style="flex:1;background:#2a2f3a;height:100%;border-radius:2px"></i>
+              <i style="flex:1;background:#2a2f3a;height:62%;border-radius:2px"></i>
+              <i style="flex:1;background:#2a2f3a;height:80%;border-radius:2px"></i>
+              <i style="flex:1;background:#ff7a45;height:44%;border-radius:2px"></i>
+              <i style="flex:1;background:#ff7a45;height:90%;border-radius:2px"></i>
+              <i style="flex:1;background:#ff7a45;height:66%;border-radius:2px"></i>
+            </div>
+            <div class="cap"><b>声线对比</b><span>原版 → 本机</span></div>
+          </div>
+        </div>
+      </div>
       <div class="rel">
         <div class="v"><b>v4.4.0</b><span>2026-12-11</span></div>
         <ul>
@@ -747,7 +774,7 @@ footer a:hover{color:var(--cyan)}
 <script>
 /* ====== 只需要改这里 ====== */
 const REPO = "Ting-feng16/closure-pet-web";   // 填了下载按钮才会跳到 Releases
-const VERSION = "4.4.0";
+const VERSION = "4.5.0";
 const DATE = "2026-12-11";
 const SITE = "https://ting-feng16.github.io/closure-pet-web/";
 /* ======================== */
