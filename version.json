@@ -1,6 +1,6 @@
 {
-  "latest": "4.2.1",
+  "latest": "4.2.2",
   "date": "2026-12-11",
   "url": "https://ting-feng16.github.io/closure-pet-web/",
-  "notes": "· 省电：站着不动时自动降到 30fps，走路、做动作、拖拽时才拉满 144fps\n· 播放器跳帧解码，静止时的解码量降到原来的四分之一\n· 最小化或隐藏时彻底停渲染，占用从 6% 掉到 0.3%\n· 加了单实例锁，重复双击只会把已有的叫到前面，不会再开第二份\n· 4.2.0 的 AI 对话功能全部保留"
+  "notes": "· 修复部分机器启动时弹 “spawn powershell.exe ENOENT” 报错：PATH 里缺少 System32 时改用绝对路径\n· 窗沿探针启动失败不再中断程序，改为静默降级并写日志\n· 新增主进程崩溃日志（%APPDATA%\\ClosurePetWeb\\crash.log），异常不再弹窗顶掉程序\n· 4.2.1 的省电优化与 4.2.0 的 AI 对话全部保留"
 }

@@ -5,7 +5,20 @@ const os = require('os');
 const { execFile, spawn, spawnSync } = require('child_process');
 
 // 打包版可能跑在没有 pwsh 7 的机器上，退回到系统自带的 5.1
-const hasPwsh = spawnSync('where', ['pwsh'], { windowsHide: true }).status === 0;
+// 注意：有些机器 PATH 里没有 System32（被优化工具删掉），所以一律走绝对路径
+const PS_EXE = (() => {
+  const sys = process.env.SystemRoot || 'C:\\Windows';
+  const pf = process.env.ProgramFiles || 'C:\\Program Files';
+  const cands = [
+    path.join(pf, 'PowerShell', '7', 'pwsh.exe'),
+    path.join(sys, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
+  ];
+  for (const c of cands) {
+    try { if (fs.existsSync(c)) return c; } catch (_) {}
+  }
+  return null;
+})();
+const hasPwsh = !!PS_EXE && /pwsh/i.test(PS_EXE);
 
 // ───────── 单实例锁 ─────────
 // 第二次启动直接把已有实例叫到前面来，不再开一份新的占内存
@@ -29,6 +42,14 @@ app.on('second-instance', () => {
 const APP_DATA = path.join(process.env.APPDATA || __dirname, 'ClosurePetWeb');
 fs.mkdirSync(APP_DATA, { recursive: true });
 const CFG_PATH = path.join(APP_DATA, 'config.json');
+
+// 兜底：主进程任何漏网的异常都写日志，别弹 "A JavaScript error occurred" 把程序顶掉
+process.on('uncaughtException', (err) => {
+  try {
+    fs.appendFileSync(path.join(APP_DATA, 'crash.log'),
+      `[${new Date().toISOString()}] ${(err && err.stack) || err}\n`);
+  } catch (_) {}
+});
 
 const DEFAULTS = {
   cfgVer: 1,
@@ -921,32 +942,64 @@ async function aiTest(profile) {
 // ───────── 窗沿站立：常驻 pwsh 探针枚举 Win32 窗口 ─────────
 let probe = null;
 let pbuf = '';
+let probeDownUntil = 0;
 const pq = [];
+
+function probeEnv() {
+  const sys = process.env.SystemRoot || 'C:\\Windows';
+  const extra = [
+    path.join(sys, 'System32'),
+    path.join(sys, 'System32', 'Wbem'),
+    path.join(sys, 'System32', 'WindowsPowerShell', 'v1.0'),
+  ];
+  return Object.assign({}, process.env, { PATH: (process.env.PATH || '') + ';' + extra.join(';') });
+}
 
 function ensureProbe() {
   if (probe && probe.exitCode === null && !probe.killed) return;
+  if (Date.now() < probeDownUntil) return;
+  if (!PS_EXE) {
+    // 找不到任何 PowerShell，窗沿功能静默关闭，不弹窗
+    probeDownUntil = Date.now() + 10 * 60 * 1000;
+    console.log('PROBE_SKIP 没有可用的 PowerShell');
+    return;
+  }
+  let child = null;
   try {
-    const psExe = hasPwsh ? 'pwsh' : 'powershell.exe';
     const psArgs = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
       '-File', path.join(__dirname, 'winprobe.ps1')];
     if (!hasPwsh) psArgs.unshift('-WindowStyle', 'Hidden');
-    probe = spawn(psExe, psArgs, { windowsHide: true });
-    probe.stdout.setEncoding('utf8');
-    probe.stdout.on('data', (d) => {
-      pbuf += d;
-      let i;
-      while ((i = pbuf.indexOf('\n')) >= 0) {
-        const line = pbuf.slice(0, i).trim();
-        pbuf = pbuf.slice(i + 1);
-        const cb = pq.shift();
-        if (cb) {
-          try { cb(line && line !== 'null' ? JSON.parse(line) : null); } catch (_) { cb(null); }
-        }
-      }
+    child = spawn(PS_EXE, psArgs, { windowsHide: true, env: probeEnv() });
+    probe = child;
+    // 必须先挂 error，否则 spawn 失败会变成未捕获异常直接把程序弹崩
+    child.on('error', (e) => {
+      console.log('PROBE_ERR', e.message);
+      if (probe === child) probe = null;
+      probeDownUntil = Date.now() + 5 * 60 * 1000;
     });
-    probe.on('exit', () => { probe = null; });
-    probe.stdin.on('error', () => {});
-  } catch (_) { probe = null; }
+    child.on('exit', () => { if (probe === child) probe = null; });
+    if (child.stdout) {
+      child.stdout.setEncoding('utf8');
+      child.stdout.on('data', (d) => {
+        pbuf += d;
+        let i;
+        while ((i = pbuf.indexOf('\n')) >= 0) {
+          const line = pbuf.slice(0, i).trim();
+          pbuf = pbuf.slice(i + 1);
+          const cb = pq.shift();
+          if (cb) {
+            try { cb(line && line !== 'null' ? JSON.parse(line) : null); } catch (_) { cb(null); }
+          }
+        }
+      });
+      child.stdout.on('error', () => {});
+    }
+    if (child.stdin) child.stdin.on('error', () => {});
+  } catch (e) {
+    console.log('PROBE_SPAWN_FAIL', e.message);
+    if (probe === child) probe = null;
+    probeDownUntil = Date.now() + 5 * 60 * 1000;
+  }
 }
 
 function probeSend(cmd) {
