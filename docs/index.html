@@ -254,6 +254,7 @@ footer a:hover{color:var(--cyan)}
 .uimgs figcaption{font-size:11.5px;color:var(--dim);margin-top:8px;line-height:1.5;font-family:ArkPixel,monospace}
 .utxt h3{font-family:ArkPixel,monospace;font-size:17px;letter-spacing:1px;margin-bottom:10px}
 .utxt h3 b{color:var(--red);font-size:11px;margin-right:8px;vertical-align:middle}
+.utxt h3 .ps{display:block;font-size:11px;letter-spacing:.5px;color:#767d8f;margin-top:6px;line-height:1.6}
 .utxt p{font-size:13.5px;color:#a2a8b8;line-height:1.8;margin-bottom:8px}
 .utxt ul{list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:12px}
 .utxt li{position:relative;padding-left:16px;font-size:13px;color:#949bab}
@@ -396,7 +397,7 @@ footer a:hover{color:var(--cyan)}
       </div>
       <div class="dl">
         <a class="btn" id="dlBtn" href="#">下载免安装版 <small>ZIP</small></a>
-        <span class="note">解压即用，不写注册表，卸载直接删文件夹</span>
+        <span class="note">解压即用，不写注册表，卸载直接删文件夹就没毛</span>
       </div>
     </div>
     <div class="hero-art">
@@ -411,12 +412,12 @@ footer a:hover{color:var(--cyan)}
       <div class="urow">
         <div class="ushot wide"><img src="img/prts.jpg" alt="PRTS 终端界面"></div>
         <div class="utxt">
-          <h3><b>01</b>开机先走一遍 PRTS</h3>
-          <p>点开先是黑底亮起 RHODES ISLAND 那个菱形，接着 PRTS 两个大字压下来，底下 SYNTHESIZE INFORMATION、ANALYSIS OS 一行行浮出来，最后白闪一下进桌面。</p>
+          <h3><b>01</b>开机亮起PRTS终端图标语音</h3>
+          <p>点开先是黑底亮起 RHODES ISLAND 的菱形图案，接着 PRTS 的大字弹出，底部SYNTHESIZE INFORMATION、ANALYSIS OS 文字浮出，最后白闪一下进桌面。</p>
           <ul>
-            <li>底子是半透明的，你桌面上的图标和壁纸全程看得见，不是一块死黑</li>
+            <li>开机动画为半透明，不会遮挡桌面上的图标和壁纸</li>
             <li>五秒不到，冷启动那点加载时间刚好被它盖掉</li>
-            <li>嫌烦可以在面板里关掉，不影响别的</li>
+            <li>各位刀客塔要是觉得开机动画碍事的话，可以在控制面板外观栏里关掉</li>
           </ul>
         </div>
       </div>
@@ -424,10 +425,10 @@ footer a:hover{color:var(--cyan)}
       <div class="urow flip">
         <div class="utxt">
           <h3><b>02</b>那句 welcome back doctor</h3>
-          <p>原版 PRTS 播报，从 permission level eight 到最后一声 doctor，一个字没少。</p>
+          <p>原版 PRTS 播报，permission level eight doctor</p>
           <ul>
-            <li>响度按 −9 LUFS 拉的，笔记本音量开三成也够</li>
-            <li>doctor 说完才走，尾巴不切</li>
+            <li>响度按 −9 LUFS 拉的，笔记本音量开30%也够</li>
+            <li>doctor 说完结束动画，为了防止尾音播一半就切走</li>
             <li>跟动画分开开关，只想安静就单关声音</li>
           </ul>
         </div>
@@ -446,7 +447,7 @@ footer a:hover{color:var(--cyan)}
           <figure><img src="img/chat.png" alt="聊天框背景"><figcaption>聊天框<br>亮调贴纸风</figcaption></figure>
         </div>
         <div class="utxt">
-          <h3><b>03</b>面板和聊天框换了皮</h3>
+          <h3><b>03</b>面板和聊天框换了皮<span class="ps">Ps：均为互联网资源，侵权联系 2589210281</span></h3>
           <p>控制面板铺的是暗调红黑那张，聊天框换成白粉的贴纸风。底下都压了半透明，卡片和气泡浮在图上。</p>
           <ul>
             <li>面板卡片加了毛玻璃，字压在图上照样读得清</li>
@@ -459,10 +460,10 @@ footer a:hover{color:var(--cyan)}
       <div class="urow flip">
         <div class="utxt">
           <h3><b>04</b>这版修了三个坑</h3>
-          <p>都是 4.4.0 自己的毛病，不是翻旧账。之前几版的修复记在下面的更新日志里。</p>
+          <p>都是 4.4.0 自己的毛病，之前几版的修复记在下面的更新日志里。</p>
           <ul>
             <li>doctor 说不完窗口就关了，时间轴差着 0.7 秒</li>
-            <li>音量推了两轮还是小，这次索性按响度标准整个重做</li>
+            <li>音量推了两轮依旧小的没边，直接掀桌按响度标准整个重做</li>
             <li>冷启动会先露一下桌面再黑屏，现在一上来就是黑的</li>
           </ul>
         </div>
@@ -534,9 +535,9 @@ footer a:hover{color:var(--cyan)}
       <div class="rel">
         <div class="v"><b>v4.4.0</b><span>2026-12-11</span></div>
         <ul>
-          <li>新增 PRTS 开机动画：菱形 logo → 终端界面 → 淡出，半透明透出桌面</li>
+          <li>新增 PRTS 终端的开机动画：菱形 logo → 终端界面 → 淡出，半透明透出桌面</li>
           <li>新增启动语音：原版「permission level 8 — welcome back doctor」</li>
-          <li>控制面板与聊天框换上可露希尔背景图</li>
+          <li>控制面板与聊天框换上可露希尔二创背景图</li>
           <li>外观页新增两个开关，动画和音效可以分别关</li>
           <li class="fix">修：doctor 尾音被关窗切掉</li>
           <li class="fix">修：启动音量偏小，按 −9 LUFS 重做</li>
@@ -582,7 +583,7 @@ footer a:hover{color:var(--cyan)}
         <div class="v"><b>v4.2.2</b><span>2026-12-10</span></div>
         <ul>
           <li>底层由 Python / PySide6 迁移到 Electron，动画改走 ImageDecoder 逐帧解码</li>
-          <li>气泡换成独立透明窗口，长台词不再被窗口边界裁掉</li>
+          <li>气泡换成独立透明窗口，长台词不再因窗口边界裁掉</li>
           <li class="fix">修：走一帧窗口宽度就涨 1px</li>
           <li class="fix">修：深色壁纸下脸颊透出一块灰斑（素材 alpha 通道）</li>
           <li class="fix">修：系统 PATH 里缺 System32 时探针起不来，主进程直接弹报错</li>
@@ -651,8 +652,8 @@ footer a:hover{color:var(--cyan)}
         <div class="v"><b>v4.1.0</b><span>2026.12</span></div>
         <ul>
           <li>Electron 版首次入库，功能对齐 Python 版</li>
-          <li class="fix">修：摆臂速度过快，慢速档又慢得像在抽筋</li>
-          <li class="fix">修：脸上糊着一块黑</li>
+          <li class="fix">修：摆臂速度快的像抽风，慢速档又慢得像在抽筋</li>
+          <li class="fix">修：脸上糊着一块黑（其实修了没完全修好，嘻嘻）</li>
         </ul>
         <div class="rmedia">
           <div class="mini">
@@ -669,7 +670,7 @@ footer a:hover{color:var(--cyan)}
       <div class="rel">
         <div class="v">v3.x<span>更早的 Python 版</span></div>
         <ul>
-          <li>首版桌宠，PySide6 单文件实现，功能并入 4.x 后停更</li>
+          <li>首版桌宠，靠PySide6 单文件实现，功能并入 4.x 后停更</li>
           <li class="fix">修：素材有丢帧，动作偶尔跳一下（重编码补帧）</li>
           <li class="fix">修：气泡定死尺寸，长台词后半句被切（4.2.2 换独立窗口才彻底解决）</li>
         </ul>
