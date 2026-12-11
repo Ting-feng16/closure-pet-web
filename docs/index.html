@@ -128,6 +128,49 @@ body::after{
 .card h3 b{color:var(--red);font-family:ArkPixel,monospace;font-size:11px;opacity:.85}
 .card p{font-size:13.5px;color:#9aa0b0;line-height:1.7}
 
+/* 各版修复数柱图 */
+.relstat{
+  position:relative;padding:16px 26px 40px;margin:2px 0 38px;
+  background:linear-gradient(180deg,rgba(21,25,33,.92),rgba(11,13,18,.5));
+  border:1px solid var(--line);
+  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+}
+.rst-h{
+  display:flex;justify-content:space-between;align-items:baseline;
+  font-family:ArkPixel,monospace;font-size:11px;color:#828a9c;
+  letter-spacing:1.6px;margin-bottom:20px;
+}
+.rst-h em{font-style:normal;color:#5b6272;letter-spacing:1px;font-size:10.5px}
+.rst-bars{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:14px;align-items:end;
+  position:relative;
+  background-image:repeating-linear-gradient(180deg,rgba(255,255,255,.055) 0 1px,transparent 1px 34px);
+  padding-bottom:2px;
+}
+.rst-bars::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:rgba(255,255,255,.14);
+}
+.rst-bars .col{
+  position:relative;display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-end;height:126px;z-index:1;
+}
+.rst-bars .col b{
+  font-family:ArkPixel,monospace;font-size:11.5px;color:#a7aebd;margin-bottom:6px;
+}
+.rst-bars .col i{
+  display:block;width:100%;max-width:70px;
+  background:linear-gradient(180deg,#7fdeea,rgba(111,208,221,.14));
+  box-shadow:0 0 18px rgba(111,208,221,.2);
+  border-radius:1px 1px 0 0;
+}
+.rst-bars .col i.zero{background:#2a303c;box-shadow:none}
+.rst-bars .col em{
+  position:absolute;bottom:-22px;
+  font-style:normal;font-family:ArkPixel,monospace;font-size:10.5px;
+  color:#6d7484;letter-spacing:.5px;white-space:nowrap;
+}
+
 /* 更新日志 */
 .log{display:flex;flex-direction:column;gap:0}
 .rel{display:grid;grid-template-columns:150px 1fr;gap:26px;padding:26px 0;border-top:1px solid var(--line)}
@@ -221,6 +264,17 @@ footer a:hover{color:var(--cyan)}
 .lu i{display:block;height:14px;background:linear-gradient(90deg,rgba(111,208,221,.75),rgba(111,208,221,.28))}
 .lu.dim i{background:linear-gradient(90deg,rgba(120,128,148,.5),rgba(120,128,148,.16))}
 .lu.dim span{color:#5d6373}
+.fr{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;margin-bottom:8px}
+.fr em{font-style:normal;font-family:ArkPixel,monospace;font-size:11px;color:#8b92a3}
+.fr .row{display:flex;align-items:center;gap:7px}
+.sq{
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:ArkPixel,monospace;font-size:9px;letter-spacing:.5px;
+  height:19px;padding:0 9px;border:1px solid #343b49;color:#a3aab9;
+}
+.sq.desk{background:#2c313c}
+.sq.dark{background:#050608;color:#4a5162;border-color:#262c38}
+.ar{color:#5b6272;font-family:ArkPixel,monospace;font-size:11px}
 
 /* ===== 分享 ===== */
 .share{
@@ -389,6 +443,9 @@ footer a:hover{color:var(--cyan)}
           <div class="fvh" style="margin-top:22px">启动音量</div>
           <div class="lu dim"><span>−15</span><i style="width:58%"></i></div>
           <div class="lu"><span>−9</span><i style="width:96%"></i></div>
+          <div class="fvh" style="margin-top:22px">冷启动第一眼</div>
+          <div class="fr"><em>修复前</em><span class="row"><span class="sq desk">桌面</span><span class="ar">→</span><span class="sq dark">黑屏</span><span class="ar" style="color:#7a8296">先露桌面约 1.5 秒</span></span></div>
+          <div class="fr"><em>修复后</em><span class="row"><span class="sq dark">黑屏</span><span class="ar" style="color:#7a8296">一上来就是黑的</span></span></div>
         </div>
       </div>
 
@@ -427,6 +484,20 @@ footer a:hover{color:var(--cyan)}
 
   <section class="sec">
     <div class="sec-h"><h2>更新日志</h2><span>CHANGELOG</span><div class="ln"></div></div>
+
+    <div class="relstat">
+      <div class="rst-h"><span>每版修了多少坑</span><em>共 11 条修复 · 青色为修复条目</em></div>
+      <div class="rst-bars">
+        <div class="col"><b>2</b><i style="height:66px"></i><em>v3.x</em></div>
+        <div class="col"><b>2</b><i style="height:66px"></i><em>4.1.0</em></div>
+        <div class="col"><b>0</b><i class="zero" style="height:5px"></i><em>4.2.0</em></div>
+        <div class="col"><b>1</b><i style="height:33px"></i><em>4.2.1</em></div>
+        <div class="col"><b>3</b><i style="height:99px"></i><em>4.2.2</em></div>
+        <div class="col"><b>0</b><i class="zero" style="height:5px"></i><em>4.3.0</em></div>
+        <div class="col"><b>3</b><i style="height:99px"></i><em>4.4.0</em></div>
+      </div>
+    </div>
+
     <div class="log">
       <div class="rel">
         <div class="v"><b>v4.4.0</b><span>2026-12-11</span></div>
