@@ -3,787 +3,621 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>可露希尔桌宠 · 下载与更新</title>
-<meta name="description" content="《明日方舟》可露希尔 Q 版桌宠，Windows 免安装版。120fps 逐帧播放、窗沿站立、硬件挂牌、音乐摆动。">
+<title>可露希尔桌宠 v4.6.0 · 《明日方舟》同人桌面宠物</title>
+<meta name="description" content="《明日方舟》可露希尔 Q 版桌宠，Windows 免安装版。右键弹出完整的方舟主界面：控制面板、AI 对话、双形态、硬件挂牌、音乐摆动。">
+<meta name="theme-color" content="#05080c">
 <link rel="icon" href="icon.png">
 <style>
-@font-face{
-  font-family:"ArkPixel";
-  src:url(data:font/woff2;base64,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) format("woff2");
-  font-display:block;
-}
 :root{
-  --bg:#0a0b0f;
-  --panel:#13161c;
-  --panel2:#181c23;
-  --line:#272c36;
-  --red:#e03a3f;
-  --red-d:#a3242a;
-  --cyan:#6fd0dd;
-  --gold:#e8b33d;
-  --text:#e9eaee;
-  --dim:#878da0;
-  --cut:10px;
+  --bg:#05080c;
+  --bg2:#0a1016;
+  --panel:#0c141a;
+  --line:rgba(120,190,210,.14);
+  --line2:rgba(120,190,210,.3);
+  --cy:#7ec8d8;
+  --cy2:#a8e6f2;
+  --tx:#d3e0e5;
+  --dim:#7f97a2;
+  --warn:#e0687c;
+  --mono:"Bahnschrift","DIN Alternate",Consolas,"Segoe UI Variable",monospace;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
 body{
   background:var(--bg);
-  color:var(--text);
-  font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
-  font-size:15px;
-  line-height:1.75;
+  color:var(--tx);
+  font:400 15px/1.85 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
   -webkit-font-smoothing:antialiased;
   overflow-x:hidden;
 }
 body::before{
-  content:"";
-  position:fixed;inset:0;z-index:0;pointer-events:none;
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
   background:
-    radial-gradient(760px 420px at 78% -8%,rgba(224,58,63,.16),transparent 62%),
-    radial-gradient(620px 400px at 8% 104%,rgba(111,208,221,.11),transparent 64%),
-    linear-gradient(180deg,#0a0b0f 0%,#0b0d12 55%,#090a0e 100%);
+    radial-gradient(60% 50% at 78% -6%, rgba(120,198,216,.10), transparent 62%),
+    radial-gradient(46% 44% at 6% 94%, rgba(224,104,124,.06), transparent 64%);
 }
 body::after{
-  content:"";
-  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
   background-image:
-    linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
-  background-size:64px 64px;
-  mask-image:radial-gradient(circle at 50% 32%,#000 0%,transparent 78%);
+    linear-gradient(rgba(120,190,210,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120,190,210,.035) 1px, transparent 1px);
+  background-size:72px 72px;
+  mask-image:radial-gradient(70% 60% at 50% 30%, #000 0%, transparent 100%);
 }
-.wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 28px}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 26px;}
+a{color:inherit;text-decoration:none;}
 
-/* 顶栏 */
-.top{display:flex;align-items:center;justify-content:space-between;padding:24px 0 4px}
-.brand{display:flex;align-items:center;gap:12px}
-.brand img{width:40px;height:40px;image-rendering:pixelated;border-radius:3px}
-.brand b{font-family:ArkPixel,monospace;font-size:17px;letter-spacing:1px}
-.top a{color:var(--dim);text-decoration:none;font-size:13px;border-bottom:1px solid transparent;transition:.2s}
-.top a:hover{color:var(--cyan);border-color:var(--cyan)}
-.links{display:flex;align-items:center;gap:22px}
+/* ── 顶栏 ── */
+.top{
+  position:sticky;top:0;z-index:40;
+  background:rgba(5,8,12,.82);
+  backdrop-filter:blur(10px) saturate(120%);
+  border-bottom:1px solid var(--line);
+}
+.top .in{max-width:1180px;margin:0 auto;padding:0 26px;height:64px;display:flex;align-items:center;gap:20px;}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:16px;letter-spacing:.02em;}
+.brand i{width:3px;height:20px;background:var(--cy);display:block;}
+.brand b{font-weight:700;}
+.brand small{
+  font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--cy);
+  border:1px solid var(--line2);padding:2px 7px;margin-left:2px;
+}
+.nav{margin-left:auto;display:flex;gap:24px;font-size:13.5px;color:var(--dim);}
+.nav a{transition:color .15s;}
+.nav a:hover{color:var(--cy2);}
+.top-dl{
+  font-size:13.5px;font-weight:600;padding:8px 17px;color:#04171c;
+  background:linear-gradient(180deg,#a8e6f2,#6fc3d6);
+  clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);
+  transition:filter .15s;
+}
+.top-dl:hover{filter:brightness(1.1);}
 
-/* Hero */
-.hero{display:grid;grid-template-columns:1fr 300px;gap:40px;align-items:center;padding:56px 0 64px}
+/* ── 章节标题 ── */
+.sec{padding:78px 0 0;}
+.sh{display:flex;align-items:baseline;gap:14px;margin-bottom:38px;flex-wrap:wrap;}
+.sh .no{
+  font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--cy);
+  border:1px solid var(--line2);padding:3px 8px;
+}
+.sh h2{font-size:26px;font-weight:700;letter-spacing:.01em;}
+.sh em{font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;color:var(--dim);font-style:normal;padding-bottom:2px;}
+.sh .ln{flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent);min-width:40px;}
+
+/* ── Hero ── */
+.hero{padding:74px 0 0;display:grid;grid-template-columns:1.02fr 1.1fr;gap:52px;align-items:center;}
 .kicker{
-  display:inline-flex;align-items:center;gap:8px;
-  font-family:ArkPixel,monospace;font-size:12px;letter-spacing:2px;
-  color:var(--red);border:1px solid var(--red-d);
-  padding:4px 10px;margin-bottom:22px;background:rgba(224,58,63,.08);
-  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;color:var(--cy);
+  display:flex;align-items:center;gap:10px;
 }
-.hero h1{
-  font-family:ArkPixel,monospace;
-  font-size:clamp(38px,5.4vw,62px);
-  line-height:1.15;letter-spacing:1px;
-  text-shadow:4px 4px 0 rgba(0,0,0,.75),0 0 34px rgba(224,58,63,.22);
+.kicker::before{content:"";width:22px;height:1px;background:var(--cy);}
+.hero h1{font-size:62px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:16px 0 0;}
+.hero h1 em{font-style:normal;color:var(--cy);}
+.hero .desc{margin-top:20px;font-size:15.5px;line-height:1.95;color:#b9cbd2;max-width:30em;}
+.meta{
+  display:flex;flex-wrap:wrap;gap:0;margin-top:26px;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
 }
-.hero h1 em{font-style:normal;color:var(--red)}
-.hero .desc{margin:20px 0 26px;color:#b9becb;max-width:520px}
-.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--dim);margin-bottom:28px}
-.meta i{font-style:normal;color:var(--cyan)}
-.dl{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.meta span{
+  font-size:12px;color:var(--dim);padding:9px 18px 9px 0;margin-right:18px;
+  border-right:1px solid var(--line);
+}
+.meta span:last-child{border-right:0;margin-right:0;}
+.meta i{font-family:var(--mono);font-style:normal;color:#e6f1f4;font-weight:600;font-size:13px;}
+.dlrow{margin-top:26px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
 .btn{
   display:inline-flex;align-items:center;gap:10px;
-  font-family:ArkPixel,monospace;font-size:15px;letter-spacing:1px;
-  padding:14px 26px;text-decoration:none;color:#fff;background:var(--red);
-  box-shadow:4px 4px 0 rgba(0,0,0,.85);
-  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
-  transition:transform .12s,background .2s;
+  padding:15px 30px;font-size:15.5px;font-weight:700;color:#04171c;
+  background:linear-gradient(180deg,#b3ebf6,#63bdd2);
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  transition:filter .15s,transform .15s;
 }
-.btn:hover{background:#ef464b;transform:translate(-1px,-1px)}
-.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 rgba(0,0,0,.85)}
-.btn.off{background:#232833;color:#6d7385;box-shadow:none;cursor:not-allowed;pointer-events:none}
-.btn small{font-size:11px;color:rgba(255,255,255,.72);letter-spacing:0}
-.note{font-size:12px;color:#6e7484}
-.hero-art{position:relative;display:flex;justify-content:center}
-.hero-art img{width:280px;image-rendering:pixelated;filter:drop-shadow(0 18px 34px rgba(0,0,0,.65))}
-.hero-art::before{
-  content:"";position:absolute;inset:8% 6% 2% 6%;z-index:-1;
-  background:radial-gradient(circle,rgba(224,58,63,.22),transparent 66%);
-  filter:blur(14px);
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px);}
+.btn small{font-family:var(--mono);font-size:10px;letter-spacing:.12em;opacity:.62;font-weight:600;}
+.btn.ghost{
+  background:none;color:var(--tx);box-shadow:inset 0 0 0 1px var(--line2);
+  clip-path:none;font-weight:600;font-size:14px;padding:15px 22px;
 }
+.btn.ghost:hover{background:rgba(120,198,216,.08);}
+.dlnote{font-size:12px;color:var(--dim);line-height:1.7;}
 
-/* 区块标题 */
-.sec{margin:18px 0 60px}
-.sec-h{display:flex;align-items:center;gap:14px;margin-bottom:26px}
-.sec-h h2{font-family:ArkPixel,monospace;font-size:20px;letter-spacing:2px;white-space:nowrap}
-.sec-h span{font-family:ArkPixel,monospace;font-size:11px;color:var(--dim);letter-spacing:3px}
-.sec-h .ln{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
-
-/* 卡片 */
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.frame{
-  background:var(--line);padding:1px;
-  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
-  transition:transform .18s;
-}
-.frame:hover{transform:translateY(-3px)}
-.card{
-  background:var(--panel);height:100%;padding:20px 20px 22px;
-  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
-}
-.card h3{font-family:ArkPixel,monospace;font-size:14px;letter-spacing:1px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
-.card h3 b{color:var(--red);font-family:ArkPixel,monospace;font-size:11px;opacity:.85}
-.card p{font-size:13.5px;color:#9aa0b0;line-height:1.7}
-
-/* 各版修复数柱图 */
-.relstat{
-  position:relative;padding:16px 26px 40px;margin:2px 0 38px;
-  background:linear-gradient(180deg,rgba(21,25,33,.92),rgba(11,13,18,.5));
-  border:1px solid var(--line);
-  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
-}
-.rst-h{
-  display:flex;justify-content:space-between;align-items:baseline;
-  font-family:ArkPixel,monospace;font-size:11px;color:#828a9c;
-  letter-spacing:1.6px;margin-bottom:20px;
-}
-.rst-h em{font-style:normal;color:#5b6272;letter-spacing:1px;font-size:10.5px}
-.rst-bars{
-  display:grid;grid-template-columns:repeat(9,1fr);gap:14px;align-items:end;
+.shot{
   position:relative;
-  background-image:repeating-linear-gradient(180deg,rgba(255,255,255,.055) 0 1px,transparent 1px 34px);
-  padding-bottom:2px;
-}
-.rst-bars::after{
-  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
-  background:rgba(255,255,255,.14);
-}
-.rst-bars .col{
-  position:relative;display:flex;flex-direction:column;
-  align-items:center;justify-content:flex-end;height:126px;z-index:1;
-}
-.rst-bars .col b{
-  font-family:ArkPixel,monospace;font-size:11.5px;color:#a7aebd;margin-bottom:6px;
-}
-.rst-bars .col i{
-  display:block;width:100%;max-width:70px;
-  background:linear-gradient(180deg,#7fdeea,rgba(111,208,221,.14));
-  box-shadow:0 0 18px rgba(111,208,221,.2);
-  border-radius:1px 1px 0 0;
-}
-.rst-bars .col i.zero{background:#2a303c;box-shadow:none}
-.rst-bars .col em{
-  position:absolute;bottom:-22px;
-  font-style:normal;font-family:ArkPixel,monospace;font-size:10.5px;
-  color:#6d7484;letter-spacing:.5px;white-space:nowrap;
-}
-
-/* 更新日志 */
-.log{display:flex;flex-direction:column;gap:0}
-.rel{display:grid;grid-template-columns:150px 1fr 206px;gap:26px;align-items:start;padding:26px 0;border-top:1px solid var(--line)}
-.rel:first-child{border-top:none}
-.rel .v{font-family:ArkPixel,monospace;font-size:19px;letter-spacing:1px;white-space:nowrap;line-height:1.4}
-.rel .v b{display:block;font-weight:normal}
-.rel .v > span{display:block;font-family:inherit;font-size:11px;color:var(--dim);letter-spacing:1px;margin-top:6px}
-.rel ul{list-style:none;display:flex;flex-direction:column;gap:9px}
-.rel li{position:relative;padding-left:18px;font-size:14px;color:#b6bbc9}
-.rel li::before{content:"";position:absolute;left:0;top:11px;width:7px;height:7px;background:var(--red);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-.rel li.fix::before{background:var(--cyan)}
-
-/* 日志内缩略示意 */
-.rmedia{display:flex;flex-direction:column;gap:8px}
-.mini{border:1px solid #232833;background:linear-gradient(180deg,#0c0f15,#080a0e);padding:8px}
-.mini img{display:block;width:100%;height:74px;object-fit:cover;object-position:center 30%}
-.mini .cap{
-  font-family:ArkPixel,monospace;font-size:9px;letter-spacing:.5px;
-  color:#6d7486;margin-top:7px;display:flex;justify-content:space-between;gap:8px;
-}
-.mini .cap b{font-weight:normal;color:#9aa1b2}
-.mwrow{display:flex;justify-content:space-between;align-items:center;font-family:ArkPixel,monospace;font-size:8.5px;color:#7c8394;letter-spacing:.4px}
-.mwbar{height:5px;background:#171b23;margin:8px 0 6px;overflow:hidden}
-.mwbar i{display:block;height:100%;width:62%;background:linear-gradient(90deg,#2b8496,#5fd6e6)}
-.mwbar.slow i{width:34%;background:linear-gradient(90deg,#5a4a2a,#c9a25a)}
-.chips{display:flex;gap:4px;margin-top:2px}
-.chips span{
-  flex:1;text-align:center;font-family:ArkPixel,monospace;font-size:8px;
-  padding:5px 0;border:1px solid #232833;color:#5c6374;
-}
-.chips span.on{background:rgba(232,58,74,.12);border-color:rgba(232,58,74,.5);color:#ef8b94}
-.bub{
-  border:1px solid #2a3040;background:#11141b;padding:7px 8px;
-  font-size:10px;line-height:1.55;color:#aab1c0;
-}
-.bub .who{font-family:ArkPixel,monospace;font-size:8px;color:#7d8799;margin-bottom:4px}
-.bubwrap{position:relative}
-.bubwrap .cut{
-  position:absolute;right:0;top:0;width:9px;height:100%;
-  background:rgba(232,58,74,.16);border-left:1px dashed rgba(232,58,74,.55);
-}
-
-/* 说明表 */
-.rows{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
-.row{display:grid;grid-template-columns:190px 1fr;gap:20px;padding:15px 0;border-bottom:1px solid var(--line);font-size:14px}
-.row k{font-family:ArkPixel,monospace;color:var(--dim);font-size:13px;letter-spacing:1px}
-.row v{color:#b6bbc9}
-kbd{
-  font-family:ArkPixel,monospace;font-size:12px;
-  background:#1d2129;border:1px solid #333a47;border-bottom-width:2px;
-  padding:2px 7px;color:#d7dbe5;
-}
-
-/* 页脚 */
-footer{
-  margin-top:40px;padding:30px 0 46px;border-top:1px solid var(--line);
-  display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
-  font-size:12.5px;color:#666c7c;
-}
-footer a{color:#7f8698;text-decoration:none}
-footer a:hover{color:var(--cyan)}
-.foot-r{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.foot-r a.bili{color:#e88aa8}
-.foot-r a.bili:hover{color:#fb7299}
-
-/* ===== 本次更新（图文） ===== */
-.upd{display:flex;flex-direction:column;gap:16px}
-.urow{
-  display:grid;grid-template-columns:1.2fr 1fr;gap:26px;align-items:center;
-  background:var(--panel);border:1px solid var(--line);padding:16px;
-  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
-}
-.urow.flip{grid-template-columns:1fr 1.2fr}
-.urow.flip .ushot{order:2}
-.ushot{border:1px solid #2b3140;background:#05060a;overflow:hidden;line-height:0}
-.ushot img{display:block;width:100%;height:auto}
-.ushot.wide img{aspect-ratio:16/9;object-fit:cover}
-.uimgs{display:flex;gap:12px;justify-content:center;align-items:flex-start}
-.uimgs figure{flex:1;min-width:0;line-height:0}
-.uimgs img{width:100%;height:330px;object-fit:cover;object-position:center top;border:1px solid #2b3140;background:#05060a}
-.uimgs figcaption{font-size:11.5px;color:var(--dim);margin-top:8px;line-height:1.5;font-family:ArkPixel,monospace}
-.utxt h3{font-family:ArkPixel,monospace;font-size:17px;letter-spacing:1px;margin-bottom:10px}
-.utxt h3 b{color:var(--red);font-size:11px;margin-right:8px;vertical-align:middle}
-.utxt h3 .ps{display:block;font-size:11px;letter-spacing:.5px;color:#767d8f;margin-top:6px;line-height:1.6}
-.utxt p{font-size:13.5px;color:#a2a8b8;line-height:1.8;margin-bottom:8px}
-.utxt ul{list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:12px}
-.utxt li{position:relative;padding-left:16px;font-size:13px;color:#949bab}
-.utxt li::before{content:"";position:absolute;left:0;top:9px;width:6px;height:6px;background:var(--cyan);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-
-/* 语音字幕卡 */
-.ushot.voice{padding:34px 30px 30px;position:relative;overflow:hidden;background:#05060a}
-.ushot.voice::after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px);
-}
-.vtag{font-family:ArkPixel,monospace;font-size:11px;letter-spacing:3px;color:var(--red);margin-bottom:18px}
-.vline{font-family:ArkPixel,monospace;font-size:14.5px;color:#b9bfcd;letter-spacing:.5px;line-height:1.9}
-.vline.big{font-size:19px;color:#fff;margin:4px 0 12px;letter-spacing:1px}
-.vsub{font-family:ArkPixel,monospace;font-size:11px;color:#5f6675;letter-spacing:1.5px}
-.wf{display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:22px;position:relative;z-index:1}
-.wf i{flex:1;background:linear-gradient(180deg,var(--red),rgba(224,58,63,.35));min-height:3px}
-
-/* 修复对比图 */
-.fixvis{padding:26px 24px}
-.fvh{font-family:ArkPixel,monospace;font-size:10.5px;letter-spacing:2.5px;color:var(--dim);margin-bottom:12px}
-.fvh + .tlrow{margin-top:0}
-.tlrow{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;margin-bottom:9px}
-.tlrow em{font-style:normal;font-family:ArkPixel,monospace;font-size:11px;color:#8b92a3}
-.tlrow .bar{display:flex;height:16px;background:#10131a;border:1px solid #262c38;overflow:hidden}
-.tlrow .bar i{display:block;height:100%}
-.tlrow .bar .ok{background:linear-gradient(90deg,rgba(224,58,63,.85),rgba(224,58,63,.45))}
-.tlrow .bar .cut{
-  background:repeating-linear-gradient(45deg,#8d2226 0 4px,#3a1013 4px 8px);
-  position:relative;
-}
-.tlrow .bar .cut::after{
-  content:"✂";position:absolute;right:-7px;top:-3px;font-size:13px;color:#ff6b6f;
-}
-.fvnote{font-size:11.5px;color:#6d7385;margin:-2px 0 18px 64px}
-.lu{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:center;margin-bottom:8px}
-.lu span{font-family:ArkPixel,monospace;font-size:11px;color:#8b92a3;text-align:right}
-.lu i{display:block;height:14px;background:linear-gradient(90deg,rgba(111,208,221,.75),rgba(111,208,221,.28))}
-.lu.dim i{background:linear-gradient(90deg,rgba(120,128,148,.5),rgba(120,128,148,.16))}
-.lu.dim span{color:#5d6373}
-.fr{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;margin-bottom:8px}
-.fr em{font-style:normal;font-family:ArkPixel,monospace;font-size:11px;color:#8b92a3}
-.fr .row{display:flex;align-items:center;gap:7px}
-.sq{
-  display:inline-flex;align-items:center;justify-content:center;
-  font-family:ArkPixel,monospace;font-size:9px;letter-spacing:.5px;
-  height:19px;padding:0 9px;border:1px solid #343b49;color:#a3aab9;
-}
-.sq.desk{background:#2c313c}
-.sq.dark{background:#050608;color:#4a5162;border-color:#262c38}
-.ar{color:#5b6272;font-family:ArkPixel,monospace;font-size:11px}
-
-/* ===== 分享 ===== */
-.share{
-  margin:0 0 44px;padding:24px 24px 20px;
-  background:linear-gradient(135deg,rgba(224,58,63,.10),rgba(111,208,221,.05));
-  border:1px solid var(--line);
+  background:var(--panel);
+  box-shadow:inset 0 0 0 1px var(--line2), 0 26px 60px rgba(0,0,0,.55);
   clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+  padding:8px;
 }
-.share-h{display:flex;align-items:center;gap:12px;margin-bottom:4px}
-.share-h h3{font-family:ArkPixel,monospace;font-size:15px;letter-spacing:1.5px}
-.share-h span{font-family:ArkPixel,monospace;font-size:10px;color:var(--dim);letter-spacing:3px}
-.share .lead{font-size:13px;color:#8f96a8;margin-bottom:16px}
-.share-btns{display:flex;flex-wrap:wrap;gap:11px}
-.sbtn{
-  display:inline-flex;align-items:center;gap:8px;cursor:pointer;
-  font-family:ArkPixel,monospace;font-size:13px;letter-spacing:.5px;
-  padding:11px 19px;border:1px solid var(--line);background:#171b23;color:#dfe3ec;
-  text-decoration:none;transition:.18s;
-  clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);
+.shot img{display:block;width:100%;height:auto;}
+.shot .tag{
+  position:absolute;left:22px;bottom:22px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;
+  background:rgba(5,8,12,.86);color:var(--cy2);padding:5px 10px;
+  box-shadow:inset 0 0 0 1px var(--line2);
 }
-.sbtn:hover{background:#1f2530;border-color:#3d4555;transform:translateY(-1px)}
-.sbtn.primary{background:var(--red);border-color:transparent;color:#fff;box-shadow:3px 3px 0 rgba(0,0,0,.72)}
-.sbtn.primary:hover{background:#ef464b}
-.sbtn.qq{color:#7fb4ea}
-.sbtn.wx{color:#82d98a}
-.sbtn svg{width:15px;height:15px;fill:currentColor;flex:none}
-.share-msg{font-size:12px;color:var(--cyan);height:16px;margin-top:10px;transition:.2s}
 
-/* 弹层 */
-.mask{
-  position:fixed;inset:0;z-index:99;background:rgba(4,5,8,.84);
-  display:none;align-items:center;justify-content:center;padding:22px;
-  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+/* ── 更新块 ── */
+.urow{
+  display:grid;grid-template-columns:1.06fr 1fr;gap:44px;align-items:center;
+  padding:34px 0;border-top:1px solid var(--line);
 }
-.mask.on{display:flex}
+.urow:first-of-type{border-top:0;padding-top:6px;}
+.urow.flip .utext{order:2;}
+.urow h3{font-size:20px;font-weight:700;display:flex;align-items:center;gap:12px;}
+.urow h3 b{
+  font-family:var(--mono);font-size:11px;font-weight:600;color:var(--cy);
+  border:1px solid var(--line2);padding:2px 7px;
+}
+.urow p{margin-top:13px;color:#bccdd4;font-size:14.5px;line-height:1.95;}
+.urow ul{margin-top:15px;list-style:none;display:grid;gap:8px;}
+.urow li{position:relative;padding-left:16px;font-size:13.5px;line-height:1.8;color:#a9bcc4;}
+.urow li::before{
+  content:"";position:absolute;left:0;top:10px;width:5px;height:5px;
+  background:var(--cy);transform:rotate(45deg);
+}
+.urow .ushot{border:1px solid var(--line);background:var(--panel);padding:6px;}
+.urow .ushot img{display:block;width:100%;height:auto;}
+.ucap{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim);padding:8px 2px 2px;}
+
+.fixbox{
+  margin-top:26px;border:1px solid rgba(224,104,124,.34);
+  background:linear-gradient(180deg,rgba(224,104,124,.07),rgba(224,104,124,.02));
+  padding:24px 26px;
+}
+.fixbox h3{font-size:17px;font-weight:700;color:#f2c6cd;display:flex;align-items:center;gap:10px;}
+.fixbox h3 b{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--warn);}
+.fixbox p{margin-top:11px;font-size:14px;line-height:1.95;color:#c9b6bb;}
+.fixbox code{
+  font-family:var(--mono);font-size:12.5px;background:rgba(224,104,124,.12);
+  color:#f3cfd5;padding:1px 6px;
+}
+
+/* ── 特性 ── */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.card{
+  position:relative;padding:22px 20px 20px;background:var(--panel);
+  box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .18s,transform .18s;
+  clip-path:polygon(9px 0,100% 0,100% 100%,0 100%,0 9px);
+}
+.card:hover{box-shadow:inset 0 0 0 1px var(--line2),0 14px 34px rgba(0,0,0,.45);transform:translateY(-2px);}
+.card::after{content:"";position:absolute;left:0;top:9px;width:2px;height:calc(100% - 9px);background:var(--line2);}
+.card:hover::after{background:var(--cy);}
+.card .cn{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--cy);opacity:.8;}
+.card h3{font-size:15.5px;font-weight:700;margin:7px 0 8px;}
+.card p{font-size:12.5px;line-height:1.8;color:#93a8b1;}
+
+/* ── 日志 ── */
+.log{border-top:1px solid var(--line);}
+details.rel{border-bottom:1px solid var(--line);}
+details.rel summary{
+  display:flex;align-items:center;gap:16px;padding:16px 4px;cursor:pointer;list-style:none;
+}
+details.rel summary::-webkit-details-marker{display:none;}
+details.rel summary:hover{background:rgba(120,198,216,.03);}
+.rel .v{font-family:var(--mono);font-size:15px;font-weight:700;color:#e8f3f6;min-width:86px;}
+.rel .v.hot{color:var(--cy);}
+.rel .d{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--dim);min-width:92px;}
+.rel .t{font-size:13.5px;color:#a9bcc4;flex:1;}
+.rel .ar{
+  font-family:var(--mono);font-size:13px;color:var(--cy);opacity:.55;
+  padding:0 6px;transition:transform .2s,opacity .2s;
+}
+details[open] .ar{opacity:1;transform:rotate(90deg);}
+.rel-body{padding:0 4px 22px 102px;}
+.rel-body ul{list-style:none;display:grid;gap:7px;}
+.rel-body li{position:relative;padding-left:15px;font-size:13.5px;line-height:1.8;color:#a9bcc4;}
+.rel-body li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:5px;background:var(--cy);transform:rotate(45deg);}
+.rel-body li.fix{color:#c9aeb3;}
+.rel-body li.fix::before{background:var(--warn);}
+.rel-body .shots{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+.rel-body .shots img{border:1px solid var(--line);width:210px;display:block;}
+
+/* ── 使用说明 ── */
+.rows{border-top:1px solid var(--line);}
+.row{display:grid;grid-template-columns:190px 1fr;gap:20px;padding:15px 4px;border-bottom:1px solid var(--line);font-size:14px;}
+.row k{color:#cfe0e6;font-weight:600;}
+.row v{color:#9fb4bd;line-height:1.8;}
+.row code{font-family:var(--mono);font-size:12.5px;background:rgba(120,198,216,.09);color:#bfe6ef;padding:1px 6px;}
+.row kbd{
+  font-family:var(--mono);font-size:11.5px;padding:1px 6px;color:#dff3f8;
+  box-shadow:inset 0 0 0 1px var(--line2);background:rgba(120,198,216,.07);
+}
+
+/* ── 分享 ── */
+.share{padding:86px 0 0;}
+.sharebox{
+  border:1px solid var(--line);background:linear-gradient(180deg,rgba(120,198,216,.05),transparent);
+  padding:34px 34px 30px;display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center;
+}
+.sharebox h3{font-size:20px;font-weight:700;}
+.sharebox .lead{margin-top:9px;font-size:14px;color:#9fb4bd;}
+.sbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;}
+.sbtn{
+  font-family:inherit;font-size:13px;color:var(--tx);cursor:pointer;
+  background:none;box-shadow:inset 0 0 0 1px var(--line2);
+  padding:10px 16px;display:inline-flex;align-items:center;gap:8px;transition:.15s;
+}
+.sbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.sbtn:hover{background:rgba(120,198,216,.1);color:#eaf7fa;}
+.sbtn.primary{background:linear-gradient(180deg,#b3ebf6,#63bdd2);color:#04171c;font-weight:700;box-shadow:none;}
+.sbtn.primary:hover{filter:brightness(1.08);color:#04171c;}
+.smsg{font-size:12.5px;color:var(--cy);min-height:20px;margin-top:8px;}
+.qrhint{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--dim);text-align:center;}
+
+/* ── 弹层 ── */
+.mask{
+  position:fixed;inset:0;z-index:90;background:rgba(2,4,7,.78);
+  display:none;align-items:center;justify-content:center;padding:20px;
+  backdrop-filter:blur(4px);
+}
+.mask.on{display:flex;}
 .dlg{
-  background:var(--panel);border:1px solid var(--line);padding:26px 28px 22px;text-align:center;
-  width:100%;max-width:340px;
+  background:var(--bg2);border:1px solid var(--line2);padding:26px;max-width:400px;width:100%;
   clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
 }
-.dlg h4{font-family:ArkPixel,monospace;font-size:15px;letter-spacing:1px;margin-bottom:6px}
-.dlg p{font-size:12.5px;color:#8f96a8;margin-bottom:15px;line-height:1.6}
-.dlg canvas{background:#fff;padding:9px;display:block;margin:0 auto 15px}
-.dlg .row2{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.dlg h4{font-size:16px;font-weight:700;margin-bottom:9px;}
+.dlg p{font-size:13px;color:#9fb4bd;line-height:1.8;}
+#wxQR{margin:18px auto;display:block;background:#fff;padding:10px;}
+.dlg .row2{display:flex;gap:10px;}
 
-@media (max-width:900px){
-  .urow,.urow.flip{grid-template-columns:1fr;gap:16px}
-  .urow.flip .ushot{order:0}
-  .hero{grid-template-columns:1fr;padding:38px 0 46px}
-  .hero-art{order:-1}
-  .hero-art img{width:190px}
-  .grid{grid-template-columns:1fr 1fr}
-  .rel{grid-template-columns:1fr;gap:10px}
-  .rmedia{flex-direction:row;flex-wrap:wrap}
-  .mini{flex:1 1 150px}
-  .row{grid-template-columns:1fr;gap:4px}
+footer{border-top:1px solid var(--line);margin-top:86px;padding:26px 0 40px;}
+footer .in{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);}
+footer a:hover{color:var(--cy2);}
+footer .r{display:flex;gap:18px;}
+
+@media(max-width:980px){
+  .hero{grid-template-columns:1fr;gap:36px;}
+  .hero h1{font-size:48px;}
+  .grid{grid-template-columns:repeat(2,1fr);}
+  .urow,.urow.flip .utext{grid-template-columns:1fr;order:0;}
+  .urow{grid-template-columns:1fr;gap:22px;}
+  .rel-body{padding-left:4px;}
+  .sharebox{grid-template-columns:1fr;}
+  .nav{display:none;}
 }
-@media (max-width:600px){
-  .grid{grid-template-columns:1fr}
-  .wrap{padding:0 18px}
+@media(max-width:620px){
+  .hero h1{font-size:38px;}
+  .grid{grid-template-columns:1fr;}
+  .row{grid-template-columns:1fr;gap:4px;}
+  .meta span{border-right:0;margin-right:0;padding-right:0;}
+  .btn{padding:13px 22px;font-size:14.5px;}
+  .hero{padding-top:44px;}
+  .sec{padding-top:64px;}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
 
-  <div class="top">
-    <div class="brand">
-      <img src="icon.png" alt="可露希尔">
-      <b>CLOSURE PET</b>
-    </div>
-    <nav class="links">
-      <a href="https://space.bilibili.com/381984483" target="_blank" rel="noopener">哔哩哔哩 · 听-枫语 →</a>
-      <a id="repoLink" href="#" target="_blank" rel="noopener">源代码仓库 →</a>
+<header class="top">
+  <div class="in">
+    <a class="brand" href="#"><i></i><b>可露希尔桌宠</b><small id="brandVer">v4.6.0</small></a>
+    <nav class="nav">
+      <a href="#whatsnew">这版更新</a>
+      <a href="#features">能力</a>
+      <a href="#log">更新日志</a>
+      <a href="#usage">使用说明</a>
     </nav>
+    <a class="top-dl" id="topDl" href="#">下载</a>
   </div>
+</header>
+
+<div class="wrap">
 
   <section class="hero">
     <div>
       <div class="kicker">ARKNIGHTS · FAN DESKTOP PET</div>
       <h1>可露希尔<em>桌宠</em></h1>
-      <p class="desc">自己会在屏幕上溜达，走累了找个窗口边沿爬上去站着，放歌它就跟着摇。全部素材逐帧硬解，144Hz 屏上也是 120 帧。</p>
+      <p class="desc">她自己在屏幕上溜达，走累了找个窗口边沿爬上去站着，放歌就跟着摇。右键她，弹出来的是一整块方舟主界面——控制面板、对话终端都收在里面。</p>
       <div class="meta">
-        <span>版本 <i id="ver">4.5.1</i></span>
-        <span>更新 <i id="date">2026-12-12</i></span>
-        <span>平台 <i>Windows 10 / 11 x64</i></span>
-        <span>体积 <i>约 555 MB</i></span>
-        <span>修复 <i>启动超时误判</i></span>
+        <span>版本 <i id="ver">4.6.0</i></span>
+        <span>更新 <i id="date">2026-12-14</i></span>
+        <span>平台 <i>Win 10 / 11 x64</i></span>
+        <span>体积 <i>374 MB</i></span>
       </div>
-      <div class="dl">
+      <div class="dlrow">
         <a class="btn" id="dlBtn" href="#">下载免安装版 <small>ZIP</small></a>
-        <span class="note">解压即用，不写注册表，卸载直接删文件夹就没毛</span>
+        <a class="btn ghost" href="#log">看看改了什么</a>
       </div>
+      <div class="dlnote" style="margin-top:14px">解压即用，不写注册表。4.5.1 用户可直接走增量更新，约 22 MB。</div>
     </div>
-    <div class="hero-art">
-      <img src="icon.png" alt="可露希尔 Q 版">
-    </div>
-  </section>
-
-  <section class="sec">
-    <div class="sec-h"><h2>本次更新</h2><span>WHAT'S NEW · v4.5.1</span><div class="ln"></div></div>
-    <div class="upd">
-
-      <div class="urow">
-        <div class="ushot wide"><img src="img/voice.png" alt="声音面板"></div>
-        <div class="utxt">
-          <h3><b>01</b>她开口了</h3>
-          <p>以前聊天只有字，现在回复念完直接开口。聊天窗右上角点喇叭就闭嘴，不用翻面板。</p>
-          <ul>
-            <li>语速和音量跟着面板的滑块走，改完下一句就生效</li>
-            <li>长回复截到 90 字，断在逗号句号上，不会半句话被咬掉</li>
-            <li>同一句第二次念是秒出的，结果留在本地缓存里</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="urow flip">
-        <div class="utxt">
-          <h3><b>02</b>这声音是她本人的</h3>
-          <p>拿游戏里那 35 句原声、一共 218 秒，训了语音模型。声学侧跑 20 轮，GPT 侧没动。不是找个像的女声凑数。</p>
-          <ul>
-            <li>参考音取的是「给，咖啡。看你那黑眼圈」那段，4.19 秒</li>
-            <li>同一句台词原版念 4.82 秒，训完 4.54 秒，气口也跟着她走了</li>
-            <li>语料就三分钟，再往上训她开始背稿，所以停在 20 轮</li>
-          </ul>
-        </div>
-        <div class="ushot fixvis">
-          <div class="fvh">同一句话 · 念完要多久</div>
-          <div class="tlrow"><em>原版</em><div class="bar"><i class="ok" style="width:100%"></i></div></div>
-          <div class="fvnote">4.82 秒</div>
-          <div class="tlrow"><em>训完</em><div class="bar"><i class="ok" style="width:94%"></i></div></div>
-          <div class="fvnote">4.54 秒，喘气的地方更短</div>
-          <div class="fvh" style="margin-top:22px">听起来差多少</div>
-          <div class="lu dim"><span>通用女声</span><i style="width:42%"></i></div>
-          <div class="lu"><span>本机模型</span><i style="width:96%"></i></div>
-        </div>
-      </div>
-
-      <div class="urow">
-        <div class="utxt">
-          <h3><b>03</b>引擎能切，出不来也不哑</h3>
-          <p>声音页多了个下拉，默认走本机模型；显卡吃不住或者路径没配，自动退回云端通用女声。</p>
-          <ul>
-            <li>本机模型得自己备 GPT-SoVITS 环境，配置里填 Python 和目录</li>
-            <li>服务跟桌宠分开跑，重开桌宠不用再等那五十秒加载</li>
-            <li>显存常驻 1.3 GB，6G 的笔记本独显够用</li>
-          </ul>
-        </div>
-        <div class="ushot fixvis">
-          <div class="fvh">本机服务三档状态</div>
-          <div class="fr"><em>就绪</em><span class="row"><span class="sq" style="background:#3ddc97;color:#0b1a12">绿</span><span class="ar">→</span><span class="ar" style="color:#7a8296">直接出她的声音</span></span></div>
-          <div class="fr"><em>加载中</em><span class="row"><span class="sq" style="background:#e0b04a;color:#241a05">黄</span><span class="ar">→</span><span class="ar" style="color:#7a8296">这句先用通用女声顶上</span></span></div>
-          <div class="fr"><em>没开</em><span class="row"><span class="sq" style="background:#6b7280">灰</span><span class="ar">→</span><span class="ar" style="color:#7a8296">自动拉起，一分钟上下</span></span></div>
-        </div>
-      </div>
-
-      <div class="urow flip">
-        <div class="utxt">
-          <h3><b>04</b>这版修了什么</h3>
-          <p>4.5.0 的语音是新的，问题也出在新的地方。点启动等 32 秒就报「服务起不来」，其实模型还要再往下加载 20 秒；等待期间面板又一动不动，看着就像死了。</p>
-          <ul>
-            <li>等待上限 32 秒 → 150 秒，实测本机 54 秒就绪</li>
-            <li>等待期间状态行每秒刷新「加载中 xx 秒」</li>
-            <li>报错分开说：路径不对、进程没起来、只是慢，不再一律甩给 Python 路径</li>
-          </ul>
-        </div>
-        <div class="ushot" style="display:flex;gap:10px;align-items:stretch">
-          <div style="flex:1;border:1px solid #3a1c1c;border-radius:10px;padding:14px;background:#150c0c">
-            <div style="font-size:11px;color:#8b93a7;letter-spacing:1px">4.5.0</div>
-            <div style="font-size:30px;color:#ff7a45;font-weight:700;margin:4px 0 6px">32s</div>
-            <div style="font-size:12px;color:#c9ced9;line-height:1.7">等到这里就判失败</div>
-            <div style="font-size:11px;color:#8b93a7;margin-top:8px">模型还要再加载 20 秒</div>
-          </div>
-          <div style="flex:1;border:1px solid #16302a;border-radius:10px;padding:14px;background:#0b1512">
-            <div style="font-size:11px;color:#8b93a7;letter-spacing:1px">4.5.1</div>
-            <div style="font-size:30px;color:#3ddc97;font-weight:700;margin:4px 0 6px">150s</div>
-            <div style="font-size:12px;color:#c9ced9;line-height:1.7">每秒刷新已等几秒</div>
-            <div style="font-size:11px;color:#8b93a7;margin-top:8px">54 秒转绿，还有余量</div>
-          </div>
-        </div>
-      </div>
-
+    <div class="shot">
+      <img src="img/v46-board.jpg" alt="可露希尔桌宠主界面">
+      <div class="tag">右键 · 主看板 1280×720</div>
     </div>
   </section>
 
-  <section class="sec">
-    <div class="sec-h"><h2>特性</h2><span>FEATURES</span><div class="ln"></div></div>
+  <section class="sec" id="whatsnew">
+    <div class="sh"><span class="no">01</span><h2>这版更新</h2><em>WHAT'S NEW · v4.6.0</em><i class="ln"></i></div>
+
+    <div class="urow">
+      <div class="utext">
+        <h3><b>01</b>右键弹的是整块主界面</h3>
+        <p>不再是那种九宫格小菜单了。现在是一整块 1280×720 的方舟主界面：左边立绘带身份牌，右边九宫格，顶上一条资源条。</p>
+        <ul>
+          <li>资源条三项换成陪伴天数、token 余额、今日使用时长</li>
+          <li>九宫格还是那套：立绘 / 基建形态、心情、放大缩小、穿透、控制、重置</li>
+          <li>整块不透明深色，不跟桌面抢视线——半透明试过，字全糊在一起</li>
+        </ul>
+      </div>
+      <div class="ushot">
+        <img src="img/v46-board.jpg" alt="主看板">
+        <div class="ucap">MAIN BOARD · 1280×720</div>
+      </div>
+    </div>
+
+    <div class="urow flip">
+      <div class="utext">
+        <h3><b>02</b>控制面板搬进了看板</h3>
+        <p>原来那个独立的面板窗口删掉了。现在是主界面的第二页，顶栏一个返回键就回主界面，托盘里点「控制面板…」一步直达。</p>
+        <ul>
+          <li>八项竖导航：形态 / 外观 / 互动 / 声音 / 提醒 / 天气 / AI / 更新</li>
+          <li>滑块、勾选、分段按钮都是自绘的，手感和旧版一致</li>
+          <li>设置项一个没少，只是换了个壳</li>
+        </ul>
+      </div>
+      <div class="ushot">
+        <img src="img/v46-panel.jpg" alt="控制面板">
+        <div class="ucap">CONTROL PANEL · 第二页</div>
+      </div>
+    </div>
+
+    <div class="urow">
+      <div class="utext">
+        <h3><b>03</b>对话也成了看板的一页</h3>
+        <p>聊天框同样不再是浮窗。第三页「对话终端」：左边消息流，右边她的人物卡，说什么都留在这一页里。</p>
+        <ul>
+          <li>流式输出、复制、朗读、状态行（模型 / 输入输出 token / 本次花费）</li>
+          <li>发完自动滚到底，回车发送，Shift + Enter 换行</li>
+          <li>Esc 依次退：对话 → 面板 → 关窗</li>
+        </ul>
+      </div>
+      <div class="ushot">
+        <img src="img/v46-chat.jpg" alt="对话终端">
+        <div class="ucap">CLOSURE · TERMINAL</div>
+      </div>
+    </div>
+
+    <div class="urow flip">
+      <div class="utext">
+        <h3><b>04</b>菜单也有开机动画了</h3>
+        <p>这个进程第一次右键打开主界面，会先走一遍 PRTS：菱形 logo、终端字符、双副标题，五秒左右。</p>
+        <ul>
+          <li>只在本次进程第一次播，第二次打开直接进主界面</li>
+          <li>桌宠启动时那个全屏动画删掉了，不再挡桌面</li>
+          <li>不喜欢等的话，关掉重开一次就跳过</li>
+        </ul>
+      </div>
+      <div class="ushot">
+        <img src="img/v46-boot.jpg" alt="PRTS 菜单开场">
+        <div class="ucap">PRTS · MENU BOOT 5.2s</div>
+      </div>
+    </div>
+
+    <div class="urow">
+      <div class="utext">
+        <h3><b>05</b>头像能自己换，挂牌也重做了</h3>
+        <p>对话页里代表你的那张博士头像，现在可以换成自己的图。硬件挂牌从紫色像素风换成了跟主界面一套的深色细边。</p>
+        <ul>
+          <li>控制面板 → 外观 → 博士头像，选一张图，立刻生效，不用重启</li>
+          <li>方图效果最好，按中心裁正方形；换错了点「恢复默认」</li>
+          <li>挂牌：负载色条 + 切角 + 等宽数字，宽度不再跟着数字抖</li>
+        </ul>
+      </div>
+      <div class="ushot">
+        <img src="img/v46-plate4.png" alt="硬件挂牌四态">
+        <div class="ucap">HARDWARE PLATE · 四态</div>
+      </div>
+    </div>
+
+    <div class="fixbox">
+      <h3><b>FIX</b>这版修的最要紧的一条</h3>
+      <p>控制面板和对话页里所有按钮都点不动。原因是主看板底下那块全屏底图设成了窗口拖拽区，鼠标按下去会被当成「拖窗口」，上层没声明 <code>no-drag</code> 的控件全被吞了。现在给面板页、对话页、开场层补上，顶栏中间那条照样能拖窗口，主界面空白处也还能拖。</p>
+    </div>
+  </section>
+
+  <section class="sec" id="features">
+    <div class="sh"><span class="no">02</span><h2>她能干什么</h2><em>FEATURES</em><i class="ln"></i></div>
     <div class="grid">
-      <div class="frame"><div class="card">
-        <h3><b>01</b>逐帧满帧播放</h3>
-        <p>17 段动画共 4400 余帧，全部走 ImageDecoder 硬解，144Hz 屏上稳定 120fps，不糊不卡。</p>
-      </div></div>
-      <div class="frame"><div class="card">
-        <h3><b>02</b>窗沿站立</h3>
-        <p>检测到其他窗口的上边缘就爬上去站着，窗口挪动会跟着走，关掉会掉回桌面。</p>
-      </div></div>
-      <div class="frame"><div class="card">
-        <h3><b>03</b>硬件挂牌</h3>
-        <p>像素挂牌实时显示 CPU / 内存 / 独显占用，按负载变黄变红，跟着人走。</p>
-      </div></div>
-      <div class="frame"><div class="card">
-        <h3><b>04</b>音乐摆动</h3>
-        <p>抓系统回环音算能量，有节奏就跟着左右晃，静音时立刻停下。</p>
-      </div></div>
-      <div class="frame"><div class="card">
-        <h3><b>05</b>天气与闹钟</h3>
-        <p>语音播报当地天气，闹钟到点开口提醒，气泡独立窗口不裁字。</p>
-      </div></div>
-      <div class="frame"><div class="card">
-        <h3><b>06</b>控制面板</h3>
-        <p>形态、外观、互动、声音、提醒、天气六栏可调，鼠标穿透与置顶随时切换。</p>
-      </div></div>
+      <div class="card"><div class="cn">01 / RENDER</div><h3>逐帧满帧播放</h3><p>素材逐帧硬解，120 fps 走，144Hz 屏上也不掉。最小化自动暂停解码。</p></div>
+      <div class="card"><div class="cn">02 / WINDOW</div><h3>窗沿站立</h3><p>拖到窗口边沿松手，她会爬上去站着。窗口关了，她自己跳回桌面。</p></div>
+      <div class="card"><div class="cn">03 / FORM</div><h3>双形态切换</h3><p>立绘人形和基建小人，主界面两张卡直接点，切换有过渡。</p></div>
+      <div class="card"><div class="cn">04 / PLATE</div><h3>硬件挂牌</h3><p>CPU / 内存 / 独显占用实时显示，负载转黄转红，跟着她走。</p></div>
+      <div class="card"><div class="cn">05 / MUSIC</div><h3>音乐摆动 + 歌词</h3><p>网易云、QQ 音乐一放，她就跟着摇，旁边弹一条歌词窗。</p></div>
+      <div class="card"><div class="cn">06 / DAILY</div><h3>天气与闹钟</h3><p>早上报天气，到点提醒。位置按 IP 自动取，也能手填城市。</p></div>
+      <div class="card"><div class="cn">07 / AI</div><h3>AI 对话</h3><p>BYOK，OpenAI 兼容接口都能接。流式回复、记忆、人设、朗读。</p></div>
+      <div class="card"><div class="cn">08 / UPDATE</div><h3>增量更新</h3><p>只下改动过的文件，大文件走二进制差分。三条通道随时切。</p></div>
     </div>
   </section>
 
-  <section class="sec">
-    <div class="sec-h"><h2>更新日志</h2><span>CHANGELOG</span><div class="ln"></div></div>
-
-    <div class="relstat">
-      <div class="rst-h"><span>每版修了多少坑</span><em>共 14 条修复 · 青色为修复条目</em></div>
-      <div class="rst-bars">
-        <div class="col"><b>2</b><i style="height:66px"></i><em>v3.x</em></div>
-        <div class="col"><b>2</b><i style="height:66px"></i><em>4.1.0</em></div>
-        <div class="col"><b>0</b><i class="zero" style="height:5px"></i><em>4.2.0</em></div>
-        <div class="col"><b>1</b><i style="height:33px"></i><em>4.2.1</em></div>
-        <div class="col"><b>3</b><i style="height:99px"></i><em>4.2.2</em></div>
-        <div class="col"><b>0</b><i class="zero" style="height:5px"></i><em>4.3.0</em></div>
-        <div class="col"><b>3</b><i style="height:99px"></i><em>4.4.0</em></div>
-        <div class="col"><b>0</b><i class="zero" style="height:5px"></i><em>4.5.0</em></div>
-        <div class="col"><b>3</b><i style="height:99px"></i><em>4.5.1</em></div>
-      </div>
-    </div>
-
+  <section class="sec" id="log">
+    <div class="sh"><span class="no">03</span><h2>更新日志</h2><em>CHANGELOG</em><i class="ln"></i></div>
     <div class="log">
-      <div class="rel">
-        <div class="v"><b>v4.5.1</b><span>2026-12-12</span></div>
-        <ul>
-          <li class="fix">修：点启动等 32 秒就报「服务起不来」，模型其实还要再加载 20 秒</li>
-          <li class="fix">修：等待期间状态行不刷新，看着像卡死，现在每秒显示已等几秒</li>
-          <li class="fix">修：报错一律甩给 Python 路径，现在分清路径不对 / 进程没起来 / 只是慢</li>
-          <li>只动 4 个文件，4.5.0 用户走增量包 29 KB</li>
-        </ul>
-        <div class="rmedia">
-          <div class="mini" style="flex:1">
-            <div style="display:flex;align-items:center;gap:8px;height:46px">
-              <i style="width:34%;height:100%;background:#3a1c1c;border:1px solid #ff7a45;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#ff7a45;font-style:normal">32s 判失败</i>
-              <span style="color:#5d6472;font-size:11px">→</span>
-              <i style="width:56%;height:100%;background:#0d1f1a;border:1px solid #3ddc97;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#3ddc97;font-style:normal">150s 上限 · 54s 就绪</i>
-            </div>
-            <div class="cap"><b>启动等待</b><span>4.5.0 → 4.5.1</span></div>
-          </div>
-          <div class="mini">
-            <img src="img/voice.png" style="object-fit:cover;object-position:center top" alt="声音面板状态行">
-            <div class="cap"><b>状态行</b><span>实时刷新</span></div>
-          </div>
-        </div>
-      </div>
-      <div class="rel">
-        <div class="v"><b>v4.5.0</b><span>2026-12-12</span></div>
-        <ul>
-          <li>聊天朗读：回复念完自动播，聊天窗喇叭一键静音</li>
-          <li>本机语音模型：拿游戏里 35 句原声训出来，念的是她本人的声线</li>
-          <li>声音页新增引擎切换，本机模型不可用时自动退回通用女声</li>
-          <li>语音服务独立进程，桌宠重启不用重新加载模型</li>
-          <li>合成结果做本地缓存，重复的句子直接秒出</li>
-        </ul>
-        <div class="rmedia">
-          <div class="mini">
-            <img src="img/voice.png" style="object-fit:cover;object-position:center top" alt="声音面板">
-            <div class="cap"><b>声音面板</b><span>引擎 · 状态</span></div>
-          </div>
-          <div class="mini">
-            <div style="display:flex;gap:5px;align-items:flex-end;height:46px;padding:0 2px">
-              <i style="flex:1;background:#2a2f3a;height:100%;border-radius:2px"></i>
-              <i style="flex:1;background:#2a2f3a;height:62%;border-radius:2px"></i>
-              <i style="flex:1;background:#2a2f3a;height:80%;border-radius:2px"></i>
-              <i style="flex:1;background:#ff7a45;height:44%;border-radius:2px"></i>
-              <i style="flex:1;background:#ff7a45;height:90%;border-radius:2px"></i>
-              <i style="flex:1;background:#ff7a45;height:66%;border-radius:2px"></i>
-            </div>
-            <div class="cap"><b>声线对比</b><span>原版 → 本机</span></div>
+
+      <details class="rel" open>
+        <summary><span class="v hot">v4.6.0</span><span class="d">2026-12-14</span><span class="t">主界面：控制面板与对话并入看板</span><span class="ar">›</span></summary>
+        <div class="rel-body">
+          <ul>
+            <li>右键弹出完整的方舟主界面，资源条改成陪伴天数 / token 余额 / 今日使用时长</li>
+            <li>控制面板从独立窗改为看板第二页，八项竖导航</li>
+            <li>对话从浮窗改为看板第三页「对话终端」，流式、朗读、复制都在</li>
+            <li>本次进程第一次打开菜单播一遍 PRTS 动画</li>
+            <li>博士头像可自定义上传，存在配置目录，重置即回默认</li>
+            <li>硬件挂牌重做：深色细边、负载色条、等宽数字、宽度不抖</li>
+            <li>主界面两张卡改名「立绘形态 / 基建形态」</li>
+            <li class="fix">修：控制面板与对话页所有按钮点不动（底图拖拽区吞点击）</li>
+            <li>4.5.1 用户走增量包 22 MB，改了 31 个文件</li>
+          </ul>
+          <div class="shots">
+            <img src="img/v46-board.jpg" alt="主界面">
+            <img src="img/v46-panel.jpg" alt="控制面板">
+            <img src="img/v46-chat.jpg" alt="对话终端">
           </div>
         </div>
-      </div>
-      <div class="rel">
-        <div class="v"><b>v4.4.0</b><span>2026-12-11</span></div>
-        <ul>
-          <li>新增 PRTS 终端的开机动画：菱形 logo → 终端界面 → 淡出，半透明透出桌面</li>
-          <li>新增启动语音：原版「permission level 8 — welcome back doctor」</li>
-          <li>控制面板与聊天框换上可露希尔二创背景图</li>
-          <li>外观页新增两个开关，动画和音效可以分别关</li>
-          <li class="fix">修：doctor 尾音被关窗切掉</li>
-          <li class="fix">修：启动音量偏小，按 −9 LUFS 重做</li>
-          <li class="fix">修：冷启动会先闪一下桌面</li>
-        </ul>
-        <div class="rmedia">
-          <div class="mini">
-            <img src="img/prts.jpg" style="object-fit:contain;background:#050608" alt="PRTS 开机画面">
-            <div class="cap"><b>PRTS 开机</b><span>5.5s</span></div>
-          </div>
-          <div class="mini">
-            <div style="display:flex;gap:5px">
-              <img src="img/panel.png" style="flex:1;width:50%;object-position:center top" alt="控制面板背景">
-              <img src="img/chat.png" style="flex:1;width:50%;object-position:center top" alt="聊天框背景">
-            </div>
-            <div class="cap"><b>面板 / 聊天 换皮</b><span>暗红 · 粉白</span></div>
-          </div>
+      </details>
+
+      <details class="rel">
+        <summary><span class="v">v4.5.1</span><span class="d">2026-12-12</span><span class="t">修了启动误判</span><span class="ar">›</span></summary>
+        <div class="rel-body">
+          <ul>
+            <li class="fix">修：点启动等 32 秒就报「服务起不来」，模型其实还要再加载 20 秒</li>
+            <li class="fix">修：等待期间状态行不刷新，看着像卡死，现在每秒显示已等几秒</li>
+            <li class="fix">修：报错一律甩给 Python 路径，现在分清路径不对 / 进程没起来 / 只是慢</li>
+            <li>只动 4 个文件，4.5.0 用户走增量包 29 KB</li>
+          </ul>
         </div>
-      </div>
-      <div class="rel">
-        <div class="v"><b>v4.3.0</b><span>2026-12-11</span></div>
-        <ul>
-          <li>新增启动器：更新后自动替换文件并重开，不用手动解压</li>
-          <li>增量更新：只下载改动过的文件，4.2.2 → 4.3.0 实测只有 166 KB</li>
-          <li>大文件走二进制差分，180 MB 的主程序补丁压到 8.6 KB</li>
-          <li class="fix">三条更新通道：正式版 / 测试版 / 内测版，面板里随时切换</li>
-          <li>更新窗重做：显示下载进度、速度与实际体积</li>
-        </ul>
-        <div class="rmedia">
-          <div class="mini">
-            <div class="mwrow"><span>可露希尔 更新中</span><span>62%</span></div>
-            <div class="mwbar"><i></i></div>
-            <div class="mwrow"><span>166 KB</span><span>12.4 MB/s</span></div>
-            <div class="cap"><b>更新窗</b><span>体积 · 速度</span></div>
-          </div>
-          <div class="mini">
-            <div class="chips"><span class="on">正式</span><span>测试</span><span>内测</span></div>
-            <div class="cap" style="margin-top:9px"><b>三条通道</b><span>随时切</span></div>
-          </div>
+      </details>
+
+      <details class="rel">
+        <summary><span class="v">v4.5.0</span><span class="d">2026-12-12</span><span class="t">可露希尔的声音</span><span class="ar">›</span></summary>
+        <div class="rel-body">
+          <ul>
+            <li>聊天朗读：回复念完自动播，聊天窗喇叭一键静音</li>
+            <li>本机语音模型：拿游戏里 35 句原声、218 秒训出来，念的是她本人的声线</li>
+            <li>声音页新增引擎切换，本机模型不可用时自动退回通用女声</li>
+            <li>语音服务独立进程，桌宠重启不用重新加载模型</li>
+            <li>合成结果本地缓存，重复的句子直接秒出</li>
+          </ul>
+          <div class="shots"><img src="img/voice.png" alt="声音面板"></div>
         </div>
-      </div>
-      <div class="rel">
-        <div class="v"><b>v4.2.2</b><span>2026-12-10</span></div>
-        <ul>
-          <li>底层由 Python / PySide6 迁移到 Electron，动画改走 ImageDecoder 逐帧解码</li>
-          <li>气泡换成独立透明窗口，长台词不再因窗口边界裁掉</li>
-          <li class="fix">修：走一帧窗口宽度就涨 1px</li>
-          <li class="fix">修：深色壁纸下脸颊透出一块灰斑（素材 alpha 通道）</li>
-          <li class="fix">修：系统 PATH 里缺 System32 时探针起不来，主进程直接弹报错</li>
-          <li>新增控制面板：形态 / 外观 / 互动 / 声音 / 提醒 / 天气</li>
-        </ul>
-        <div class="rmedia">
-          <div class="mini">
-            <div class="bub">
-              <div class="who">可露希尔</div>
-              博士，长台词现在整段都放得下，不会再被窗口边切掉了。
-            </div>
-            <div class="cap"><b>气泡独立窗</b><span>长台词不裁</span></div>
-          </div>
-          <div class="mini">
-            <div class="mwrow"><span>120 fps</span><span>144 Hz</span></div>
-            <div class="mwbar"><i style="width:88%"></i></div>
-            <div class="cap"><b>逐帧解码</b><span>ImageDecoder</span></div>
-          </div>
+      </details>
+
+      <details class="rel">
+        <summary><span class="v">v4.4.0</span><span class="d">2026-12-11</span><span class="t">PRTS 开机动画</span><span class="ar">›</span></summary>
+        <div class="rel-body">
+          <ul>
+            <li>新增 PRTS 终端开机动画：菱形 logo → 终端界面 → 淡出</li>
+            <li>新增启动语音：原版「permission level 8 — welcome back doctor」</li>
+            <li>控制面板与聊天框换上可露希尔二创背景图</li>
+            <li>外观页新增两个开关，动画和音效可以分别关</li>
+            <li class="fix">修：doctor 尾音被关窗切掉</li>
+            <li class="fix">修：启动音量偏小，按 −9 LUFS 重做</li>
+            <li class="fix">修：冷启动会先闪一下桌面</li>
+          </ul>
         </div>
-      </div>
-      <div class="rel">
-        <div class="v"><b>v4.2.1</b><span>2026.12</span></div>
-        <ul>
-          <li>动态帧率，跳帧解码，最小化时暂停</li>
-          <li class="fix">修：连点两次图标会开出两只桌宠，加了单实例锁</li>
-        </ul>
-        <div class="rmedia">
-          <div class="mini">
-            <div class="mwrow"><span>连点图标 ×2</span><span>只开一只</span></div>
-            <div style="display:flex;align-items:center;gap:6px;margin-top:9px">
-              <span class="sq desk">图标</span>
-              <span class="ar">→</span>
-              <span class="sq dark" style="color:#9aa1b2">单实例锁</span>
-            </div>
-            <div class="cap"><b>不会开出两只</b><span>4.2.1</span></div>
-          </div>
-          <div class="mini">
-            <div class="mwrow"><span>最小化</span><span>暂停解码</span></div>
-            <div class="mwbar slow"><i style="width:26%"></i></div>
-            <div class="cap"><b>动态帧率</b><span>省电</span></div>
-          </div>
+      </details>
+
+      <details class="rel">
+        <summary><span class="v">v4.3.0</span><span class="d">2026-12-11</span><span class="t">启动器 + 增量更新</span><span class="ar">›</span></summary>
+        <div class="rel-body">
+          <ul>
+            <li>新增启动器：更新后自动替换文件并重开，不用手动解压</li>
+            <li>增量更新：只下改动过的文件，4.2.2 → 4.3.0 实测 166 KB</li>
+            <li>大文件走二进制差分，180 MB 主程序补丁压到 8.6 KB</li>
+            <li>三条通道：正式 / 测试 / 内测，面板里随时切</li>
+            <li>更新窗重做：显示下载进度、速度与实际体积</li>
+          </ul>
         </div>
-      </div>
-      <div class="rel">
-        <div class="v"><b>v4.2.0</b><span>2026.12</span></div>
-        <ul>
-          <li>接入 AI 对话，支持自定义服务商（BYOK）、流式回复、记忆和人设</li>
-        </ul>
-        <div class="rmedia">
-          <div class="mini">
-            <div class="bub">
-              <div class="who">可露希尔</div>
-              博士，这次接哪家的模型都行。
-            </div>
-            <div class="cap"><b>AI 对话</b><span>流式 · 记忆</span></div>
-          </div>
-          <div class="mini">
-            <div class="mwrow"><span>服务商</span><span>OpenAI 兼容</span></div>
-            <div class="mwrow" style="margin-top:6px"><span>API Key</span><span>sk-••••••</span></div>
-            <div class="mwrow" style="margin-top:6px"><span>模型</span><span>自己填</span></div>
-            <div class="cap"><b>BYOK</b><span>不绑死</span></div>
-          </div>
+      </details>
+
+      <details class="rel">
+        <summary><span class="v">v4.2.2</span><span class="d">2026-12-11</span><span class="t">底层换到 Electron</span><span class="ar">›</span></summary>
+        <div class="rel-body">
+          <ul>
+            <li>底层由 Python / PySide6 迁移到 Electron，动画改走 ImageDecoder 逐帧解码</li>
+            <li>气泡换成独立透明窗口，长台词不再被窗口边界裁掉</li>
+            <li class="fix">修：走一帧窗口宽度就涨 1px</li>
+            <li class="fix">修：深色壁纸下脸颊透出一块灰斑（素材 alpha 通道）</li>
+            <li class="fix">修：系统 PATH 缺 System32 时探针起不来</li>
+            <li>新增控制面板：形态 / 外观 / 互动 / 声音 / 提醒 / 天气</li>
+          </ul>
         </div>
-      </div>
-      <div class="rel">
-        <div class="v"><b>v4.1.0</b><span>2026.12</span></div>
-        <ul>
-          <li>Electron 版首次入库，功能对齐 Python 版</li>
-          <li class="fix">修：摆臂速度快的像抽风，慢速档又慢得像在抽筋</li>
-          <li class="fix">修：脸上糊着一块黑（其实修了没完全修好，嘻嘻）</li>
-        </ul>
-        <div class="rmedia">
-          <div class="mini">
-            <div class="chips"><span>PySide6</span><span class="on">Electron</span></div>
-            <div class="cap" style="margin-top:9px"><b>底层重写</b><span>4.1.0</span></div>
-          </div>
-          <div class="mini">
-            <div class="mwrow"><span>摆臂</span><span>正常速</span></div>
-            <div class="mwbar"><i style="width:70%"></i></div>
-            <div class="cap"><b>不再抽筋</b><span>修</span></div>
-          </div>
+      </details>
+
+      <details class="rel">
+        <summary><span class="v">v4.2.0</span><span class="d">2026-12</span><span class="t">AI 对话</span><span class="ar">›</span></summary>
+        <div class="rel-body">
+          <ul>
+            <li>接入 AI 对话，支持自定义服务商（BYOK）、流式回复、记忆和人设</li>
+          </ul>
         </div>
-      </div>
-      <div class="rel">
-        <div class="v">v3.x<span>更早的 Python 版</span></div>
-        <ul>
-          <li>首版桌宠，靠PySide6 单文件实现，功能并入 4.x 后停更</li>
-          <li class="fix">修：素材有丢帧，动作偶尔跳一下（重编码补帧）</li>
-          <li class="fix">修：气泡定死尺寸，长台词后半句被切（4.2.2 换独立窗口才彻底解决）</li>
-        </ul>
-        <div class="rmedia">
-          <div class="mini">
-            <div class="mwrow"><span>main.py</span><span>单文件</span></div>
-            <div class="mwbar slow"><i style="width:30%"></i></div>
-            <div class="cap"><b>PySide6 首版</b><span>已并入 4.x</span></div>
-          </div>
+      </details>
+
+      <details class="rel">
+        <summary><span class="v">v4.2.1</span><span class="d">2026-12-11</span><span class="t">省电与单实例</span><span class="ar">›</span></summary>
+        <div class="rel-body">
+          <ul>
+            <li>动态帧率，跳帧解码，最小化时暂停</li>
+            <li class="fix">修：连点两次图标会开出两只桌宠，加了单实例锁</li>
+          </ul>
         </div>
-      </div>
+      </details>
+
+      <details class="rel">
+        <summary><span class="v">v4.1.0</span><span class="d">2026-12</span><span class="t">Electron 版首次入库</span><span class="ar">›</span></summary>
+        <div class="rel-body">
+          <ul>
+            <li>Electron 版首次入库，功能对齐 Python 版</li>
+            <li class="fix">修：摆臂速度快的像抽风，慢速档又慢得像在抽筋</li>
+            <li class="fix">修：脸上糊着一块黑（其实修了没完全修好，嘻嘻）</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="rel">
+        <summary><span class="v">v3.x</span><span class="d">更早</span><span class="t">Python 单文件首版</span><span class="ar">›</span></summary>
+        <div class="rel-body">
+          <ul>
+            <li>首版桌宠，靠 PySide6 单文件实现，功能并入 4.x 后停更</li>
+            <li class="fix">修：素材有丢帧，动作偶尔跳一下（重编码补帧）</li>
+            <li class="fix">修：气泡定死尺寸，长台词后半句被切（4.2.2 换独立窗口才彻底解决）</li>
+          </ul>
+        </div>
+      </details>
+
     </div>
   </section>
 
-  <section class="sec">
-    <div class="sec-h"><h2>使用说明</h2><span>USAGE</span><div class="ln"></div></div>
+  <section class="sec" id="usage">
+    <div class="sh"><span class="no">04</span><h2>使用说明</h2><em>USAGE</em><i class="ln"></i></div>
     <div class="rows">
-      <div class="row"><k>打开控制面板</k><v>右键点桌面上的可露希尔，选「控制面板」；或按 <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F9</kbd></v></div>
-      <div class="row"><k>拖动位置</k><v>按住左键拖动，松手后如果下方有窗口边沿会自动站上去</v></div>
-      <div class="row"><k>穿透模式</k><v>面板里开启后鼠标可以直接点穿，不影响正常操作</v></div>
+      <div class="row"><k>打开主界面</k><v>右键点桌面上的可露希尔；托盘图标里也能进</v></div>
+      <div class="row"><k>拖动位置</k><v>按住左键拖，松手后下方有窗口边沿会自动站上去</v></div>
+      <div class="row"><k>切换形态</k><v>主界面点「立绘形态 / 基建形态」，或在控制面板 → 形态里切</v></div>
+      <div class="row"><k>换博士头像</k><v>控制面板 → 外观 → 博士头像 → 上传图片</v></div>
+      <div class="row"><k>穿透模式</k><v>主界面点「穿透」，鼠标可以直接点穿，不影响干正事</v></div>
+      <div class="row"><k>按住她走动</k><v><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>G</kbd> 选中，<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动，<kbd>Esc</kbd> 退出</v></div>
       <div class="row"><k>配置文件</k><v><code>%APPDATA%\ClosurePetWeb\config.json</code>，删掉即恢复默认</v></div>
-      <div class="row"><k>卸载</k><v>直接删除程序文件夹与上面那个配置目录，不留残留</v></div>
+      <div class="row"><k>卸载</k><v>直接删程序文件夹与上面那个配置目录，不留残留</v></div>
     </div>
   </section>
 
   <section class="share">
-    <div class="share-h"><h3>分享给粥友</h3><span>SHARE</span></div>
-    <p class="lead">把链接分享给你身边的粥友吧~</p>
-    <div class="share-btns">
-      <button class="sbtn primary" id="btnCard">
-        <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M4 15v4a2 2 0 002 2h12a2 2 0 002-2v-4"/></svg>
-        保存分享图 PNG
-      </button>
-      <button class="sbtn qq" id="btnQQ">
-        <svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 00-7 7c0 2.6.7 4.4 1 6 .2 1.1 1.4 2 2.6 2h6.8c1.2 0 2.4-.9 2.6-2 .3-1.6 1-3.4 1-6a7 7 0 00-7-7z"/><circle cx="9.5" cy="10" r="1"/><circle cx="14.5" cy="10" r="1"/></svg>
-        分享到 QQ
-      </button>
-      <button class="sbtn wx" id="btnWX">
-        <svg viewBox="0 0 24 24"><path d="M4 11.5a7.5 7.5 0 0115 0c0 1.8-.6 3.2-1.4 4.3L18.5 20l-3.4-1.3a7.6 7.6 0 01-2.6.4 7.5 7.5 0 01-8.5-7.6z"/><circle cx="9.5" cy="10.5" r="1"/><circle cx="14" cy="10.5" r="1"/></svg>
-        分享到微信
-      </button>
-      <button class="sbtn" id="btnCopy">
-        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-        复制链接
-      </button>
+    <div class="sharebox">
+      <div>
+        <h3>分享给粥友</h3>
+        <p class="lead">把链接甩给你身边的博士吧。也可以存一张分享图，直接发群里。</p>
+        <div class="sbtns">
+          <button class="sbtn primary" id="btnCard">
+            <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M4 15v4a2 2 0 002 2h12a2 2 0 002-2v-4"/></svg>
+            保存分享图 PNG
+          </button>
+          <button class="sbtn" id="btnQQ">
+            <svg viewBox="0 0 24 24"><path d="M12 3a7 7 0 00-7 7c0 2.6.7 4.4 1 6 .2 1.1 1.4 2 2.6 2h6.8c1.2 0 2.4-.9 2.6-2 .3-1.6 1-3.4 1-6a7 7 0 00-7-7z"/><circle cx="9.5" cy="10" r="1"/><circle cx="14.5" cy="10" r="1"/></svg>
+            分享到 QQ
+          </button>
+          <button class="sbtn" id="btnWX">
+            <svg viewBox="0 0 24 24"><path d="M4 11.5a7.5 7.5 0 0115 0c0 1.8-.6 3.2-1.4 4.3L18.5 20l-3.4-1.3a7.6 7.6 0 01-2.6.4 7.5 7.5 0 01-8.5-7.6z"/><circle cx="9.5" cy="10.5" r="1"/><circle cx="14" cy="10.5" r="1"/></svg>
+            分享到微信
+          </button>
+          <button class="sbtn" id="btnCopy">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            复制链接
+          </button>
+        </div>
+        <div class="smsg" id="shareMsg"></div>
+      </div>
+      <div class="qrhint">SCAN / SHARE<br><br>ting-feng16.github.io<br>/closure-pet-web</div>
     </div>
-    <div class="share-msg" id="shareMsg"></div>
   </section>
 
   <footer>
-    <div>可露希尔桌宠 · 非官方同人作品，素材版权归《明日方舟》及鹰角网络所有</div>
-    <div class="foot-r">
-      <a id="repoLink2" href="#" target="_blank" rel="noopener">GitHub</a>
-      <a class="bili" href="https://space.bilibili.com/381984483" target="_blank" rel="noopener">哔哩哔哩 · 听-枫语</a>
-      <span id="build">build 2026.12.11</span>
+    <div class="in">
+      <div>可露希尔桌宠 · 非官方同人作品，素材版权归《明日方舟》及鹰角网络所有</div>
+      <div class="r">
+        <a id="repoLink2" href="#">GitHub</a>
+        <a href="https://space.bilibili.com/381984483" target="_blank" rel="noopener">哔哩哔哩 · 听-枫语</a>
+        <span>build 2026.12.14</span>
+      </div>
     </div>
   </footer>
 
@@ -804,27 +638,31 @@ footer a:hover{color:var(--cyan)}
 <script src="qrcode.js"></script>
 <script>
 /* ====== 只需要改这里 ====== */
-const REPO = "Ting-feng16/closure-pet-web";   // 填了下载按钮才会跳到 Releases
-const VERSION = "4.5.1";
-const DATE = "2026-12-11";
+const REPO = "Ting-feng16/closure-pet-web";
+const VERSION = "4.6.0";
+const DATE = "2026-12-14";
 const SITE = "https://ting-feng16.github.io/closure-pet-web/";
 /* ======================== */
 
 (function(){
   const btn = document.getElementById('dlBtn');
-  const links = [document.getElementById('repoLink'), document.getElementById('repoLink2')];
+  const top = document.getElementById('topDl');
+  const links = [document.getElementById('repoLink2')];
   if (REPO) {
     const home = 'https://github.com/' + REPO;
     btn.href = home + '/releases/latest';
-    links.forEach(a => a.href = home);
+    top.href = home + '/releases/latest';
+    links.forEach(a => { if (a) a.href = home; });
   } else {
     btn.classList.add('off');
     btn.textContent = '发布包准备中';
     btn.removeAttribute('href');
-    links.forEach(a => { a.style.display = 'none'; });
+    if (top) top.style.display = 'none';
+    links.forEach(a => { if (a) a.style.display = 'none'; });
   }
-  document.getElementById('ver').textContent = VERSION;
-  document.getElementById('date').textContent = DATE;
+  const v1 = document.getElementById('ver'); if (v1) v1.textContent = VERSION;
+  const d1 = document.getElementById('date'); if (d1) d1.textContent = DATE;
+  const bv = document.getElementById('brandVer'); if (bv) bv.textContent = 'v' + VERSION;
 })();
 
 /* ================= 分享 ================= */
@@ -865,7 +703,6 @@ function drawQR(ctx, text, x0, y0, size, color){
   }
 }
 
-/* 微信弹层里的小码 */
 function drawModalQR(){
   const cv = $('wxQR');
   const ctx = cv.getContext('2d');
@@ -883,7 +720,7 @@ function loadImg(src){
   });
 }
 
-/* 生成 900×1280 分享卡 */
+/* 生成 900×1320 分享卡 */
 async function buildCard(){
   const W = 900, H = 1320;
   const c = document.createElement('canvas');
@@ -930,7 +767,7 @@ async function buildCard(){
 
   x.fillStyle = '#9aa1b2';
   x.font = '400 25px "Microsoft YaHei","PingFang SC",sans-serif';
-  x.fillText('会溜达 · 会站窗沿 · 会跟着音乐晃', 64, 254);
+  x.fillText('右键弹出方舟主界面 · 会溜达 · 会站窗沿', 64, 254);
 
   const icon = await loadImg('icon.png');
   const side = 296;
@@ -944,9 +781,9 @@ async function buildCard(){
   x.drawImage(icon, ix, iy, side, side);
 
   const pts = [
-    'PRTS 开机动画 + 原版启动语音',
-    '4400 帧逐帧解码，120fps 不掉帧',
-    '窗沿站立 / 硬件挂牌 / 音乐摆动'
+    '整块方舟主界面，控制面板与对话都在里面',
+    '双形态 / 硬件挂牌 / 音乐摆动',
+    '4400 帧逐帧解码，120fps 不掉帧'
   ];
   x.font = '400 25px "Microsoft YaHei","PingFang SC",sans-serif';
   let py = 692;
@@ -1034,8 +871,8 @@ async function copyLink(){
 
   $('btnQQ').addEventListener('click', () => {
     const u = encodeURIComponent(SITE);
-    const t = encodeURIComponent('可露希尔桌宠 v' + VERSION + ' · PRTS 开机动画');
-    const s = encodeURIComponent('《明日方舟》可露希尔 Q 版桌宠，Windows 免安装，会溜达、会站窗沿、会跟着音乐晃。');
+    const t = encodeURIComponent('可露希尔桌宠 v' + VERSION + ' · 方舟主界面');
+    const s = encodeURIComponent('《明日方舟》可露希尔 Q 版桌宠，Windows 免安装。右键弹出完整方舟主界面，控制面板、对话、双形态都在里面。');
     const p = encodeURIComponent(SITE + 'icon.png');
     window.open('https://connect.qq.com/widget/shareqq/index.html?url=' + u + '&title=' + t + '&summary=' + s + '&pics=' + p, '_blank', 'noopener');
     msg('已打开 QQ 分享窗');
@@ -1055,18 +892,6 @@ async function copyLink(){
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') $('mask').classList.remove('on');
-  });
-})();
-
-/* 语音卡波形 */
-(function buildWave(){
-  const hs = [8,14,22,30,18,26,34,20,12,24,32,16,10,20,28,36,22,14,26,18,30,12,22,34,16,24,10,20,32,14,26,18,8,22,30,12,16,28,20,10,14,24,18,28,10,20,16,12];
-  document.querySelectorAll('.wf').forEach((el) => {
-    hs.forEach((h) => {
-      const i = document.createElement('i');
-      i.style.height = h + 'px';
-      el.appendChild(i);
-    });
   });
 })();
 </script>
