@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>可露希尔桌宠 v4.6.0 · 《明日方舟》同人桌面宠物</title>
-<meta name="description" content="《明日方舟》可露希尔 Q 版桌宠，Windows 免安装版。右键弹出完整的方舟主界面：控制面板、AI 对话、双形态、硬件挂牌、音乐摆动。">
+<meta name="description" content="《明日方舟》同人桌宠，Windows 安装版 / 绿色版双包。右键弹出完整的方舟主界面：控制面板、AI 对话、双形态、硬件挂牌、音乐摆动。">
 <meta name="theme-color" content="#05080c">
 <link rel="icon" href="icon.png">
 <style>
@@ -119,7 +119,20 @@ a{color:inherit;text-decoration:none;}
   clip-path:none;font-weight:600;font-size:14px;padding:15px 22px;
 }
 .btn.ghost:hover{background:rgba(120,198,216,.08);}
-.dlnote{font-size:12px;color:var(--dim);line-height:1.7;}
+.dlnote{font-size:12px;color:var(--dim);line-height:1.8;}
+.dlnote code,.infobox code,.row code{
+  font-family:var(--mono);font-size:11.5px;background:rgba(120,198,216,.09);
+  color:#bfe6ef;padding:1px 5px;
+}
+.infobox{
+  margin-top:18px;border:1px solid var(--line2);
+  background:linear-gradient(180deg,rgba(120,198,216,.07),rgba(120,198,216,.015));
+  padding:24px 26px;
+}
+.infobox h3{font-size:17px;font-weight:700;display:flex;align-items:center;gap:10px;}
+.infobox h3 b{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--cy);}
+.infobox p{margin-top:11px;font-size:14px;line-height:2;color:#a9bcc4;}
+.infobox p+p{margin-top:6px;}
 
 .shot{
   position:relative;
@@ -311,14 +324,14 @@ footer .r{display:flex;gap:18px;}
       <div class="meta">
         <span>版本 <i id="ver">4.6.0</i></span>
         <span>更新 <i id="date">2026-12-14</i></span>
-        <span>平台 <i>Win 10 / 11 x64</i></span>
-        <span>体积 <i>374 MB</i></span>
+        <span>平台 <i>Win 10/11 x64</i></span>
+        <span>包体 <i>342+374 MB</i></span>
       </div>
       <div class="dlrow">
-        <a class="btn" id="dlBtn" href="#">下载免安装版 <small>ZIP</small></a>
-        <a class="btn ghost" href="#log">看看改了什么</a>
+        <a class="btn" id="setupBtn" href="#">下载安装版 <small>SETUP</small></a>
+        <a class="btn ghost" id="dlBtn" href="#">免安装 ZIP <small>GREEN</small></a>
       </div>
-      <div class="dlnote" style="margin-top:14px">解压即用，不写注册表。4.5.1 用户可直接走增量更新，约 22 MB。</div>
+      <div class="dlnote" style="margin-top:14px">安装版 → 用户目录，不弹 UAC，装完能在「设置 → 应用」卸载。<br>绿色版 → 解压即用，一行注册表都不写。4.5.1 两种包都能走增量，约 22 MB。</div>
     </div>
     <div class="shot">
       <img src="img/v46-board.jpg" alt="可露希尔桌宠主界面">
@@ -412,6 +425,12 @@ footer .r{display:flex;gap:18px;}
     <div class="fixbox">
       <h3><b>FIX</b>这版修的最要紧的一条</h3>
       <p>控制面板和对话页里所有按钮都点不动。原因是主看板底下那块全屏底图设成了窗口拖拽区，鼠标按下去会被当成「拖窗口」，上层没声明 <code>no-drag</code> 的控件全被吞了。现在给面板页、对话页、开场层补上，顶栏中间那条照样能拖窗口，主界面空白处也还能拖。</p>
+    </div>
+
+    <div class="infobox">
+      <h3><b>DIST</b>从这版起有安装包了</h3>
+      <p><strong>安装版 · 342 MB</strong> — 装进 <code>%LOCALAPPDATA%\Programs\ClosurePetWeb</code>，不用管理员权限、不弹 UAC。注册表只写 <code>HKCU\Software\ClosurePetWeb</code> 四个值（InstallPath / Version / InstallKind / AUMID），不碰 Program Files，也不碰开机启动项——要自启就在安装时勾，它往启动文件夹放个快捷方式。卸载走「设置 → 应用」，配置目录单独问你要不要一起删。</p>
+      <p><strong>绿色版 · 374 MB</strong> — 老规矩，解压双击就跑，注册表一个字都不写。</p>
     </div>
   </section>
 
@@ -577,7 +596,9 @@ footer .r{display:flex;gap:18px;}
       <div class="row"><k>穿透模式</k><v>主界面点「穿透」，鼠标可以直接点穿，不影响干正事</v></div>
       <div class="row"><k>按住她走动</k><v><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>G</kbd> 选中，<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动，<kbd>Esc</kbd> 退出</v></div>
       <div class="row"><k>配置文件</k><v><code>%APPDATA%\ClosurePetWeb\config.json</code>，删掉即恢复默认</v></div>
-      <div class="row"><k>卸载</k><v>直接删程序文件夹与上面那个配置目录，不留残留</v></div>
+      <div class="row"><k>安装位置</k><v>安装版在 <code>%LOCALAPPDATA%\Programs\ClosurePetWeb</code>，注册表只有 <code>HKCU\Software\ClosurePetWeb</code> 下面那四个值</v></div>
+      <div class="row"><k>卸载（安装版）</k><v>设置 → 应用 → 可露希尔桌宠 → 卸载；或开始菜单里那个「卸载 可露希尔桌宠」</v></div>
+      <div class="row"><k>卸载（绿色版）</k><v>删程序文件夹 + 上面那个配置目录，不留残留</v></div>
     </div>
   </section>
 
@@ -642,21 +663,25 @@ const REPO = "Ting-feng16/closure-pet-web";
 const VERSION = "4.6.0";
 const DATE = "2026-12-14";
 const SITE = "https://ting-feng16.github.io/closure-pet-web/";
+const SETUP = "https://github.com/" + REPO + "/releases/download/v" + VERSION + "/ClosurePetWeb-" + VERSION + "-setup.exe";
 /* ======================== */
 
 (function(){
   const btn = document.getElementById('dlBtn');
+  const sbtn = document.getElementById('setupBtn');
   const top = document.getElementById('topDl');
   const links = [document.getElementById('repoLink2')];
   if (REPO) {
     const home = 'https://github.com/' + REPO;
-    btn.href = home + '/releases/latest';
+    if (sbtn) sbtn.href = SETUP;
     top.href = home + '/releases/latest';
     links.forEach(a => { if (a) a.href = home; });
-  } else {
-    btn.classList.add('off');
-    btn.textContent = '发布包准备中';
-    btn.removeAttribute('href');
+  }
+  if (REPO && btn) {
+    btn.href = 'https://github.com/' + REPO + '/releases/download/v' + VERSION + '/ClosurePetWeb-' + VERSION + '-win-x64.zip';
+  }
+  if (!REPO) {
+    [btn, sbtn].forEach(b => { if (b) { b.classList.add('off'); b.removeAttribute('href'); } });
     if (top) top.style.display = 'none';
     links.forEach(a => { if (a) a.style.display = 'none'; });
   }
@@ -814,7 +839,7 @@ async function buildCard(){
 
   x.fillStyle = '#6e7484';
   x.font = '400 19px "Microsoft YaHei",sans-serif';
-  x.fillText('v' + VERSION + '  ·  免安装 · Windows 10 / 11 x64', W / 2, qy + qs + 110);
+  x.fillText('v' + VERSION + '  ·  Windows 10 / 11 x64  ·  安装版 / 绿色版', W / 2, qy + qs + 110);
 
   x.fillStyle = '#e88aa8';
   x.fillText('B站 @听-枫语', W / 2, H - 64);
@@ -872,7 +897,7 @@ async function copyLink(){
   $('btnQQ').addEventListener('click', () => {
     const u = encodeURIComponent(SITE);
     const t = encodeURIComponent('可露希尔桌宠 v' + VERSION + ' · 方舟主界面');
-    const s = encodeURIComponent('《明日方舟》可露希尔 Q 版桌宠，Windows 免安装。右键弹出完整方舟主界面，控制面板、对话、双形态都在里面。');
+    const s = encodeURIComponent('《明日方舟》可露希尔 Q 版桌宠，Windows 安装版 / 绿色版双包。右键弹出完整方舟主界面，控制面板、对话、双形态都在里面。');
     const p = encodeURIComponent(SITE + 'icon.png');
     window.open('https://connect.qq.com/widget/shareqq/index.html?url=' + u + '&title=' + t + '&summary=' + s + '&pics=' + p, '_blank', 'noopener');
     msg('已打开 QQ 分享窗');
