@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('chat', {
   cancel: () => ipcRenderer.invoke('ai:cancel'),
   close: () => ipcRenderer.invoke('chat:close'),
   minimize: () => ipcRenderer.invoke('chat:min'),
+  openPanel: () => ipcRenderer.invoke('panel:open'),
   onUser: (cb) => ipcRenderer.on('chat:user', (_e, v) => cb(v)),
   onDelta: (cb) => ipcRenderer.on('chat:delta', (_e, v) => cb(v)),
   onDone: (cb) => ipcRenderer.on('chat:done', (_e, v) => cb(v)),

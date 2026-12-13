@@ -105,8 +105,12 @@ function applySize() {
   dpr = window.devicePixelRatio || 1;
   canvas.style.width = winW + 'px';
   canvas.style.height = winH + 'px';
-  canvas.width = Math.max(1, Math.round(winW * dpr));
-  canvas.height = Math.max(1, Math.round(winH * dpr));
+  // 只有尺寸真变了才改 canvas.width/height：赋值会整个清空画布，
+  // 而窗口每帧 setBounds 抖动 1px 就会触发一次 resize，清空那一拍就闪一下黑
+  const cw = Math.max(1, Math.round(winW * dpr));
+  const ch = Math.max(1, Math.round(winH * dpr));
+  if (canvas.width !== cw) canvas.width = cw;
+  if (canvas.height !== ch) canvas.height = ch;
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
 }
@@ -258,6 +262,7 @@ function setMood(next) {
 
 function setForm(next) {
   if (next === form) return;
+  exitControl();
   // 先淡出到透明，换素材，再淡入（120ms）
   fadeAlpha = 0;
   setTimeout(async () => {
@@ -301,6 +306,7 @@ function pickAction(now) {
     roam.fx = posX;
     roam.stuck = 0;
     roam.v = 0;
+    roam.lastShown = player.shown;
     if (Math.random() < 0.5) roam.dir *= -1;
     curClipName = 'base_walk';
     applyRate();
@@ -338,6 +344,7 @@ function startIdle(now, span = 1800) {
 function tickRoam(now) {
   const dt = Math.min(0.05, (now - roam.last) / 1000);
   roam.last = now;
+  if (control.on) return;
   if (dragging || form !== 'base') return;
   if (!cfg.roam || cfg.through) return;
   if (now < roam.pause) return;
@@ -358,12 +365,26 @@ function tickRoam(now) {
   const hi = anchorInfo.active ? anchorInfo.hi : screenRect.right - winW + 10;
 
   if (roam.state === 'walk') {
+    // 位移跟着画面帧走：这一拍真正换了几帧，就走几帧的距离。
+    // 解码偶尔供不上时画面停住、位移也停住，不会再出现"人不动腿在滑"的平移感。
+    const shownNow = player.shown;
+    const frames = Math.max(0, shownNow - (roam.lastShown ?? shownNow));
+    roam.lastShown = shownNow;
+    const sec = frames / Math.max(1, player.fps * (player.rate || 1));
+
     const spd = walkSpeed();
     // 起步/收步缓动：速度指数逼近，不会一瞬从 0 跳到满速
     const k = WALK_RAMP_SECONDS <= 0 ? 1 : Math.min(1, dt / WALK_RAMP_SECONDS);
     roam.v += (spd - roam.v) * k;
+
+    if (frames === 0) {
+      // 缓存没接上：原地等它，别把这当成卡住去换动作
+      if (now >= roam.until) startIdle(now);
+      return;
+    }
+
     if (roam.fx === null) roam.fx = posX;
-    roam.fx += roam.dir * roam.v * dt;
+    roam.fx += roam.dir * roam.v * sec;
     if (roam.fx <= lo || roam.fx >= hi) {
       roam.fx = Math.min(Math.max(roam.fx, lo), hi);
       roam.dir *= -1;
@@ -389,42 +410,6 @@ function tickRoam(now) {
   }
 }
 
-// ───────── 跟随系统声音摆动 ─────────
-const music = { ok: false, level: 0 };
-let musicAc = null;
-
-async function startMusic() {
-  if (musicAc) return;
-  try {
-    // 主进程已用 setDisplayMediaRequestHandler 配好回环音频，这里不会弹选择框
-    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-    stream.getVideoTracks().forEach((t) => t.stop());
-    const tracks = stream.getAudioTracks();
-    if (!tracks.length) { console.log('MUSIC no-audio'); return; }
-    const ac = new AudioContext();
-    const src = ac.createMediaStreamSource(stream);
-    const an = ac.createAnalyser();
-    an.fftSize = 2048;
-    src.connect(an);
-    const buf = new Float32Array(an.fftSize);
-    musicAc = ac;
-    music.ok = true;
-    console.log('MUSIC ok');
-    setInterval(() => {
-      an.getFloatTimeDomainData(buf);
-      let s = 0;
-      for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
-      const rms = Math.sqrt(s / buf.length);
-      // 低电平也拉起来，轻声听歌也能看出摆动
-      music.level = Math.min(1, Math.pow(rms * 24, 0.62));
-    }, 46);
-  } catch (e) {
-    console.log('MUSIC fail', e && e.message);
-  }
-}
-
-window.__musicLevel = () => music.level;
-
 // ───────── 视线跟随 / 摆动 ─────────
 function tickMotion(dt) {
   const [boost, lerp] = SWAY_SPEED[Number(cfg.swaySpeed) || 0] || SWAY_SPEED[0];
@@ -440,19 +425,8 @@ function tickMotion(dt) {
     tY = dy * 5;
     tA = Math.max(-2.4, Math.min(2.4, dx * 2.4));
   }
-  if (cfg.dance && music.ok) {
-    energy += (music.level - energy) * 0.35;
-    const e = energy > 0.03 ? energy : 0;
-    if (e > 0) {
-      phase += (0.07 + e * 0.32) * boost;
-      tA += Math.sin(phase) * 5.4 * e;
-      tY += -Math.abs(Math.sin(phase)) * 13.0 * e;
-      tX += Math.sin(phase * 0.5) * 7.0 * e;
-    }
-  } else {
-    energy *= 0.85;
-    phase += 0.05 * boost;
-  }
+  energy *= 0.85;
+  phase += 0.05 * boost;
   void dt;
 
   const f = Math.min(1, lerp * (dt * 60));
@@ -474,6 +448,7 @@ function capFps() {
 function wantFps() {
   const cap = capFps();
   if (dragging) return cap;
+  if (control.on) return cap;
   if (player.busy) return cap;
   if (roam.state === 'walk' || roam.state === 'fall') return cap;
   if (fadeAlpha < 1) return cap;
@@ -506,10 +481,12 @@ function loop(now) {
   loop._r = now;
   player.tick(now);
   tickRoam(now);
+  tickControl(dt);
   tickMotion(dt);
   render();
-  // 释放已上屏的旧帧，保留两帧缓冲
-  while (pendingClose.length > 2) {
+  // 释放已上屏的旧帧，多留几帧缓冲：只留 2 帧时，GPU 合成稍有积压就会
+  // 在那一拍画到已 close 的位图上，表现为"摆动时闪一下就黑"
+  while (pendingClose.length > 6) {
     const old = pendingClose.shift();
     try { old.close(); } catch (_) {}
   }
@@ -519,7 +496,7 @@ function loop(now) {
     rafCount = 0;
     lastHud = now;
     // 面板状态栏用：形态 / 实际帧率 / 音乐采集是否可用
-    window.pet.reportState({ fps: Math.round(measuredFps), form, music: music.ok, eco: ecoMode });
+    window.pet.reportState({ fps: Math.round(measuredFps), form, eco: ecoMode });
     if (hud.style.display !== 'none') {
       hud.textContent =
         `${curClipName}\n${player.current}/${player.frames}\n${measuredFps.toFixed(0)} fps${ecoMode ? ' eco' : ''}\n`
@@ -579,20 +556,122 @@ window.addEventListener('mouseup', () => {
   roam.last = performance.now();
 });
 
+// ───────── 基建：选中干员 + WASD 控制 ─────────
+const selRing = document.getElementById('selring');
+const control = { on: false, keys: { w: 0, a: 0, s: 0, d: 0 }, dir: 1 };
+
+function controlSpeed() {
+  const s = Number(cfg.scale) || 0.25;
+  return Math.round(140 + 440 * Math.min(1, s / 0.35));
+}
+
+function setSelected(on) {
+  const want = !!on && form === 'base';
+  if (want === control.on) return;
+  control.on = want;
+  console.log('SEL', want ? 'on' : 'off', 'form=' + form);
+  if (selRing) selRing.style.display = want ? 'block' : 'none';
+  if (want) {
+    dragging = false;
+    roam.state = 'idle';
+    roam.fx = null;
+    roam.v = 0;
+    roam.until = Number.MAX_SAFE_INTEGER;
+    roam.pause = Number.MAX_SAFE_INTEGER;
+    curClipName = 'base_idle';
+    applyRate();
+    player.playLoop('base_idle');
+    window.pet.focusWin();
+    showToast('已选中 · WASD 走动，Esc 或再按 Ctrl+Alt+G 退出');
+  } else {
+    for (const k in control.keys) control.keys[k] = 0;
+    roam.pause = 0;
+    roam.last = performance.now();
+    startIdle(performance.now(), 1200);
+  }
+}
+
+function exitControl() { if (control.on) setSelected(false); }
+
+function tickControl(dt) {
+  if (!control.on) return;
+  if (dragging || form !== 'base') { exitingControlCheck(); return; }
+  const { w, a, s, d } = control.keys;
+  let dx = (d ? 1 : 0) - (a ? 1 : 0);
+  let dy = (s ? 1 : 0) - (w ? 1 : 0);
+  const moving = (dx !== 0 || dy !== 0);
+  if (moving) {
+    const len = Math.hypot(dx, dy) || 1;
+    dx /= len;
+    dy /= len;
+    const spd = controlSpeed();
+    posX += dx * spd * dt;
+    posY += dy * spd * dt;
+    if (dx > 0) control.dir = 1;
+    else if (dx < 0) control.dir = -1;
+    roam.dir = control.dir;
+    if (curClipName !== 'base_walk' && !player.busy) {
+      curClipName = 'base_walk';
+      applyRate();
+      player.playLoop('base_walk');
+    }
+  } else if (curClipName !== 'base_idle' && !player.busy) {
+    curClipName = 'base_idle';
+    applyRate();
+    player.playLoop('base_idle');
+  }
+  // 不出屏幕
+  const lo = screenRect.left - 10;
+  const hi = Math.max(lo, screenRect.right - winW + 10);
+  const top = screenRect.top - 10;
+  const bot = Math.max(top, screenRect.bottom - winH + footGapOf(curClipName) - 2);
+  posX = Math.min(Math.max(posX, lo), hi);
+  posY = Math.min(Math.max(posY, top), bot);
+  setPos(posX, posY);
+}
+
+function exitingControlCheck() {
+  if (form !== 'base') exitControl();
+}
+
+window.addEventListener('keydown', (e) => {
+  if (!control.on) return;
+  const k = (e.key || '').toLowerCase();
+  if (k === 'escape' || k === 'esc') { setSelected(false); e.preventDefault(); return; }
+  if (k === 'w' || k === 'a' || k === 's' || k === 'd') {
+    control.keys[k] = 1;
+    e.preventDefault();
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  const k = (e.key || '').toLowerCase();
+  if (k in control.keys) control.keys[k] = 0;
+});
+
+// 焦点被抢走只清空按键，不退出选中：否则点一下别的窗口回来就"按键没反应"
+window.addEventListener('blur', () => {
+  for (const k in control.keys) control.keys[k] = 0;
+});
+
 function onPetClick() {
   if (form === 'skin') {
     trigger('talk', 'interact');
-  } else {
+    return;
+  }
+  if (!control.on) {
+    setSelected(true);
+    return;
+  }
     curClipName = 'base_tap';
-    applyRate();
-    player.playOnce('base_tap', () => { roam.state = 'idle'; loopClip('base_idle'); });
-    roam.pause = performance.now() + 3200;
-    const text = pickLine('interact');
-    if (text) {
-      const ms = speak(text);
-      const dur = ms > 0 ? Math.max(4200, ms + 2000) : Math.max(4200, text.replace(/\s/g, '').length * 90);
-      window.pet.bubble(text, dur);
-    }
+  applyRate();
+  player.playOnce('base_tap', () => { roam.state = 'idle'; loopClip('base_idle'); });
+  roam.pause = performance.now() + 3200;
+  const text = pickLine('interact');
+  if (text) {
+    const ms = speak(text);
+    const dur = ms > 0 ? Math.max(4200, ms + 2000) : Math.max(4200, text.replace(/\s/g, '').length * 90);
+    window.pet.bubble(text, dur);
   }
 }
 
@@ -628,6 +707,7 @@ function showToast(text) {
 let DIALOGUES = {};
 let MANIFEST = {};
 const voiceAudio = new Audio();
+const weatherAudio = new Audio();
 const chimeAudio = new Audio('assets/res/alarm.wav');
 
 async function loadVoiceData() {
@@ -729,7 +809,6 @@ function scheduleChatter() {
   roam.last = performance.now();
   startLoop();
   loadVoiceData();
-  if (cfg.dance) startMusic();
   scheduleIdleAction();
   scheduleChatter();
 
@@ -738,6 +817,11 @@ function scheduleChatter() {
     if (!c) return;
     if (c.type === 'mood') setMood(c.v);
     if (c.type === 'through') { cfg.through = !!c.v; }
+    if (c.type === 'controlToggle') {
+      if (form !== 'base') { setForm('base'); }
+      setSelected(!control.on);
+    }
+    if (c.type === 'controlOff') setSelected(false);
   });
   window.pet.onAiState((v) => {
     if (v === 'thinking') setMood('think');
@@ -776,24 +860,38 @@ function scheduleChatter() {
     const prevScale = cfg.scale;
     cfg = c;
     if (c.scale !== prevScale) { applySize(); roam.fx = null; }
-    if (c.dance && !music.ok) startMusic();
+    if (c.form && c.form !== form) exitControl();
     applyRate();
   });
 
-  window.pet.onWeather((t) => {
+  let weatherSeq = 0;
+  window.pet.onWeather(async (t) => {
     if (!t) return;
     const dur = Math.max(6000, t.length * 150);
     window.pet.bubble(t, dur);
-    if (cfg.weatherSpeak) {
-      try {
-        const u = new SpeechSynthesisUtterance(t);
-        u.lang = 'zh-CN';
-        u.rate = 1.0;
-        u.volume = Math.max(0, Math.min(1, (Number(cfg.volume) || 70) / 100));
-        speechSynthesis.cancel();
-        speechSynthesis.speak(u);
-      } catch (_) {}
-    }
+    if (!cfg.weatherSpeak) return;
+    const seq = ++weatherSeq;
+    // 先用可露希尔本人音色合成，模型没起来或合成失败再退回系统语音
+    try {
+      const r = await window.pet.ttsText(t);
+      if (seq !== weatherSeq) return;
+      if (r && r.ok && r.url) {
+        weatherAudio.pause();
+        weatherAudio.src = r.url;
+        weatherAudio.volume = Math.max(0, Math.min(1, (Number(cfg.volume) || 70) / 100));
+        await weatherAudio.play();
+        return;
+      }
+    } catch (_) {}
+    if (seq !== weatherSeq) return;
+    try {
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = 'zh-CN';
+      u.rate = 1.0;
+      u.volume = Math.max(0, Math.min(1, (Number(cfg.volume) || 70) / 100));
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    } catch (_) {}
   });
 
   window.pet.onAlarm((a) => {

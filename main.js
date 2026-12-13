@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, screen, Tray, Menu, globalShortcut, nativeImage, session, desktopCapturer, safeStorage } = require('electron');
+const { app, BrowserWindow, ipcMain, screen, Tray, Menu, globalShortcut, nativeImage, session, desktopCapturer, safeStorage, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -34,9 +34,9 @@ app.on('second-instance', () => {
   if (!win || win.isDestroyed()) return;
   try {
     win.show();
-    win.setAlwaysOnTop(true);
+    win.setAlwaysOnTop(true, 'screen-saver');
     setTimeout(() => {
-      try { win.setAlwaysOnTop(cfg.top !== false); } catch (_) {}
+      try { win.setAlwaysOnTop(cfg.top !== false, 'screen-saver'); } catch (_) {}
     }, 1500);
     showBubble('已经在这儿了，博士。', 2400);
   } catch (_) {}
@@ -68,7 +68,6 @@ const DEFAULTS = {
   top: true,
   follow: true,
   idleActs: true,
-  dance: true,
   alarms: [],
   city: '泉州',
   weather: true,
@@ -111,22 +110,28 @@ const DEFAULTS = {
     maxChars: 90,
     chatOnly: true,
     gsv: {
-      root: 'E:\\AI\\gsv\\GPT-SoVITS',
-      python: 'E:\\AI\\gsv\\venv\\Scripts\\python.exe',
+      // 首次启动不预填路径：没装本地模型的人直接用云端音色，
+      // 装了的人到面板「声音 → 本地模型」里指定一次即可
+      root: '',
+      python: '',
       port: 9880,
-      ref: 'E:/AI/gsv/refs/ref_coffee.wav',
-      refText: '给，咖啡。看你那黑眼圈，昨晚又熬夜了吧？',
-      autoStart: true,
+      ref: '',
+      refText: '',
+      autoStart: false,
     },
   },
 };
 
 let cfg = { ...DEFAULTS };
-let lastState = { fps: 0, form: 'base', music: false };
+let lastState = { fps: 0, form: 'base' };
 try {
   Object.assign(cfg, JSON.parse(fs.readFileSync(CFG_PATH, 'utf8')));
 } catch (_) {}
 cfg.tts = Object.assign({}, DEFAULTS.tts, cfg.tts || {});
+// 只发布正式版：老配置里残留的 beta/dev 一律纠正回 stable
+cfg.updateChannel = 'stable';
+// 窗口置顶开关已移除，固定置顶，免得被别的窗口压住
+cfg.top = true;
 
 function saveCfg() {
   try { fs.writeFileSync(CFG_PATH, JSON.stringify(cfg, null, 2)); return true; } catch (e) { return false; }
@@ -220,42 +225,6 @@ function defaultPos(size) {
   };
 }
 
-// ───────── PRTS 开机动画 ─────────
-let bootWin = null;
-
-function showBoot() {
-  if (!cfg.bootAnim) return;
-  try {
-    const b = screen.getPrimaryDisplay().bounds;
-    bootWin = new BrowserWindow({
-      x: b.x, y: b.y, width: b.width, height: b.height,
-      frame: false,
-      transparent: true,
-      backgroundColor: '#00000000',
-      hasShadow: false,
-      resizable: false,
-      movable: false,
-      minimizable: false,
-      maximizable: false,
-      skipTaskbar: true,
-      focusable: false,
-      show: true,
-      webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
-    });
-    bootWin.setAlwaysOnTop(true, 'screen-saver');
-    bootWin.loadFile(path.join(__dirname, 'boot.html'), {
-      search: cfg.bootSound ? 'sound=1' : 'sound=0',
-    });
-    // boot.html 自己在 5.2s 开始淡出，语音到 5.7s，留足余量后关窗
-    setTimeout(() => {
-      try { if (bootWin && !bootWin.isDestroyed()) bootWin.close(); } catch (_) {}
-      bootWin = null;
-    }, 6500);
-  } catch (e) {
-    console.warn('boot animation failed:', e && e.message);
-  }
-}
-
 function createWindow() {
   sizeCache = winSize(cfg.form, cfg.scale);
   const pos = cfg.pos ? { x: cfg.pos[0], y: cfg.pos[1] } : defaultPos(sizeCache);
@@ -284,8 +253,14 @@ function createWindow() {
     },
   });
 
-  // 注意：screen-saver 层级会让窗口不接收鼠标事件，只能用 normal
-  if (cfg.top) win.setAlwaysOnTop(true, 'normal');
+  // screen-saver 层级：能压过普通窗口和绝大多数窗口化/无边框全屏的游戏。
+  // （早前注释说这一层不接收鼠标，实测点击、拖动都正常，故升到这一级）
+  const applyTop = () => {
+    if (!win || win.isDestroyed()) return;
+    if (cfg.top) win.setAlwaysOnTop(true, 'screen-saver');
+    else win.setAlwaysOnTop(false);
+  };
+  applyTop();
   if (cfg.through) {
     passThrough = true;
     win.setIgnoreMouseEvents(true, { forward: true });
@@ -308,7 +283,7 @@ function createWindow() {
   win.on('minimize', () => sendPause(true));
   win.on('restore', () => sendPause(false));
   win.on('hide', () => sendPause(true));
-  win.on('show', () => sendPause(false));
+  win.on('show', () => { sendPause(false); setTimeout(applyTop, 100); });
 }
 
 app.whenReady().then(() => {
@@ -323,7 +298,7 @@ app.whenReady().then(() => {
     });
   } catch (_) {}
 
-  showBoot();
+  // 开机动画已移植到菜单（board.html 首次打开时播放）
   createWindow();
   setupIpc();
   setupTray();
@@ -331,6 +306,8 @@ app.whenReady().then(() => {
   scheduleWeather();
   setTimeout(startPlate, 2500);
   setInterval(checkAlarms, 20000);
+  setInterval(usageTick, 5000);
+  if (cfg.lyric !== false) setTimeout(startSmtc, 1200);
 
   // 本地语音模型加载要半分钟，开机就让它先热起来，别等第一句话
   if (cfg.tts && cfg.tts.engine === 'gsv') {
@@ -339,15 +316,122 @@ app.whenReady().then(() => {
   // 启动 8 秒后查一次更新（之后每 6 小时一次）
   setTimeout(checkUpdate, 8000);
   setInterval(checkUpdate, 6 * 3600 * 1000);
-  if (process.env.AUTOMUSIC) {
-    setInterval(async () => {
+  if (process.env.PBOARD) {
+    setTimeout(() => { try { openBoard(); console.log('PBOARD OK'); } catch (e) { console.log('PBOARD_ERR', e && e.message); } }, 2600);
+    if (process.env.P2PAGE) {
+      setTimeout(() => {
+        const pg = process.env.P2PAGE;
+        const js = 'showPage2();(function(){var m={form:0,look:1,interact:2,voice:3,alarm:4,weather:5,ai:6,update:7};' +
+          'var n=document.querySelectorAll("#p2Nav .nv");var i=m["' + pg + '"];if(i!=null)n[i].click();})()';
+        boardWin.webContents.executeJavaScript(js).then(() => console.log('P2PAGE OK', pg)).catch((e) => console.log('P2PAGE_ERR', e && e.message));
+      }, 4200);
+    }
+    if (process.env.PCLICK) {
+      setTimeout(() => {
+        boardWin.webContents.executeJavaScript('document.querySelector("' + process.env.PCLICK + '").click()')
+          .then(() => console.log('PCLICK OK')).catch((e) => console.log('PCLICK_ERR', e && e.message));
+      }, 4200);
+    }
+    if (process.env.PESC) {
+      setTimeout(async () => {
+        try {
+          const r = await boardWin.webContents.executeJavaScript(
+            '(function(){var o=document.querySelector(".ope");o.click();' +
+            'var a=document.getElementById("pg2").classList.contains("on");' +
+            'window.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}));' +
+            'var b=document.getElementById("pg2").classList.contains("on");' +
+            'return {opened:a,afterEsc:b};})()');
+          console.log('PESC', JSON.stringify(r));
+        } catch (e) { console.log('PESC_ERR', e && e.message); }
+      }, 4200);
+    }
+    if (process.env.PBOOTSHOT) {
+      setTimeout(async () => {
+        try {
+          const img = await boardWin.webContents.capturePage();
+          require('fs').writeFileSync(require('path').join(process.env.TEMP, 'board_boot.png'), img.toPNG());
+          console.log('PBOOTSHOT OK');
+        } catch (e) { console.log('PBOOTSHOT_ERR', e && e.message); }
+      }, 5600);
+    }
+    if (process.env.PBOOT2) {
+      setTimeout(async () => {
+        try {
+          boardWin.close();
+          await new Promise((r) => setTimeout(r, 1200));
+          const w = openBoard();
+          await new Promise((r) => setTimeout(r, 2600));
+          const s = await w.webContents.executeJavaScript('location.search');
+          console.log('SECOND_OPEN_SEARCH', JSON.stringify(s));
+          const img = await w.webContents.capturePage();
+          require('fs').writeFileSync(require('path').join(process.env.TEMP, 'boot_2nd.png'), img.toPNG());
+        } catch (e) { console.log('PBOOT2_ERR', e && e.message); }
+      }, 9500);
+    }
+    if (process.env.PSEND) {
+      setTimeout(() => {
+        const t = JSON.stringify(process.env.PSEND);
+        const js = '(function(){var i=document.querySelector("#c3In");if(!i)return "noinput";i.value=' + t +
+          ';document.querySelector("#c3Send").click();return "sent";})()';
+        boardWin.webContents.executeJavaScript(js).then((r) => console.log('PSEND', r)).catch((e) => console.log('PSEND_ERR', e && e.message));
+      }, 6200);
+    }
+    setTimeout(async () => {
       try {
-        const s = await win.webContents.executeJavaScript(
-          'JSON.stringify({lvl:Math.round(window.__musicLevel()*1000)/1000, e:Math.round(energy*1000)/1000, a:Math.round(swayA*100)/100})'
-        );
-        console.log('LVL', s);
+        const img = await boardWin.webContents.capturePage();
+        const nm = process.env.P2PAGE ? ('board_p2_' + process.env.P2PAGE + '.png') : (process.env.PCLICK ? 'board_click.png' : 'board_win.png');
+        require('fs').writeFileSync(require('path').join(process.env.TEMP, nm), img.toPNG());
+        console.log('PBOARD_SHOT', nm, JSON.stringify(img.getSize()));
+      } catch (e) { console.log('PBOARD_SHOT_ERR', e && e.message); }
+    }, process.env.PSEND ? 20000 : ((process.env.P2PAGE || process.env.PCLICK) ? 8600 : (process.env.PBOOTSHOT ? 11000 : 7000)));
+  }
+  if (process.env.PFEEDBACK) {
+    setTimeout(() => { try { openFeedback(); } catch (_) {} }, 2400);
+    setTimeout(async () => {
+      try {
+        const img = await fbWin.webContents.capturePage();
+        fs.writeFileSync(path.join(process.env.TEMP, 'feedback_win.png'), img.toPNG());
       } catch (_) {}
-    }, 1200);
+    }, 6500);
+  }
+  if (process.env.PMUSIC) {
+    setTimeout(() => { try { openMusic(); console.log('PMUSIC OK'); } catch (e) { console.log('PMUSIC_ERR', e && e.message); } }, 2500);
+  }
+  if (process.env.PLYRIC) {
+    setTimeout(async () => {
+      try {
+        const r = await LYRIC.resolve('起风了', '买辣椒也用券', 325000);
+        np = { app: 'com.netease.cloudmusic', title: '起风了', artist: '买辣椒也用券', album: '', status: 'Playing', pos: 30, end: 325, ts: Date.now() };
+        npKey = '起风了\u0001买辣椒也用券';
+        lyricLines = (r && r.lines) || [];
+        lyricStatus = lyricLines.length ? 'ok' : 'nolyric';
+        lyricTL.start(npKey, 325);
+        lyricTL.offset = 30;
+        lyricTL.startAt = Date.now();
+        openLyric();
+        pushLyricState(true);
+        console.log('PLYRIC OK', lyricLines.length);
+      } catch (e) { console.log('PLYRIC_ERR', e && e.message); }
+    }, 2200);
+    setTimeout(async () => {
+      try {
+        const img = await lyricWin.webContents.capturePage();
+        fs.writeFileSync(path.join(process.env.TEMP, 'lyric_win.png'), img.toPNG());
+        console.log('PLYRIC_SHOT', JSON.stringify(img.getSize()));
+      } catch (e) { console.log('PLYRIC_SHOT_ERR', e && e.message); }
+    }, 8000);
+  }
+  if (process.env.PCTRL) {
+    setTimeout(() => { try { toggleControlMode(); console.log('PCTRL OK'); } catch (e) { console.log('PCTRL_ERR', e && e.message); } }, 3000);
+  }
+  if (process.env.PSHOT) {
+    setTimeout(async () => {
+      try {
+        const img = await win.webContents.capturePage();
+        fs.writeFileSync(path.join(process.env.TEMP, 'pet_page.png'), img.toPNG());
+        console.log('PSHOT OK', JSON.stringify(img.getSize()));
+      } catch (e) { console.log('PSHOT_ERR', e && e.message); }
+    }, 5000);
   }
   if (process.env.AUTODUMP) {
     setInterval(async () => {
@@ -392,7 +476,7 @@ app.whenReady().then(() => {
       openPanel();
       setTimeout(async () => {
         try {
-          const pb = panelWin.getBounds();
+          const pb = (boardWin && !boardWin.isDestroyed()) ? boardWin.getBounds() : { x: 0, y: 0 };
           const s = winSize(cfg.form, cfg.scale);
           const body = bodySize(cfg.form, cfg.scale);
           const gap = footGap(cfg.form, body, 'base_idle');
@@ -534,6 +618,42 @@ function setupHotkey() {
 
   // 呼出对话
   try { globalShortcut.register('Control+Alt+C', () => { openChat(); }); } catch (_) {}
+  try { globalShortcut.register('Control+Alt+B', () => { openBoard(); }); } catch (_) {}
+  // 桌面歌词开关
+  try { globalShortcut.register('Control+Alt+L', () => { toggleLyric(); }); } catch (_) {}
+  // 控制干员：切换「选中 → WASD 走动」
+  try {
+    globalShortcut.register('Control+Alt+G', () => { toggleControlMode(); });
+    console.log('HK_CTRLW', globalShortcut.isRegistered('Control+Alt+G'));
+  } catch (e) { console.log('HK_CTRLW_ERR', e && e.message); }
+}
+
+// 把键盘焦点真正压到桌宠窗口上（WASD 才收得到）
+function focusPet() {
+  if (!win || win.isDestroyed()) return;
+  try {
+    // 快捷键回调本身算"用户输入"，Windows 会放行；把窗口临时变回普通窗口再 focus
+    win.setAlwaysOnTop(false);
+    win.setSkipTaskbar(false);
+    win.show();
+    win.moveTop();
+    win.focus();
+    win.webContents.focus();
+    win.setSkipTaskbar(true);
+    win.setAlwaysOnTop(!!cfg.top, 'screen-saver');
+    setTimeout(() => {
+      if (!win || win.isDestroyed()) return;
+      try { win.focus(); win.webContents.focus(); } catch (_) {}
+    }, 260);
+  } catch (_) {}
+  try { app.focus({ steal: true }); } catch (_) {}
+}
+
+function toggleControlMode() {
+  if (!win || win.isDestroyed()) return;
+  if (cfg.form !== 'base') setForm('base');
+  focusPet();
+  win.webContents.send('cmd', { type: 'controlToggle' });
 }
 
 function setupTray() {
@@ -542,28 +662,8 @@ function setupTray() {
   if (img.isEmpty()) img = nativeImage.createEmpty();
   try { tray = new Tray(img.resize({ width: 16, height: 16 })); } catch (_) { return; }
   tray.setToolTip('可露希尔桌宠');
-  tray.setContextMenu(Menu.buildFromTemplate([
-    { label: '显示 / 隐藏', click: () => { if (win) { win.isVisible() ? win.hide() : win.show(); } } },
-    { label: '和可露希尔说话…', click: () => openChat() },
-    { label: '控制面板…', click: () => openPanel() },
-    { type: 'separator' },
-    { label: '立绘形态', click: () => setForm('skin') },
-    { label: '基建小人', click: () => setForm('base') },
-    { type: 'separator' },
-    { label: '鼠标穿透 (Ctrl+Alt+F9)', click: () => { if (win) win.webContents.send('toggle-through'); } },
-    { label: '重置位置', click: () => {
-      const s = winSize(cfg.form, cfg.scale);
-      const p = defaultPos(s);
-      if (win) {
-        win.setBounds({ x: p.x, y: p.y, width: s.w, height: s.h });
-        win.webContents.send('resized', { scale: cfg.scale, x: p.x, y: p.y });
-      }
-      cfg.pos = [p.x, p.y];
-      saveCfg();
-    } },
-    { type: 'separator' },
-    { label: '退出', click: () => app.quit() },
-  ]));
+  try { tray.setContextMenu(null); } catch (_) {}
+  tray.on('right-click', () => { openBoard(); });
   tray.on('click', () => { if (win) { win.isVisible() ? win.hide() : win.show(); } });
 }
 
@@ -583,13 +683,107 @@ function setForm(form) {
 }
 
 function setupIpc() {
+  // ── 主界面看板 ──
+  ipcMain.handle('board:open', () => { openBoard(); return true; });
+  ipcMain.handle('board:close', () => { if (boardWin && !boardWin.isDestroyed()) { boardWin.hide(); if (win && !win.isDestroyed() && cfg.top) win.setAlwaysOnTop(true, 'screen-saver'); } return true; });
+  ipcMain.handle('board:state', () => { refreshBalance(); return { form: cfg.form, through: !!passThrough, mood: cfg.mood || 'idle', days: companionDays(), balance: balCache.v, usageSec: usageToday() }; });
+  ipcMain.handle('board:act', (_e, id) => {
+    const map = {
+      panel: 'panel', chat: 'chat', music: 'music', up: 'scale:up', down: 'scale:down',
+      control: 'control', reset: 'reset', formA: 'form:skin', formB: 'form:base', through: 'toggle:through', quit: 'quit', feedback: 'feedback',
+    };
+    if (typeof id === 'string' && id.startsWith('mood:')) {
+      const v = id.slice(5);
+      cfg.mood = v; saveCfg();
+      if (win && !win.isDestroyed()) win.webContents.send('cmd', { type: 'mood', v });
+      return true;
+    }
+    const target = map[id];
+    if (target) runMenuAction(target);
+    return true;
+  });
+
+
+  // ── 反馈 ──
+  ipcMain.handle('feedback:open', () => { openFeedback(); return true; });
+  ipcMain.handle('feedback:close', () => { if (fbWin && !fbWin.isDestroyed()) fbWin.hide(); return true; });
+  ipcMain.handle('feedback:meta', () => ({
+    version: 'v' + app.getVersion(),
+    platform: process.platform + ' ' + process.arch + ' / ' + require('os').release(),
+    form: cfg.form,
+    time: new Date().toLocaleString('zh-CN'),
+  }));
+  ipcMain.handle('feedback:send', (_e, p) => {
+    const { clipboard, shell } = require('electron');
+    const type = (p && p.type) || '建议';
+    const title = ((p && p.title) || '').trim() || '未填写标题';
+    const detail = ((p && p.detail) || '').trim();
+    const contact = ((p && p.contact) || '').trim();
+    const meta = (p && p.meta) || {};
+    const body = [
+      '【类型】' + type,
+      '【标题】' + title,
+      '',
+      detail || '（没有详细描述）',
+      '',
+      '—— 自动附带 ——',
+      '版本 ' + (meta.version || ''),
+      '系统 ' + (meta.platform || ''),
+      '形态 ' + (meta.form || cfg.form || ''),
+      '时间 ' + (meta.time || new Date().toLocaleString('zh-CN')),
+      contact ? ('联系方式 ' + contact) : '',
+    ].filter((x) => x !== '').join('\r\n');
+    const subj = '[可露希尔桌宠] ' + type + ' · ' + title;
+    let copied = false;
+    try {
+      clipboard.writeText('收件人：2589210281@qq.com\r\n主题：' + subj + '\r\n\r\n' + body);
+      copied = true;
+    } catch (_) {}
+    return { ok: true, copied, subject: subj, mail: '2589210281@qq.com' };
+  });
+  ipcMain.handle('feedback:openmail', () => {
+    const { shell } = require('electron');
+    try { shell.openExternal('https://mail.qq.com/'); } catch (_) {}
+    return true;
+  });
+  // ── 唱片机 ──
+  ipcMain.handle('music:open', () => { openMusic(); return true; });
+  ipcMain.handle('lyric:close', () => { hideLyric(); return true; });
+  ipcMain.handle('lyric:toggle', () => toggleLyric());
+  ipcMain.handle('lyric:state', () => ({
+    on: cfg.lyric !== false,
+    active: lyricVisible,
+    title: np ? np.title : '',
+    artist: np ? np.artist : '',
+    lines: lyricLines.length,
+    status: lyricStatus,
+  }));
+  ipcMain.handle('control:toggle', () => { toggleControlMode(); return true; });
+  ipcMain.handle('music:close', () => {
+    if (musicWin && !musicWin.isDestroyed()) musicWin.close();
+    return true;
+  });
+  ipcMain.handle('music:pick', async () => {
+    const r = await dialog.showOpenDialog(musicWin && !musicWin.isDestroyed() ? musicWin : win, {
+      title: '挑几张唱片',
+      properties: ['openFile', 'multiSelections'],
+      filters: [{ name: '音频', extensions: ['mp3', 'flac', 'wav', 'm4a', 'aac', 'ogg', 'opus', 'wma'] }],
+    });
+    if (!r || r.canceled) return [];
+    return r.filePaths.map((p) => {
+      let url = '';
+      try { url = require('url').pathToFileURL(p).href; } catch (_) {}
+      return { name: path.basename(p).replace(/\.[^.]+$/, ''), url, file: p };
+    }).filter((x) => x.url);
+  });
+
   ipcMain.handle('cfg:get', () => ({ cfg, size: sizeCache }));
 
   ipcMain.handle('cfg:set', (_e, key, value) => {
     cfg[key] = value;
     saveCfg();
     if (win && !win.isDestroyed()) {
-      if (key === 'top') win.setAlwaysOnTop(!!value, 'normal');
+      if (key === 'top') win.setAlwaysOnTop(!!value, 'screen-saver');
       if (key === 'through') {
         passThrough = !!value;
         win.setIgnoreMouseEvents(passThrough, { forward: true });
@@ -611,12 +805,44 @@ function setupIpc() {
   });
 
   ipcMain.handle('panel:open', () => { openPanel(); return true; });
-  ipcMain.handle('panel:close', () => { if (panelWin && !panelWin.isDestroyed()) panelWin.hide(); return true; });
+  ipcMain.handle('panel:close', () => { if (boardWin && !boardWin.isDestroyed()) boardWin.close(); return true; });
+
+  // ── 博士头像（对话页里代表用户的那张）──
+  ipcMain.handle('avatar:current', () => avatarPath() || null);
+  ipcMain.handle('avatar:reset', () => {
+    const old = avatarPath();
+    if (old) { try { fs.unlinkSync(old); } catch (_) {} }
+    cfg.doctorAvatar = null;
+    saveCfg();
+    return { ok: true };
+  });
+  ipcMain.handle('avatar:pick', async () => {
+    const r = await dialog.showOpenDialog(boardWin && !boardWin.isDestroyed() ? boardWin : win, {
+      title: '选择博士头像',
+      properties: ['openFile'],
+      filters: [{ name: '图片', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'] }],
+    });
+    if (!r || r.canceled || !r.filePaths || !r.filePaths.length) return { ok: false, canceled: true };
+    const src = r.filePaths[0];
+    const ext = (path.extname(src) || '.png').toLowerCase();
+    const name = 'doctor-avatar-' + Date.now() + ext;
+    const dst = path.join(APP_DATA, name);
+    try {
+      fs.copyFileSync(src, dst);
+      const old = avatarPath();
+      if (old && old !== dst) { try { fs.unlinkSync(old); } catch (_) {} }
+      cfg.doctorAvatar = name;
+      saveCfg();
+      return { ok: true, path: dst };
+    } catch (e) {
+      return { ok: false, error: (e && e.message) || '复制失败' };
+    }
+  });
 
   // ── AI 对话 ──
   ipcMain.handle('chat:open', async () => { await openChat(); return true; });
-  ipcMain.handle('chat:close', () => { if (chatWin && !chatWin.isDestroyed()) chatWin.close(); return true; });
-  ipcMain.handle('chat:min', () => { if (chatWin && !chatWin.isDestroyed()) chatWin.minimize(); return true; });
+  ipcMain.handle('chat:close', () => { if (boardWin && !boardWin.isDestroyed()) { try { boardWin.webContents.executeJavaScript('hidePage3()'); } catch (_) {} } return true; });
+  ipcMain.handle('chat:min', () => { if (boardWin && !boardWin.isDestroyed()) boardWin.minimize(); return true; });
   ipcMain.handle('ai:send', async (_e, text) => aiSend(text));
   ipcMain.handle('ai:cancel', () => { try { if (aiAbort) aiAbort.abort(); } catch (_) {} return true; });
 
@@ -706,9 +932,27 @@ function setupIpc() {
       return { ok: false, error: (e && e.message) || '合成失败', engineDown: !!(e && e.engineDown) };
     }
   });
+  // 天气播报等其它场景的通用合成口：走同一套 TTS 配置（gsv 优先，边缘语音兜底）
+  ipcMain.handle('tts:synthText', async (_e, text) => {
+    const say = String(text || '').trim();
+    if (!say) return { ok: false };
+    const t = cfg.tts || {};
+    try {
+      const r = await TTS.synth(say, {
+        engine: t.engine, voice: t.voice, rate: t.rate, pitch: t.pitch, gsv: t.gsv,
+      });
+      if (!r || !r.buf) return { ok: false };
+      return { ok: true, url: TTS.toDataUrl(r.buf, r.mime), engine: r.engine };
+    } catch (e) {
+      return { ok: false, error: (e && e.message) || '合成失败' };
+    }
+  });
   ipcMain.handle('weather:now', async () => {
     const t = await fetchWeather(true);
-    if (t && win && !win.isDestroyed()) win.webContents.send('weather', t);
+    if (t && win && !win.isDestroyed()) {
+      await waitVoiceReady(20000);
+      win.webContents.send('weather', t);
+    }
     return t;
   });
 
@@ -783,10 +1027,15 @@ function setupIpc() {
     if (!win || win.isDestroyed()) return;
     // 必须显式带宽高：transparent+frameless 窗口在 125% 缩放下调 setPosition
     // 会让 Windows 沿右边缘把宽度一帧一帧撑大（实测每帧 +1px）
-    const w = sizeCache ? sizeCache.w : win.getBounds().width;
-    const h = sizeCache ? sizeCache.h : win.getBounds().height;
-    win.setBounds({ x: Math.round(x), y: Math.round(y), width: w, height: h });
-    cfg.pos = [Math.round(x), Math.round(y)];
+    // 宽高固定取整、且只在真变化时下发，否则每帧一次 resize 会让页面反复
+    // 重建画布，那一拍就闪黑一下
+    const cur = win.getBounds();
+    const w = Math.round(sizeCache ? sizeCache.w : cur.width);
+    const h = Math.round(sizeCache ? sizeCache.h : cur.height);
+    const nx = Math.round(x), ny = Math.round(y);
+    if (cur.x === nx && cur.y === ny && cur.width === w && cur.height === h) return;
+    win.setBounds({ x: nx, y: ny, width: w, height: h });
+    cfg.pos = [nx, ny];
   });
 
   ipcMain.handle('win:place', (_e, x, y) => {
@@ -827,7 +1076,7 @@ function setupIpc() {
   ipcMain.handle('win:top', (_e, on) => {
     cfg.top = !!on;
     saveCfg();
-    if (win) win.setAlwaysOnTop(cfg.top, 'normal');
+    if (win) win.setAlwaysOnTop(cfg.top, 'screen-saver');
     return cfg.top;
   });
 
@@ -841,12 +1090,19 @@ function setupIpc() {
 
   ipcMain.handle('win:pos', () => (win ? win.getPosition() : [0, 0]));
 
+  // 基建控制：选中干员后把键盘焦点给桌宠，WASD 才能收到
+  ipcMain.handle('win:focus', () => {
+    if (!win || win.isDestroyed()) return false;
+    focusPet();
+    return true;
+  });
+
   ipcMain.handle('win:screen', () => {
     const d = screen.getPrimaryDisplay();
     return { workArea: d.workArea, scaleFactor: d.scaleFactor };
   });
 
-  ipcMain.handle('menu', async () => { await openMenu(); return true; });
+  ipcMain.handle('menu', async () => { openBoard(); return true; });
 
   ipcMain.handle('menu:pick', (_e, id) => { runMenuAction(id); return true; });
 
@@ -883,7 +1139,7 @@ function ensureBubble() {
     webPreferences: { contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
   });
   bwin.setIgnoreMouseEvents(true);
-  bwin.setAlwaysOnTop(true, 'normal');
+  bwin.setAlwaysOnTop(true, 'screen-saver');
   bwin.loadFile('bubble.html');
   return bwin;
 }
@@ -939,13 +1195,13 @@ async function showBubble(text, durMs, opts) {
   if (opts.sticky) {
     try { b.setOpacity(1); } catch (_) {}
     b.showInactive();
-    b.setAlwaysOnTop(true, 'normal');
+    b.setAlwaysOnTop(true, 'screen-saver');
     clearTimeout(bubbleHideTimer);
     return true;
   }
   b.setOpacity(0);
   b.showInactive();
-  b.setAlwaysOnTop(true, 'normal');
+  b.setAlwaysOnTop(true, 'screen-saver');
 
   // 120ms 淡入
   let op = 0;
@@ -978,8 +1234,7 @@ function hideBubbleNow() {
   if (bwin && !bwin.isDestroyed()) bwin.hide();
 }
 
-// ───────── AI 对话：聊天窗 + 流式气泡 ─────────
-let chatWin = null;
+// ───────── AI 对话：对话页（已并入主菜单第三页） + 流式气泡 ─────────
 let lastWeatherText = '';
 let streamFlushTimer = null;
 let streamLastText = '';
@@ -996,8 +1251,8 @@ function aiVars() {
 }
 
 function chatSend(channel, payload) {
-  if (chatWin && !chatWin.isDestroyed()) {
-    try { chatWin.webContents.send(channel, payload); } catch (_) {}
+  if (boardWin && !boardWin.isDestroyed()) {
+    try { boardWin.webContents.send(channel, payload); } catch (_) {}
   }
 }
 
@@ -1034,38 +1289,22 @@ async function speakReply(text) {
       engine: t.engine, voice: t.voice, rate: t.rate, pitch: t.pitch, gsv: t.gsv,
     });
     if (!r || !r.buf || seq !== ttsSeq) return;
-    chatSend('chat:speak', { url: TTS.toDataUrl(r.buf, r.mime), text: say, engine: r.engine });
+    // 带上当前音量：面板音量滑块要能管到 AI 朗读
+    const vol = Math.max(0, Math.min(1, (Number(cfg.volume) || 70) / 100));
+    chatSend('chat:speak', { url: TTS.toDataUrl(r.buf, r.mime), text: say, engine: r.engine, volume: vol });
   } catch (e) {
     chatSend('chat:speak', { error: (e && e.message) || '语音合成失败' });
   }
 }
 
+// 对话已并入主菜单第三页：打开看板并跳过去，不再单独开窗
 async function openChat() {
-  if (chatWin && !chatWin.isDestroyed()) {
-    chatWin.show();
-    chatWin.focus();
-    chatSend('chat:focus', true);
-    return chatWin;
-  }
-  chatWin = new BrowserWindow({
-    width: 430, height: 580,
-    minWidth: 360, minHeight: 420,
-    show: false, frame: false, backgroundColor: '#141018',
-    resizable: true, minimizable: true, maximizable: false, skipTaskbar: false,
-    title: '可露希尔',
-    webPreferences: {
-      preload: path.join(__dirname, 'chat-preload.js'),
-      contextIsolation: true, nodeIntegration: false,
-    },
-  });
-  await new Promise((resolve) => {
-    chatWin.webContents.once('did-finish-load', resolve);
-    chatWin.loadFile('chat.html');
-  });
-  chatWin.show();
-  chatWin.focus();
-  chatWin.on('closed', () => { chatWin = null; });
-  return chatWin;
+  const w = openBoard();
+  if (!w) return null;
+  const go = () => { try { w.webContents.executeJavaScript('showPage3()'); } catch (_) {} };
+  if (w.webContents.isLoading()) w.webContents.once('did-finish-load', () => setTimeout(go, 380));
+  else setTimeout(go, 110);
+  return w;
 }
 
 function streamBubbleTick() {
@@ -1089,7 +1328,7 @@ async function aiSend(userText) {
   streamLastText = '';
   aiAbort = new AbortController();
 
-  if (!chatWin || chatWin.isDestroyed()) await openChat();
+  if (!boardWin || boardWin.isDestroyed()) await openChat();
   chatSend('chat:user', text);
   if (win && !win.isDestroyed()) win.webContents.send('ai:state', 'thinking');
 
@@ -1323,43 +1562,64 @@ function buildMenuItems() {
     { id: 'scale:down', label: '缩小', k: pct + '%' },
     { type: 'sep' },
     { id: 'toggle:through', label: '鼠标穿透', checked: passThrough },
-    { id: 'toggle:top', label: '窗口置顶', checked: !!cfg.top },
+    { id: 'control', label: '控制干员（WASD）', k: 'Ctrl+Alt+G' },
+    { id: 'board', label: '主界面看板…', k: 'Ctrl+Alt+B' },
     { id: 'panel', label: '控制面板…' },
+    { id: 'music', label: '唱片机…' },
     { type: 'sep' },
     { id: 'reset', label: '重置位置' },
     { id: 'quit', label: '退出' },
   ];
 }
 
-async function openMenu() {
+function buildTrayMenuItems() {
+  const vis = !!(win && !win.isDestroyed() && win.isVisible());
+  return [
+    { type: 'head', label: '可露希尔 · 采购中心' },
+    { type: 'sep' },
+    { id: 'vis', label: vis ? '收起桌宠' : '放出桌宠' },
+    { id: 'chat', label: '和可露希尔说话…', k: 'Ctrl+Alt+C' },
+    { id: 'board', label: '主界面看板…', k: 'Ctrl+Alt+B' },
+    { id: 'panel', label: '控制面板…' },
+    { id: 'music', label: '唱片机…' },
+    { type: 'sep' },
+    { type: 'head', label: '形态' },
+    { id: 'form:skin', label: '原版立绘', checked: cfg.form === 'skin' },
+    { id: 'form:base', label: '基建小人', checked: cfg.form === 'base' },
+    { type: 'sep' },
+    { id: 'toggle:through', label: '鼠标穿透', checked: passThrough, k: 'Ctrl+Alt+F9' },
+    { id: 'control', label: '控制干员（WASD）', k: 'Ctrl+Alt+G' },
+    { id: 'reset', label: '重置位置' },
+    { type: 'sep' },
+    { id: 'quit', label: '退出' },
+  ];
+}
+
+async function openMenu(list) {
+  const items = (Array.isArray(list) && list.length) ? list : buildMenuItems();
   menuAnchor = screen.getCursorScreenPoint();
-  if (menuWin && !menuWin.isDestroyed()) {
-    try { await menuWin.webContents.executeJavaScript(`window.initMenu(${JSON.stringify(buildMenuItems())})`); } catch (_) {}
-    positionMenu(menuWin.getBounds().width, menuWin.getBounds().height);
-    menuWin.showInactive();
-    menuWin.focus();
-    return;
+  if (!menuWin || menuWin.isDestroyed()) {
+    menuWin = new BrowserWindow({
+      width: 200, height: 320, show: false,
+      frame: false, transparent: true, backgroundColor: '#00000000',
+      resizable: false, hasShadow: false, skipTaskbar: true,
+      minimizable: false, maximizable: false, fullscreenable: false,
+      webPreferences: {
+        preload: path.join(__dirname, 'menu-preload.js'),
+        contextIsolation: true, nodeIntegration: false,
+      },
+    });
+    menuWin.on('blur', () => { if (menuWin && !menuWin.isDestroyed()) menuWin.hide(); });
+    menuWin.on('closed', () => { menuWin = null; });
+    await new Promise((r) => { menuWin.webContents.once('did-finish-load', r); menuWin.loadFile('menu.html'); });
   }
-  menuWin = new BrowserWindow({
-    width: 190, height: 320, show: false,
-    frame: false, transparent: true, backgroundColor: '#00000000',
-    resizable: false, hasShadow: false, skipTaskbar: true,
-    minimizable: false, maximizable: false, fullscreenable: false,
-    webPreferences: {
-      preload: path.join(__dirname, 'menu-preload.js'),
-      contextIsolation: true, nodeIntegration: false,
-    },
-  });
-  await new Promise((r) => { menuWin.webContents.once('did-finish-load', r); menuWin.loadFile('menu.html'); });
-  let sz = { w: 190, h: 320 };
+  let sz = { w: 200, h: 320 };
   try {
-    sz = await menuWin.webContents.executeJavaScript(`window.initMenu(${JSON.stringify(buildMenuItems())})`);
+    sz = await menuWin.webContents.executeJavaScript(`window.initMenu(${JSON.stringify(items)})`);
   } catch (_) {}
   positionMenu(sz.w, sz.h);
   menuWin.showInactive();
   menuWin.focus();
-  menuWin.on('blur', () => { if (menuWin && !menuWin.isDestroyed()) menuWin.hide(); });
-  menuWin.on('closed', () => { menuWin = null; });
 }
 
 function positionMenu(w, h) {
@@ -1395,13 +1655,26 @@ function runMenuAction(id) {
       saveCfg();
     } else if (arg === 'top') {
       cfg.top = !cfg.top;
-      win.setAlwaysOnTop(!!cfg.top, 'normal');
+      win.setAlwaysOnTop(!!cfg.top, 'screen-saver');
       saveCfg();
     }
     return;
   }
   if (kind === 'chat') { openChat(); return; }
-  if (kind === 'panel') { openPanel(); return; }
+  if (kind === 'board') { openBoard(); return; }
+  if (kind === 'feedback') { openFeedback(); return; }
+  if (kind === 'panel') {
+    const w = openBoard();
+    if (w && w.webContents) {
+      const go = () => { try { w.webContents.executeJavaScript('showPage2()'); } catch (_) {} };
+      if (w.webContents.isLoading()) w.webContents.once('did-finish-load', () => setTimeout(go, 400));
+      else setTimeout(go, 300);
+    }
+    return;
+  }
+  if (kind === 'music') { openMusic(); return; }
+  if (kind === 'control') { toggleControlMode(); return; }
+  if (kind === 'vis') { if (win.isVisible()) win.hide(); else win.show(); return; }
   if (kind === 'reset') {
     const s = winSize(cfg.form, cfg.scale);
     const p = defaultPos(s);
@@ -1414,26 +1687,405 @@ function runMenuAction(id) {
   if (kind === 'quit') { saveCfg(); app.quit(); }
 }
 
-// ───────── 控制面板 ─────────
-let panelWin = null;
+// ───────── 陪伴天数 / 使用时长 / 余额 ─────────
+const DAY_MS = 86400000;
+function pad2(n) { return String(n).padStart(2, '0'); }
+function todayKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
 
-function openPanel() {
-  if (panelWin && !panelWin.isDestroyed()) {
-    panelWin.show(); panelWin.focus(); return;
+function companionDays() {
+  let t = 0;
+  if (cfg.firstRun) t = new Date(cfg.firstRun).getTime() || 0;
+  if (!t) {
+    try { const st = fs.statSync(CFG_PATH); t = st.birthtimeMs || st.ctimeMs || 0; } catch (_) {}
   }
-  panelWin = new BrowserWindow({
-    width: 392, height: 428, frame: false, transparent: true,
-    backgroundColor: '#00000000', resizable: false, hasShadow: true,
-    title: '可露希尔 · 控制面板', skipTaskbar: false,
+  if (!t) t = Date.now();
+  if (!cfg.firstRun) { cfg.firstRun = new Date(t).toISOString(); saveCfg(); }
+  return Math.max(1, Math.floor((Date.now() - t) / DAY_MS) + 1);
+}
+
+let useAt = Date.now();
+let useSaveAt = 0;
+function usageToday() {
+  const k = todayKey();
+  if (!cfg.usage || cfg.usage.date !== k) cfg.usage = { date: k, sec: 0 };
+  return Math.max(0, Math.round(cfg.usage.sec + (Date.now() - useAt) / 1000));
+}
+function usageTick() {
+  const k = todayKey();
+  if (!cfg.usage || cfg.usage.date !== k) cfg.usage = { date: k, sec: 0 };
+  cfg.usage.sec += 5;
+  useAt = Date.now();
+  if (Date.now() - useSaveAt > 60000) { useSaveAt = Date.now(); saveCfg(); }
+}
+
+const https = require('https');
+let balCache = { v: null, at: 0, busy: false };
+function refreshBalance() {
+  const now = Date.now();
+  if (balCache.busy || now - balCache.at < 300000) return;
+  balCache.at = now;
+  balCache.busy = true;
+  const done = () => { balCache.busy = false; };
+  try {
+    const c = effectiveAiCfg();
+    const list = c.profiles || [];
+    const p = list.find((x) => x.id === c.activeProfile) || list[0];
+    if (!p || !p.apiKey) { balCache.v = null; return done(); }
+    const u = new URL(p.baseUrl || 'https://api.deepseek.com');
+    if (!/deepseek\.com$/i.test(u.hostname)) { balCache.v = null; return done(); }
+    const req = https.request({
+      hostname: u.hostname,
+      path: '/user/balance',
+      method: 'GET',
+      headers: { Authorization: 'Bearer ' + p.apiKey, Accept: 'application/json' },
+      timeout: 8000,
+    }, (res) => {
+      let buf = '';
+      res.setEncoding('utf8');
+      res.on('data', (d) => { buf += d; });
+      res.on('end', () => {
+        try {
+          const j = JSON.parse(buf);
+          const inf = (j.balance_infos || []).find((x) => x.currency === 'CNY') || (j.balance_infos || [])[0];
+          balCache.v = inf ? Number(inf.total_balance) : null;
+        } catch (_) { balCache.v = null; }
+        done();
+      });
+    });
+    req.on('error', () => { balCache.v = null; done(); });
+    req.on('timeout', () => { try { req.destroy(); } catch (_) {} balCache.v = null; done(); });
+    req.end();
+  } catch (_) { balCache.v = null; done(); }
+}
+
+// ───────── 反馈窗 ─────────
+let fbWin = null;
+function openFeedback() {
+  if (fbWin && !fbWin.isDestroyed()) { fbWin.show(); fbWin.focus(); return fbWin; }
+  fbWin = new BrowserWindow({
+    width: 520, height: 590, show: false, frame: false, transparent: false, center: true,
+    backgroundColor: '#05080c', resizable: false, maximizable: false, fullscreenable: false,
+    title: '可露希尔 · 反馈',
     webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
+      preload: path.join(__dirname, 'feedback-preload.js'),
       contextIsolation: true, nodeIntegration: false,
     },
   });
-  panelWin.setMenuBarVisibility(false);
-  panelWin.loadFile('panel.html');
-  panelWin.setAlwaysOnTop(true, 'normal');
-  panelWin.on('closed', () => { panelWin = null; });
+  fbWin.setMenuBarVisibility(false);
+  fbWin.loadFile('feedback.html');
+  fbWin.once('ready-to-show', () => fbWin.show());
+  fbWin.setAlwaysOnTop(true, 'screen-saver');
+  fbWin.on('closed', () => { fbWin = null; });
+  return fbWin;
+}
+
+// ───────── 主界面看板 ─────────
+let boardWin = null;
+let boardBooted = false;
+function openBoard() {
+  if (boardWin && !boardWin.isDestroyed()) { boardWin.show(); boardWin.focus(); return boardWin; }
+  const wk = screen.getPrimaryDisplay().workArea;
+  const k = Math.min(0.88, (wk.width - 90) / 1280, (wk.height - 90) / 720);
+  const W = Math.round(1280 * k), H = Math.round(720 * k);
+  boardWin = new BrowserWindow({
+    width: W, height: H, show: false, frame: false, transparent: false,
+    backgroundColor: '#05080c', resizable: false, hasShadow: true,
+    minimizable: true, maximizable: false, fullscreenable: false,
+    title: '可露希尔 · 主界面', skipTaskbar: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'board-preload.js'),
+      contextIsolation: true, nodeIntegration: false,
+    },
+  });
+  boardWin.setMenuBarVisibility(false);
+  if (process.env.PNOBOOT || boardBooted) {
+    boardWin.loadFile('board.html', { query: { noboot: '1' } });
+  } else {
+    boardBooted = true;
+    boardWin.loadFile('board.html');
+  }
+  boardWin.webContents.once('did-finish-load', () => {
+    try { boardWin.webContents.setZoomFactor(k); } catch (_) {}
+  });
+  boardWin.once('ready-to-show', () => boardWin.show());
+  boardWin.setAlwaysOnTop(true, 'screen-saver');
+  if (win && !win.isDestroyed()) win.setAlwaysOnTop(false, 'normal');
+  boardWin.on('closed', () => {
+    boardWin = null;
+    if (win && !win.isDestroyed() && cfg.top) win.setAlwaysOnTop(true, 'screen-saver');
+  });
+  return boardWin;
+}
+
+// ───────── 唱片机 ─────────
+let musicWin = null;
+
+function openMusic() {
+  if (musicWin && !musicWin.isDestroyed()) {
+    musicWin.show();
+    musicWin.focus();
+    return musicWin;
+  }
+  musicWin = new BrowserWindow({
+    width: 452, height: 300,
+    show: false, frame: false, transparent: true,
+    backgroundColor: '#00000000', resizable: false, maximizable: false, minimizable: true,
+    title: '可露希尔 · 唱片机', skipTaskbar: false,
+    webPreferences: {
+      preload: path.join(__dirname, 'music-preload.js'),
+      contextIsolation: true, nodeIntegration: false,
+    },
+  });
+  musicWin.setMenuBarVisibility(false);
+  musicWin.setAlwaysOnTop(true, 'screen-saver');
+  musicWin.loadFile('music.html');
+  musicWin.once('ready-to-show', () => musicWin.show());
+  musicWin.on('closed', () => { musicWin = null; });
+  return musicWin;
+}
+
+// ───────── 桌面歌词：跟随系统正在播放的音乐 ─────────
+const LYRIC = require('./lib/lyric');
+
+let lyricWin = null;
+let lyricVisible = false;
+let smtcProc = null;
+let smtcBuf = '';
+let np = null;
+let npKey = '';
+let lyricLines = [];
+let lyricStatus = 'wait';
+const lyricTL = new LYRIC.Timeline();
+let lyricHideTimer = null;
+let lyricResolving = false;
+let lastPushAt = 0;
+let lyricFollowTimer = null;
+
+const MUSIC_RE = /cloudmusic|netease|qqmusic|kugou|kuwo|spotify|foobar|musicbee|aimp|groove|apple.?music|tidal|deezer|soundcloud/i;
+const lyricOn = () => cfg.lyric !== false;
+const isMusicApp = (a) => MUSIC_RE.test(String(a || ''));
+
+function startSmtc() {
+  if (smtcProc || !lyricOn()) return;
+  const exe = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  const sc = path.join(__dirname, 'scripts', 'smtc_loop.ps1');
+  try {
+    if (!fs.existsSync(sc)) return;
+  } catch (_) { return; }
+  try {
+    smtcProc = spawn(exe, ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', sc], { windowsHide: true });
+    smtcBuf = '';
+    smtcProc.stdout.setEncoding('utf8');
+    smtcProc.stdout.on('data', (d) => {
+      smtcBuf += d;
+      let i;
+      while ((i = smtcBuf.indexOf('\n')) >= 0) {
+        const line = smtcBuf.slice(0, i).trim();
+        smtcBuf = smtcBuf.slice(i + 1);
+        if (line) onSmtc(line);
+      }
+    });
+    smtcProc.on('exit', () => {
+      smtcProc = null;
+      setTimeout(() => { if (lyricOn()) startSmtc(); }, 6000);
+    });
+    smtcProc.on('error', () => { smtcProc = null; });
+  } catch (_) { smtcProc = null; }
+}
+
+function stopSmtc() {
+  if (smtcProc) {
+    try { smtcProc.kill(); } catch (_) {}
+    smtcProc = null;
+  }
+}
+
+function onSmtc(line) {
+  if (process.env.PLYRIC) return;
+  let d = null;
+  try { d = JSON.parse(line); } catch (_) { return; }
+  if (!lyricOn()) { lyricIdle(); return; }
+
+  // 系统里可能同时有多个会话（比如网易云 + B站），只认音乐类
+  let pick = null;
+  if (d && Array.isArray(d.s)) {
+    const music = d.s.filter((x) => x && x.title && isMusicApp(x.app));
+    if (music.length) {
+      pick = music.find((x) => x.status === 'Playing') || music[0];
+    }
+  }
+  if (!pick) { np = null; lyricIdle(); return; }
+
+  np = pick;
+  const key = pick.title + '\u0001' + (pick.artist || '');
+  const playing = pick.status === 'Playing';
+  if (key !== npKey) {
+    npKey = key;
+    lyricLines = [];
+    lyricStatus = 'wait';
+    lyricTL.start(key, pick.end || 0);
+    resolveLyric(pick);
+  } else {
+    lyricTL.setPlaying(playing);
+    if (pick.end) lyricTL.dur = pick.end;
+    lyricTL.calibrate(pick.pos);
+  }
+  if (lyricHideTimer) { clearTimeout(lyricHideTimer); lyricHideTimer = null; }
+  showLyric();
+  pushLyricState();
+}
+
+function lyricIdle() {
+  if (!lyricVisible || lyricHideTimer) return;
+  lyricHideTimer = setTimeout(() => {
+    lyricHideTimer = null;
+    hideLyric();
+    np = null;
+    npKey = '';
+    lyricLines = [];
+    lyricTL.reset();
+  }, 2400);
+}
+
+async function resolveLyric(d) {
+  if (lyricResolving) return;
+  lyricResolving = true;
+  const want = d.title + '\u0001' + (d.artist || '');
+  try {
+    const r = await LYRIC.resolve(d.title, d.artist, (d.end || 0) * 1000);
+    if (npKey !== want) return;
+    lyricLines = (r && r.lines) || [];
+    lyricStatus = lyricLines.length ? 'ok' : 'nolyric';
+    pushLyricState(true);
+  } catch (_) {
+    if (npKey === want) { lyricStatus = 'nolyric'; pushLyricState(true); }
+  } finally {
+    lyricResolving = false;
+  }
+}
+
+function placeLyric() {
+  if (!lyricWin || lyricWin.isDestroyed()) return;
+  const W = 620;
+  const H = 132;
+  let b = null;
+  if (win && !win.isDestroyed()) {
+    const bb = win.getBounds();
+    if (sizeCache && bb.width === sizeCache.w && bb.height === sizeCache.h) b = bb;
+    else if (Array.isArray(cfg.pos) && sizeCache) b = { x: cfg.pos[0], y: cfg.pos[1], width: sizeCache.w, height: sizeCache.h };
+    else b = bb;
+  }
+  const disp = screen.getDisplayNearestPoint(b ? { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) } : { x: 0, y: 0 });
+  const wa = disp.workArea;
+  let x;
+  let y;
+  if (b) {
+    x = Math.round(b.x + b.width / 2 - W / 2);
+    y = b.y - H - 11;
+    if (y < wa.y + 4) y = Math.min(b.y + b.height + 11, wa.y + wa.height - H - 4);
+  } else {
+    x = Math.round(wa.x + (wa.width - W) / 2);
+    y = wa.y + wa.height - H - 48;
+  }
+  x = Math.max(wa.x + 4, Math.min(x, wa.x + wa.width - W - 4));
+  y = Math.max(wa.y + 4, Math.min(y, wa.y + wa.height - H - 4));
+  const cur = lyricWin.getBounds();
+  if (cur.x === x && cur.y === y && cur.width === W && cur.height === H) return;
+  lyricWin.setBounds({ x, y, width: W, height: H });
+}
+
+function showLyric() {
+  if (!lyricOn()) return;
+  if (!lyricWin || lyricWin.isDestroyed()) { openLyric(); return; }
+  placeLyric();
+  if (!lyricVisible) {
+    lyricWin.showInactive();
+    lyricVisible = true;
+    if (!lyricFollowTimer) lyricFollowTimer = setInterval(() => { if (lyricVisible) placeLyric(); }, 320);
+  }
+  if (lyricWin && !lyricWin.isDestroyed()) lyricWin.setAlwaysOnTop(true, 'screen-saver');
+}
+
+function hideLyric() {
+  if (lyricWin && !lyricWin.isDestroyed()) lyricWin.hide();
+  lyricVisible = false;
+  if (lyricFollowTimer) { clearInterval(lyricFollowTimer); lyricFollowTimer = null; }
+}
+
+function openLyric() {
+  if (lyricWin && !lyricWin.isDestroyed()) { showLyric(); return lyricWin; }
+  lyricWin = new BrowserWindow({
+    width: 620, height: 132,
+    show: false, frame: false, transparent: true, backgroundColor: '#00000000',
+    resizable: false, maximizable: false, minimizable: false,
+    focusable: false, skipTaskbar: true, hasShadow: false,
+    title: '可露希尔 · 歌词',
+    webPreferences: {
+      preload: path.join(__dirname, 'lyric-preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  try { lyricWin.setMenuBarVisibility(false); } catch (_) {}
+  lyricWin.setAlwaysOnTop(true, 'screen-saver');
+  try { lyricWin.setIgnoreMouseEvents(true, { forward: true }); } catch (_) {}
+  lyricWin.loadFile('lyric.html');
+  lyricWin.webContents.on('did-finish-load', () => pushLyricState(true));
+  lyricWin.once('ready-to-show', () => { showLyric(); });
+  lyricWin.on('closed', () => { lyricWin = null; lyricVisible = false; });
+  return lyricWin;
+}
+
+function pushLyricState(force) {
+  if (!lyricWin || lyricWin.isDestroyed()) return;
+  const now = Date.now();
+  if (!force && now - lastPushAt < 350) return;
+  lastPushAt = now;
+  try {
+    lyricWin.webContents.send('lyric:state', {
+      title: np ? np.title : '',
+      artist: np ? np.artist : '',
+      lines: lyricLines,
+      dur: lyricTL.dur,
+      playing: lyricTL.playing,
+      status: lyricStatus,
+      anchor: {
+        startAt: lyricTL.startAt,
+        offset: lyricTL.offset,
+        playing: lyricTL.playing,
+        pausedAt: lyricTL.pausedAt,
+      },
+    });
+  } catch (_) {}
+}
+
+function toggleLyric() {
+  cfg.lyric = !(cfg.lyric !== false);
+  saveCfg();
+  if (cfg.lyric) {
+    startSmtc();
+    if (np) showLyric();
+  } else {
+    hideLyric();
+    stopSmtc();
+  }
+  return cfg.lyric;
+}
+
+// ───────── 控制面板（已并入主菜单第二页，不再单独开窗）─────────
+function openPanel() {
+  return openBoard();
+}
+
+// ───────── 博士头像 ─────────
+function avatarPath() {
+  const f = cfg.doctorAvatar;
+  if (!f) return null;
+  const p = path.join(APP_DATA, f);
+  try { return fs.existsSync(p) ? p : null; } catch (_) { return null; }
 }
 
 // ───────── 硬件挂牌 ─────────
@@ -1493,7 +2145,7 @@ function openPlate() {
     webPreferences: { contextIsolation: true, nodeIntegration: false },
   });
   plateWin.setIgnoreMouseEvents(true);
-  plateWin.setAlwaysOnTop(true, 'normal');
+  plateWin.setAlwaysOnTop(true, 'screen-saver');
   plateWin.loadFile('plate.html');
   plateWin.on('closed', () => { plateWin = null; });
 }
@@ -1517,7 +2169,7 @@ function positionPlate(w, h) {
   const wa = screen.getDisplayMatching(pet).workArea;
   let left = Math.round(pet.x + pet.width / 2 - w / 2);
   left = Math.max(wa.x + 8, Math.min(left, wa.x + wa.width - w - 8));
-  let top = pet.y + pet.height + 2;
+  let top = pet.y + pet.height + 6;
   if (top + h > wa.y + wa.height - 2) top = pet.y + pet.height - h - 2;
   top = Math.max(wa.y + 8, Math.min(top, wa.y + wa.height - h - 8));
   plateWin.setBounds({ x: left, y: top, width: w, height: h });
@@ -1589,12 +2241,28 @@ async function fetchWeather(force) {
   }
 }
 
+// 等本地语音服务就绪：首次启动模型要加载二三十秒，天气播报宁愿晚一点也别串成系统女声
+async function waitVoiceReady(maxMs) {
+  const t = cfg.tts || {};
+  if (t.engine !== 'gsv' || !t.enabled) return;
+  const g = t.gsv || {};
+  const deadline = Date.now() + (maxMs || 20000);
+  let h = await TTS.GSV.health(g);
+  while (h && h.ok && !h.ready && Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 1500));
+    h = await TTS.GSV.health(g);
+  }
+}
+
 // 启动后 6 秒试着播一次天气
 function scheduleWeather() {
   setTimeout(async () => {
     const t = await fetchWeather(false);
     if (t) lastWeatherText = t;
-    if (t && win && !win.isDestroyed()) win.webContents.send('weather', t);
+    if (t && win && !win.isDestroyed()) {
+      await waitVoiceReady(25000);
+      if (win && !win.isDestroyed()) win.webContents.send('weather', t);
+    }
   }, 6000);
 }
 

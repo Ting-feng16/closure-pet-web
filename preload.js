@@ -27,6 +27,9 @@ contextBridge.exposeInMainWorld('pet', {
   loadJson: (rel) => ipcRenderer.invoke('fs:json', rel),
   setMood: (v) => ipcRenderer.invoke('pet:mood', v),
   panelClose: () => ipcRenderer.invoke('panel:close'),
+  musicOpen: () => ipcRenderer.invoke('music:open'),
+  musicPick: () => ipcRenderer.invoke('music:pick'),
+  ctrlToggle: () => ipcRenderer.invoke('control:toggle'),
   weatherNow: () => ipcRenderer.invoke('weather:now'),
   onCfg: (cb) => ipcRenderer.on('cfgchanged', (_e, v) => cb(v)),
   onWeather: (cb) => ipcRenderer.on('weather', (_e, v) => cb(v)),
@@ -52,6 +55,8 @@ contextBridge.exposeInMainWorld('pet', {
   ttsCfg: () => ipcRenderer.invoke('tts:cfg'),
   ttsSet: (patch) => ipcRenderer.invoke('tts:set', patch),
   ttsTest: (patch) => ipcRenderer.invoke('tts:test', patch),
+  ttsText: (text) => ipcRenderer.invoke('tts:synthText', text),
+  focusWin: () => ipcRenderer.invoke('win:focus'),
   ttsGsvState: () => ipcRenderer.invoke('tts:gsvState'),
   ttsGsvStart: () => ipcRenderer.invoke('tts:gsvStart'),
 });

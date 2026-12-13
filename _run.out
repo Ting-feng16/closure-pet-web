@@ -1,0 +1,17 @@
+
+[R] Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently
+[R] %cElectron Security Warning (Insecure Content-Security-Policy) font-weight: bold; This renderer process has either no Content Security
+  Policy set or a policy with "unsafe-eval" enabled. This exposes users of
+  this app to unnecessary security risks.
+
+For more information and help, consult
+https://electronjs.org/docs/tutorial/security.
+This warning will not show up
+once the app is packaged.
+[R] MUSIC ok
+RESIZE {"x":624,"y":121,"width":256,"height":220}
+RESIZE {"x":624,"y":136,"width":255,"height":220}
+RESIZE {"x":616,"y":300,"width":256,"height":220}
+RESIZE {"x":614,"y":321,"width":255,"height":220}
+RESIZE {"x":612,"y":324,"width":256,"height":220}
+RESIZE {"x":612,"y":332,"width":255,"height":220}

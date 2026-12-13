@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;}
+  html,body{width:512px;height:400px;overflow:hidden;background:#0b0b0c;
+    font-family:"Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",sans-serif;}
+  #bg{position:absolute;left:0;top:0;width:512px;height:400px;overflow:hidden;}
+  #bg .ph{position:absolute;left:-30px;top:-30px;right:-30px;bottom:-30px;
+    background:url("assets/ui/panel-bg.jpg") 40% 12%/cover no-repeat;}
+  #bg .tone{position:absolute;left:0;top:0;width:512px;height:400px;}
+  #grain{position:absolute;left:0;top:0;width:512px;height:400px;pointer-events:none;
+    background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 1px,transparent 1px 2px);}
+
+  #w{position:absolute;left:0;top:0;width:512px;height:400px;
+    --ink:#0b0b0c; --paper:#f6f6f2; --line:rgba(11,11,12,.20); --dim:#79796f; --key:#b3121b;
+    --card:rgba(247,247,243,.95); --cardInk:#0b0b0c;}
+  #w.v2{--ink:#f2f2ef; --paper:#101012; --line:rgba(255,255,255,.17); --dim:#8b8b86; --key:#f2e100;
+    --card:rgba(19,19,22,.93); --cardInk:#f2f2ef;}
+  #w.v3{--ink:#ffffff; --paper:#0d0d0f; --line:rgba(255,255,255,.24); --dim:#d6bcbe; --key:#ffffff;
+    --card:rgba(122,15,23,.90); --cardInk:#ffffff;}
+
+  .top{position:absolute;left:16px;top:15px;width:480px;height:24px;display:flex;align-items:center;
+    gap:9px;color:var(--ink);z-index:6;}
+  .top .sq{width:9px;height:9px;background:var(--key);}
+  .top .nm{font-size:12px;letter-spacing:.34em;text-transform:uppercase;}
+  .top .sep{width:1px;height:12px;background:var(--line);}
+  .top .l1{flex:1;height:1px;background:var(--line);}
+  .top .no{font-family:Consolas,monospace;font-size:9px;letter-spacing:.24em;color:var(--dim);}
+  .top .tri{display:flex;gap:3px;}
+  .top .tri i{width:0;height:0;border-left:5px solid var(--key);
+    border-top:4px solid transparent;border-bottom:4px solid transparent;}
+  .top .tri i:nth-child(2){opacity:.55}.top .tri i:nth-child(3){opacity:.28}
+
+  .c{position:absolute;overflow:hidden;cursor:pointer;background:var(--card);
+    box-shadow:inset 0 0 0 1px var(--line);transition:background .13s,box-shadow .13s;}
+  .c::after{content:"";position:absolute;right:0;top:0;width:0;height:0;
+    border-top:13px solid var(--line);border-left:13px solid transparent;}
+  .c .n{position:absolute;left:10px;top:7px;font-family:Consolas,monospace;font-size:9px;
+    letter-spacing:.16em;color:var(--dim);}
+  .c .t{position:absolute;left:12px;bottom:26px;font-size:25px;font-weight:900;line-height:1;
+    color:var(--cardInk);letter-spacing:.03em;}
+  .c .t.sm{font-size:19px;bottom:21px;}
+  .c .e{position:absolute;left:13px;bottom:8px;font-family:Consolas,monospace;font-size:7px;
+    letter-spacing:.26em;color:var(--dim);text-transform:uppercase;}
+  .c .tr{position:absolute;right:10px;bottom:9px;display:flex;gap:3px;}
+  .c .tr i{width:0;height:0;border-left:6px solid var(--dim);border-top:5px solid transparent;
+    border-bottom:5px solid transparent;opacity:.45;}
+  .c:hover{background:var(--ink);box-shadow:inset 0 0 0 1px var(--key);}
+  .c:hover .t{color:var(--paper);}
+  .c:hover .n,.c:hover .e{color:var(--paper);opacity:.65;}
+  .c:hover .tr i{border-left-color:var(--key);opacity:1;}
+  .c:hover::after{border-top-color:var(--key);}
+
+  .hero{left:16px;top:48px;width:300px;height:100px;}
+  .hero .t{font-size:35px;bottom:36px;}
+  .hero .e{bottom:19px;}
+  .hero .sub{position:absolute;right:12px;top:9px;font-family:Consolas,monospace;font-size:8px;
+    letter-spacing:.2em;color:var(--dim);}
+  .hero .ver{position:absolute;right:12px;bottom:19px;font-family:Consolas,monospace;font-size:8px;
+    letter-spacing:.16em;color:var(--key);font-weight:700;}
+
+  .disc{left:324px;top:48px;width:172px;height:100px;background:var(--ink);}
+  .disc .t{color:var(--paper);font-size:22px;bottom:32px;}
+  .disc .e{color:var(--paper);opacity:.45;bottom:19px;}
+  .disc .lp{position:absolute;right:12px;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:50%;
+    background:conic-gradient(from 20deg,#2b2b2e,#0d0d0f,#2b2b2e,#0d0d0f,#2b2b2e);
+    box-shadow:inset 0 0 0 11px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.16);}
+  .disc .lp::after{content:"";position:absolute;inset:16px;border-radius:50%;background:var(--key);}
+
+  .r2a{left:16px;top:156px;width:140px;height:60px;}
+  .r2b{left:164px;top:156px;width:150px;height:60px;}
+
+  .mini{width:172px;height:27px;display:flex;align-items:center;padding-left:34px;
+    font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--cardInk);}
+  .mini .k{position:absolute;right:10px;font-family:Consolas,monospace;font-size:7px;
+    letter-spacing:.14em;color:var(--dim);}
+  .mini:hover .k{color:var(--paper);opacity:.6;}
+
+  .mood{position:absolute;left:16px;top:224px;width:300px;height:70px;cursor:default;
+    background:var(--ink);box-shadow:inset 0 0 0 1px var(--line);}
+  .mood .lb{position:absolute;left:12px;top:8px;color:var(--paper);font-size:15px;font-weight:900;
+    letter-spacing:.14em;}
+  .mood .lb span{display:block;font-family:Consolas,monospace;font-size:7px;font-weight:400;
+    letter-spacing:.26em;opacity:.45;margin-top:2px;}
+  .mood .sg{position:absolute;left:12px;right:12px;bottom:9px;display:flex;gap:4px;}
+  .mood .sg div{flex:1;height:23px;display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--paper);
+    background:rgba(255,255,255,.09);cursor:pointer;}
+  .mood .sg div:hover{background:rgba(255,255,255,.22);}
+  .mood .sg .on{background:var(--key);color:#fff;}
+  .mood .tr{position:absolute;right:12px;bottom:10px;display:flex;gap:3px;}
+  .mood .tr i{width:0;height:0;border-left:5px solid rgba(255,255,255,.35);
+    border-top:4px solid transparent;border-bottom:4px solid transparent;}
+
+  .zm{left:324px;width:172px;height:33px;}
+  .zm .t{font-size:15px;left:40px;bottom:16px;}
+  .zm .s{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:20px;
+    font-weight:900;color:var(--cardInk);line-height:1;}
+  .zm:hover .s{color:var(--paper);}
+
+  .r4a{left:16px;top:302px;width:140px;height:58px;}
+  .r4b{left:164px;top:302px;width:150px;height:58px;}
+  .r4c{left:324px;top:302px;width:172px;height:58px;}
+
+  .bot{position:absolute;left:16px;top:372px;width:480px;height:16px;display:flex;align-items:center;
+    gap:8px;font-family:Consolas,monospace;font-size:8px;letter-spacing:.24em;color:var(--dim);z-index:6;}
+  .bot .l{flex:1;height:1px;background:var(--line);}
+  .bot b{color:var(--key);font-weight:700;}
+
+  .ghost{position:absolute;right:-8px;top:150px;font-family:"Segoe UI",sans-serif;font-size:160px;
+    font-weight:900;letter-spacing:-.05em;line-height:.78;pointer-events:none;color:var(--key);opacity:.05;}
+
+  .v1 #bg .ph{filter:grayscale(1) brightness(1.85) contrast(.82);opacity:.12;}
+  .v1 #bg .tone{background:linear-gradient(118deg,rgba(255,255,255,.90) 0%,rgba(255,255,255,.80) 52%,rgba(243,243,236,.88) 100%);}
+  .v1 #grain{opacity:.22;}
+  .v2 #bg .ph{filter:grayscale(.45) brightness(.48) contrast(1.2);opacity:.55;}
+  .v2 #bg .tone{background:radial-gradient(circle at 76% 24%,rgba(124,18,26,.45),transparent 54%),
+    linear-gradient(118deg,rgba(6,6,8,.95),rgba(8,8,10,.9));}
+  .v2 #grain{opacity:.08;mix-blend-mode:screen;}
+  .v3 #bg .ph{filter:grayscale(.6) brightness(.4) contrast(1.25);opacity:.62;}
+  .v3 #bg .tone{background:radial-gradient(circle at 26% 18%,rgba(160,16,26,.5),transparent 58%),
+    linear-gradient(140deg,rgba(8,8,10,.92),rgba(5,5,6,.97));}
+  .v3 #grain{opacity:.1;mix-blend-mode:screen;}
+  .v3 .mood{background:rgba(8,8,10,.94);}
+  .v3 .mood .sg div{color:#fff;}
+  .v3 .mood .sg .on{color:#0b0b0c;}
+  .v3 .mood .lb{color:#fff;}
+</style>
+</head>
+<body>
+<div id="bg"><div class="ph"></div><div class="tone"></div></div>
+<div id="grain"></div>
+
+<div id="w" class="v1">
+  <div class="ghost">04.6</div>
+
+  <div class="top">
+    <i class="sq"></i>
+    <div class="nm">Closure Terminal</div>
+    <div class="sep"></div>
+    <div class="l1"></div>
+    <div class="no">NO.046</div>
+    <div class="tri"><i></i><i></i><i></i></div>
+  </div>
+
+  <div class="c hero">
+    <i class="n">01</i>
+    <div class="sub">CONTROL / PANEL</div>
+    <div class="t">控制面板</div>
+    <div class="e">Settings · 9 Modules</div>
+    <div class="ver">VER 4.6.0</div>
+  </div>
+
+  <div class="c disc">
+    <i class="n">02</i>
+    <div class="lp"></div>
+    <div class="t">唱片机</div>
+    <div class="e">Closure FM</div>
+  </div>
+
+  <div class="c r2a"><i class="n">03</i><div class="t sm">原版立绘</div><div class="e">Form · Skin</div></div>
+  <div class="c r2b"><i class="n">04</i><div class="t sm">基建小人</div><div class="e">Form · Base</div></div>
+
+  <div class="c mini" style="left:324px;top:156px;">
+    <i class="n" style="top:6px;">05</i><span>和她说句话</span><span class="k">CHAT</span>
+  </div>
+  <div class="c mini" style="left:324px;top:189px;">
+    <i class="n" style="top:6px;">06</i><span>退出桌宠</span><span class="k">QUIT</span>
+  </div>
+
+  <div class="mood">
+    <div class="lb">情绪<span>MOOD</span></div>
+    <div class="tr"><i></i><i></i><i></i><i></i></div>
+    <div class="sg"><div class="on">普通</div><div>难过</div><div>思考</div></div>
+  </div>
+
+  <div class="c zm" style="top:224px;">
+    <div class="s">+</div><div class="t">放大</div><div class="e" style="left:40px;bottom:6px;">Zoom In</div>
+  </div>
+  <div class="c zm" style="top:261px;">
+    <div class="s">−</div><div class="t">缩小</div><div class="e" style="left:40px;bottom:6px;">Zoom Out</div>
+  </div>
+
+  <div class="c r4a"><i class="n">09</i><div class="t sm">穿透</div><div class="e">Click Pass</div></div>
+  <div class="c r4b"><i class="n">10</i><div class="t sm">控制干员</div><div class="e">WASD · Ctrl+Alt+G</div></div>
+  <div class="c r4c"><i class="n">11</i><div class="t sm">重置位置</div><div class="e">Reset</div>
+    <div class="tr"><i></i><i></i><i></i></div></div>
+
+  <div class="bot">
+    <b>◆</b><span>CLOSURE · RHODES ISLAND</span><span class="l"></span><span>SELECT MODULE</span>
+  </div>
+</div>
+<script>
+  const v = new URLSearchParams(location.search).get('v') || '1';
+  document.getElementById('w').className = 'v' + v;
+</script>
+</body>
+</html>

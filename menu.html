@@ -8,50 +8,91 @@
     margin: 0; padding: 0; height: 100%;
     background: transparent; overflow: hidden;
     font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
-    font-size: 12.5px; color: #ece8f2;
+    font-size: 12.5px; color: #f2e7e3;
     user-select: none; -webkit-user-select: none;
   }
   #m {
-    background: #131118; border: 1px solid #2c2734; border-radius: 8px;
-    padding: 5px 0; box-shadow: 0 10px 32px rgba(0,0,0,.55);
+    position: relative; display: inline-block; min-width: 188px;
+    background: linear-gradient(180deg, rgba(44,20,23,.985), rgba(13,8,10,.985));
+    border: 1px solid #4d2b2e; border-radius: 3px;
+    padding: 5px 0;
+    box-shadow: 0 16px 42px rgba(0,0,0,.66), 0 0 0 1px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.045);
+    overflow: hidden;
   }
+  #m::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+    background: linear-gradient(180deg, transparent, #c02b32 18%, #c02b32 74%, transparent);
+    pointer-events: none;
+  }
+  #m::after {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+    background: linear-gradient(90deg, #c02b32, rgba(217,164,94,.5) 42%, transparent 74%);
+    pointer-events: none;
+  }
+
   .it {
-    padding: 6px 18px 6px 12px; margin: 1px 5px; border-radius: 5px;
+    position: relative; padding: 6px 12px 6px 9px; margin: 1px 4px;
     display: flex; align-items: center; gap: 8px; white-space: nowrap;
-    cursor: pointer;
+    cursor: pointer; border-radius: 2px;
+    transition: background .1s, padding-left .1s;
   }
-  .it:hover { background: #ff7a45; color: #16131a; }
-  .it.dis { color: #6f6a7a; cursor: default; }
-  .it.dis:hover { background: none; color: #6f6a7a; }
-  .sep { height: 1px; background: #2c2734; margin: 4px 10px; }
-  .mk { width: 11px; text-align: center; font-size: 11px; color: #ff7a45; }
-  .it:hover .mk { color: #16131a; }
-  .it .tx { flex: 1; }
-  .it .k { color: #6f6a7a; font-size: 10.5px; }
-  .it:hover .k { color: #4a2a1c; }
+  .it:hover { background: rgba(126,38,42,.32); padding-left: 12px; }
+  .it:hover::before {
+    content: ''; position: absolute; left: 0; top: 3px; bottom: 3px; width: 2px;
+    background: #e1514f;
+  }
+  .num {
+    width: 13px; flex: none; font-size: 8.5px; letter-spacing: 0;
+    color: #5e4346; font-family: Consolas, monospace;
+  }
+  .it:hover .num { color: #d9a45e; }
+  .tx { flex: 1; }
+  .ck { color: #d9a45e; font-style: normal; font-size: 10px; margin-right: 5px; }
+  .k { color: #7d6462; font-size: 9.5px; font-family: Consolas, monospace; }
+  .it:hover .k { color: #c9a08e; }
+  .arrow { color: transparent; font-size: 10px; width: 5px; flex: none; }
+  .it:hover .arrow { color: #e1514f; }
+
+  .it.dis {
+    color: #7a5f5c; cursor: default; padding: 5px 12px 2px 9px;
+    font-size: 9.5px; letter-spacing: .14em;
+  }
+  .it.dis:hover { background: none; padding-left: 9px; }
+  .it.dis:hover::before { display: none; }
+  .bark { width: 3px; height: 8px; background: #c02b32; flex: none; }
+
+  .sep {
+    height: 1px; margin: 4px 11px;
+    background: #3f2629;
+  }
 </style>
 </head>
 <body>
 <div id="m"></div>
 <script>
 let items = [];
+let counter = 0;
 const box = document.getElementById('m');
 
 function render() {
+  counter = 0;
   box.innerHTML = items.map((it, i) => {
     if (it.type === 'sep') return '<div class="sep"></div>';
-    if (it.type === 'head') return `<div class="it dis"><span class="mk"></span><span class="tx">${it.label}</span></div>`;
-    const mk = it.checked ? '✓' : '';
+    if (it.type === 'head') {
+      return `<div class="it dis"><span class="bark"></span><span class="tx">${it.label}</span></div>`;
+    }
+    counter += 1;
+    const n = String(counter).padStart(2, '0');
+    const ck = it.checked ? '<i class="ck">✓</i>' : '';
     const k = it.k ? `<span class="k">${it.k}</span>` : '';
-    return `<div class="it" data-i="${i}"><span class="mk">${mk}</span><span class="tx">${it.label}</span>${k}</div>`;
+    return `<div class="it" data-i="${i}"><span class="num">${n}</span><span class="tx">${ck}${it.label}</span>${k}<span class="arrow">›</span></div>`;
   }).join('');
 }
 
 box.addEventListener('click', (e) => {
   const el = e.target.closest('.it');
   if (!el || el.classList.contains('dis')) return;
-  const i = Number(el.dataset.i);
-  const it = items[i];
+  const it = items[Number(el.dataset.i)];
   if (!it || !it.id) return;
   window.petMenu.pick(it.id);
 });

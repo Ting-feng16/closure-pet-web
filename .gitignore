@@ -29,3 +29,10 @@ desktop.ini
 build/
 _*.js
 _*.ps1
+
+# 调试素材与临时产物
+_video/
+_alpha_test/
+_*.py
+_run.err
+_run.out

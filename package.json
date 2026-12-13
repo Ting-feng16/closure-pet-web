@@ -1,7 +1,7 @@
 {
   "name": "closure-pet-web",
-  "version": "4.5.1",
-  "description": "validation skeleton",
+  "version": "4.6.0",
+  "description": "《明日方舟》可露希尔桌宠 · Electron 桌面版",
   "main": "main.js",
   "scripts": {
     "start": "electron ."

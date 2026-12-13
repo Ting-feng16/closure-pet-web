@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>可露希尔 · 歌词</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;}
+  html,body{width:100%;height:100%;overflow:hidden;background:transparent;
+    font-family:"Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",sans-serif;}
+  .wrap{position:relative;width:100%;height:100%;display:flex;flex-direction:column;
+    background:linear-gradient(100deg,rgba(4,9,12,.90) 0%,rgba(4,9,12,.72) 58%,rgba(4,9,12,.24) 100%);
+    box-shadow:inset 0 0 0 1px rgba(120,190,210,.14);overflow:hidden;}
+  .wrap::before{content:"";position:absolute;left:0;top:0;width:3px;height:100%;
+    background:linear-gradient(180deg,rgba(73,165,184,0),rgba(73,165,184,.95) 22%,rgba(73,165,184,.95) 78%,rgba(73,165,184,0));}
+  .wrap::after{content:"";position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;opacity:.05;
+    background:repeating-linear-gradient(0deg,rgba(150,225,255,.6) 0 1px,transparent 1px 3px);}
+
+  .top{height:26px;display:flex;align-items:center;gap:9px;padding:0 14px 0 16px;flex:none;}
+  .dot{width:5px;height:5px;background:#4fa8bd;box-shadow:0 0 7px rgba(79,168,189,.9);animation:pulse 1.7s infinite;flex:none;}
+  @keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+  .tag{font-family:"Bahnschrift",Consolas,monospace;font-size:8px;letter-spacing:.34em;color:rgba(150,215,235,.62);}
+  .meta{flex:1;text-align:right;font-size:9px;letter-spacing:.06em;color:rgba(210,232,240,.62);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .meta b{color:rgba(255,255,255,.9);font-weight:600;}
+  .meta s{text-decoration:none;color:rgba(150,215,235,.55);margin:0 6px;}
+
+  .body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 16px;gap:1px;overflow:hidden;}
+  .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    transition:color .28s,opacity .28s,transform .28s;transform-origin:left center;}
+  .prev,.next{font-size:11.5px;line-height:19px;color:rgba(190,215,224,.34);letter-spacing:.02em;}
+  .cur{font-size:20px;line-height:30px;font-weight:800;color:#f2fbff;letter-spacing:.012em;
+    text-shadow:0 0 18px rgba(79,168,189,.34);position:relative;padding-left:13px;}
+  .cur::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
+    width:3px;height:15px;background:#4fa8bd;box-shadow:0 0 9px rgba(79,168,189,.95);}
+  .cur.empty{color:rgba(210,232,240,.5);font-weight:600;font-size:13px;padding-left:0;}
+  .cur.empty::before{display:none;}
+  .bar{height:2px;flex:none;background:rgba(120,190,210,.10);}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2f7f92,#7fd6e8);
+    box-shadow:0 0 9px rgba(79,168,189,.8);transition:width .2s linear;}
+  .hint{position:absolute;right:12px;bottom:7px;font-family:"Bahnschrift",Consolas,monospace;
+    font-size:7px;letter-spacing:.22em;color:rgba(150,215,235,.30);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="dot" id="dot"></span>
+    <span class="tag">NOW PLAYING</span>
+    <span class="meta" id="meta">等待音乐…</span>
+  </div>
+  <div class="body">
+    <div class="ln prev" id="l0"></div>
+    <div class="ln cur" id="l1">正在识别播放中的音乐</div>
+    <div class="ln next" id="l2"></div>
+  </div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="hint">CLOSURE / LYRICS</div>
+</div>
+<script>
+const API = window.lyricApi || { on: () => {}, close: () => {} };
+const el = (id) => document.getElementById(id);
+const L0 = el('l0'), L1 = el('l1'), L2 = el('l2'), PROG = el('prog'), META = el('meta'), DOT = el('dot');
+
+let st = { title: '', artist: '', lines: [], anchor: { startAt: 0, offset: 0, playing: false, pausedAt: 0 }, dur: 0, playing: false, status: 'wait' };
+let lastIdx = -2;
+
+function nowSec() {
+  const a = st.anchor;
+  if (!a || !a.startAt) return 0;
+  if (!a.playing && a.pausedAt) return (a.pausedAt - a.startAt) / 1000 + a.offset;
+  return (Date.now() - a.startAt) / 1000 + a.offset;
+}
+
+function findIdx(t) {
+  const ls = st.lines;
+  if (!ls.length) return -1;
+  let lo = 0, hi = ls.length - 1, r = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (ls[mid].t <= t + 0.18) { r = mid; lo = mid + 1; } else { hi = mid - 1; }
+  }
+  return r;
+}
+
+function setLine(node, text) {
+  if (node.textContent !== text) node.textContent = text;
+}
+
+function render() {
+  const t = nowSec();
+  const i = findIdx(t);
+  if (i !== lastIdx) {
+    lastIdx = i;
+    const ls = st.lines;
+    if (i < 0) {
+      setLine(L0, '');
+      if (st.status === 'nolyric') {
+        L1.textContent = '这首歌暂时没找到歌词';
+        L1.classList.add('empty');
+      } else if (st.status === 'wait') {
+        L1.textContent = '正在识别播放中的音乐';
+        L1.classList.add('empty');
+      } else {
+        L1.textContent = '♪';
+        L1.classList.remove('empty');
+      }
+      setLine(L2, ls.length ? ls[0].s : '');
+    } else {
+      L1.classList.remove('empty');
+      setLine(L0, i > 0 ? ls[i - 1].s : '');
+      setLine(L1, ls[i].s);
+      setLine(L2, i + 1 < ls.length ? ls[i + 1].s : '');
+    }
+  }
+  const r = st.dur ? Math.max(0, Math.min(1, t / st.dur)) : 0;
+  PROG.style.width = (r * 100).toFixed(2) + '%';
+  requestAnimationFrame(render);
+}
+
+API.on((s) => {
+  st = s || st;
+  lastIdx = -2;
+  const title = st.title || '';
+  const artist = st.artist || '';
+  META.innerHTML = title
+    ? '<b>' + title.replace(/[<>&]/g, '') + '</b>' + (artist ? '<s>/</s>' + artist.replace(/[<>&]/g, '') : '')
+    : '等待音乐…';
+  DOT.style.opacity = st.playing ? '' : '.25';
+  DOT.style.animationPlayState = st.playing ? 'running' : 'paused';
+});
+
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') API.close(); });
+requestAnimationFrame(render);
+</script>
+</body>
+</html>

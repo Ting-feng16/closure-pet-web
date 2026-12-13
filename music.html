@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face {
+    font-family: 'ArkPixel';
+    src: url('assets/fonts/ArkPixel12.ttf') format('truetype');
+    font-display: swap;
+  }
+  :root {
+    --bg1: #2a1216;
+    --bg2: #150b0e;
+    --line: rgba(96,52,55,.62);
+    --gold: #d9a45e;
+    --acc: #c02b32;
+    --txt: #f2e5df;
+    --dim: #9c807c;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: transparent; overflow: hidden;
+    font-family: 'ArkPixel', "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    color: var(--txt); user-select: none; -webkit-user-select: none;
+  }
+  #app {
+    position: relative; height: 100%;
+    border-radius: 14px; overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 82% -10%, rgba(217,164,94,.14), transparent 58%),
+      linear-gradient(160deg, var(--bg1), var(--bg2) 62%);
+    border: 1px solid rgba(140,80,76,.55);
+    box-shadow: 0 18px 48px rgba(0,0,0,.55), inset 0 0 40px rgba(0,0,0,.35);
+    display: flex; flex-direction: column;
+  }
+  #app::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--acc) 22%, var(--gold) 58%, transparent);
+    opacity: .85;
+  }
+
+  /* ── 顶栏 ── */
+  #bar {
+    -webkit-app-region: drag;
+    height: 40px; flex: none; display: flex; align-items: center; gap: 8px;
+    padding: 0 10px 0 14px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(58,24,28,.92), rgba(24,13,16,.72));
+  }
+  #bar .dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--acc);
+    box-shadow: 0 0 8px rgba(192,43,50,.85); flex: none;
+  }
+  #bar .t { font-size: 12.5px; letter-spacing: .12em; }
+  #bar .sub {
+    font-size: 8.5px; letter-spacing: .22em; color: var(--dim);
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+  #bar .grow { flex: 1; }
+  .icobtn {
+    -webkit-app-region: no-drag;
+    width: 22px; height: 22px; padding: 0; line-height: 1;
+    background: transparent; border: 1px solid transparent; color: var(--dim);
+    font-size: 12px; cursor: pointer; font-family: inherit;
+  }
+  .icobtn:hover { color: var(--txt); border-color: var(--line); background: rgba(192,43,50,.18); }
+
+  /* ── 主体 ── */
+  #main {
+    flex: 1; display: flex; gap: 18px; padding: 4px 18px 2px;
+    align-items: center; min-height: 0;
+  }
+  #discWrap {
+    position: relative; width: 158px; height: 158px; flex: none;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #2b1519, #3d1d22 18%, #1a0d10 42%, #37191e 66%, #2b1519);
+    box-shadow: 0 6px 20px rgba(0,0,0,.6), inset 0 0 24px rgba(0,0,0,.75);
+    display: flex; align-items: center; justify-content: center;
+  }
+  #discWrap::after {
+    content: ''; position: absolute; inset: 8px; border-radius: 50%;
+    border: 1px solid rgba(217,164,94,.22);
+  }
+  #disc {
+    position: relative;
+    width: 104px; height: 104px; border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, #d9a45e 0 12%, #3a1e22 13% 20%, #241114 21% 100%);
+    background-image:
+      conic-gradient(from 0deg, rgba(255,255,255,.055), transparent 12%, rgba(255,255,255,.03) 30%, transparent 46%, rgba(255,255,255,.055) 64%, transparent 82%),
+      radial-gradient(circle at 50% 50%, #d9a45e 0 12%, #3a1e22 13% 20%, #241114 21% 100%);
+    box-shadow: inset 0 0 18px rgba(0,0,0,.8);
+    animation: spin 9s linear infinite;
+    animation-play-state: paused;
+  }
+  #discWrap.on #disc { animation-play-state: running; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #idxBadge {
+    position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
+    font-size: 9.5px; letter-spacing: .1em; color: var(--gold);
+    background: rgba(14,8,10,.9); border: 1px solid rgba(217,164,94,.35);
+    padding: 1px 8px; border-radius: 10px; white-space: nowrap;
+  }
+
+  #right { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+  #song {
+    font-size: 13.5px; line-height: 1.45; letter-spacing: .04em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #meta { font-size: 10px; color: var(--dim); margin-top: 3px; letter-spacing: .08em; }
+
+  #seekWrap { margin: 14px 0 8px; }
+  #seek {
+    position: relative; height: 16px; cursor: pointer;
+  }
+  #seek .track {
+    position: absolute; left: 0; right: 0; top: 7px; height: 3px;
+    background: rgba(255,255,255,.10); border-radius: 2px; overflow: hidden;
+  }
+  #seek .fill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+    background: linear-gradient(90deg, var(--acc), var(--gold));
+  }
+  #seek .knob {
+    position: absolute; top: 3px; left: 0; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--gold); box-shadow: 0 0 8px rgba(217,164,94,.8);
+    transform: translateX(-4.5px);
+  }
+  #times {
+    display: flex; justify-content: space-between;
+    font-size: 9.5px; color: var(--dim); margin-top: 2px; letter-spacing: .06em;
+  }
+
+  #ctrl { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .cbtn {
+    width: 30px; height: 30px; padding: 0; flex: none;
+    background: transparent; border: 1px solid var(--line); color: #e6d3cd;
+    font-size: 11px; cursor: pointer; font-family: inherit; border-radius: 4px;
+  }
+  .cbtn:hover { border-color: rgba(217,164,94,.6); color: var(--gold); }
+  #play {
+    width: 40px; height: 40px; border-radius: 50%; font-size: 14px;
+    background: radial-gradient(circle at 34% 28%, #d8454c, #8f1c22 76%);
+    border: 1px solid rgba(217,164,94,.6); color: #fff2ea;
+    box-shadow: 0 3px 14px rgba(160,32,38,.5);
+  }
+  #play:hover { color: #fff; border-color: var(--gold); }
+  #vol { width: 74px; margin-left: 4px; accent-color: #c02b32; height: 3px; }
+
+  #foot {
+    flex: none; height: 44px; display: flex; align-items: center; gap: 8px;
+    padding: 0 16px 8px;
+  }
+  .wbtn {
+    height: 26px; padding: 0 11px; font-family: inherit; font-size: 11px;
+    letter-spacing: .1em; color: #e9d8d2; cursor: pointer;
+    background: linear-gradient(180deg, rgba(72,32,36,.95), rgba(34,18,21,.95));
+    border: 1px solid rgba(120,66,66,.75); border-radius: 4px;
+  }
+  .wbtn:hover { color: var(--gold); border-color: rgba(217,164,94,.6); }
+  .wbtn.on { color: var(--gold); border-color: rgba(217,164,94,.75); background: linear-gradient(180deg, rgba(96,44,48,.95), rgba(44,24,26,.95)); }
+  #foot .grow { flex: 1; }
+
+  /* ── 歌单 ── */
+  #list {
+    position: absolute; left: 0; right: 0; bottom: 44px; top: 40px;
+    background: linear-gradient(180deg, #170d10, #0e080a);
+    border-top: 1px solid var(--line);
+    display: none; flex-direction: column; z-index: 5;
+  }
+  #list.on { display: flex; }
+  #listHead {
+    flex: none; height: 30px; display: flex; align-items: center; gap: 8px;
+    padding: 0 14px; font-size: 10.5px; letter-spacing: .12em; color: var(--dim);
+    border-bottom: 1px solid rgba(96,52,55,.5);
+  }
+  #listHead .grow { flex: 1; }
+  #listBody { flex: 1; overflow-y: auto; padding: 6px 0; scrollbar-width: thin; scrollbar-color: #3a2528 transparent; }
+  #listBody::-webkit-scrollbar { width: 5px; }
+  #listBody::-webkit-scrollbar-thumb { background: #3a2528; border-radius: 3px; }
+  .row {
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 14px; font-size: 11.5px; cursor: pointer;
+    border-left: 2px solid transparent;
+  }
+  .row:hover { background: rgba(192,43,50,.14); }
+  .row.cur { border-left-color: var(--acc); color: var(--gold); background: rgba(192,43,50,.10); }
+  .row .n { width: 20px; flex: none; color: var(--dim); font-size: 9.5px; }
+  .row .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .empty { padding: 26px 16px; text-align: center; color: #6f5b59; font-size: 11px; line-height: 1.9; }
+
+  #toast {
+    position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%);
+    background: rgba(18,10,12,.94); border: 1px solid var(--line); color: #ffcfa8;
+    font-size: 10.5px; padding: 3px 10px; border-radius: 3px; display: none;
+    white-space: nowrap; z-index: 9;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bar">
+    <i class="dot"></i>
+    <div>
+      <div class="t">可露希尔 · 唱片机</div>
+      <div class="sub">CLOSURE · RECORD</div>
+    </div>
+    <div class="grow"></div>
+    <button class="icobtn" id="btnClose" title="关闭">✕</button>
+  </div>
+
+  <div id="main">
+    <div id="discWrap">
+      <div id="disc"></div>
+      <div id="idxBadge">— / —</div>
+    </div>
+
+    <div id="right">
+      <div id="song">还没放唱片</div>
+      <div id="meta">点下面「添加唱片」挑几首本地音乐</div>
+
+      <div id="seekWrap">
+        <div id="seek">
+          <div class="track"><div class="fill" id="fill"></div></div>
+          <div class="knob" id="knob"></div>
+        </div>
+        <div id="times"><span id="tCur">00:00</span><span id="tDur">00:00</span></div>
+      </div>
+
+      <div id="ctrl">
+        <button class="cbtn" id="prev" title="上一首">◀◀</button>
+        <button class="cbtn" id="play" title="播放 / 暂停">▶</button>
+        <button class="cbtn" id="next" title="下一首">▶▶</button>
+        <button class="cbtn" id="mode" title="循环方式">↻</button>
+        <input type="range" id="vol" min="0" max="100" step="1" value="70">
+      </div>
+    </div>
+  </div>
+
+  <div id="foot">
+    <button class="wbtn" id="btnAdd">＋ 添加唱片</button>
+    <button class="wbtn" id="btnList">播放列表 <span id="cnt">0</span></button>
+    <div class="grow"></div>
+    <button class="wbtn" id="btnPet">叫出可露希尔</button>
+  </div>
+
+  <div id="list">
+    <div id="listHead">
+      <span>播放列表</span>
+      <span class="grow"></span>
+      <button class="wbtn" id="btnClear" style="height:22px;padding:0 8px;font-size:10px">清空</button>
+      <button class="wbtn" id="btnBack" style="height:22px;padding:0 8px;font-size:10px">收起</button>
+    </div>
+    <div id="listBody"></div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+<audio id="au" preload="metadata"></audio>
+<script>
+const $ = (s) => document.querySelector(s);
+const au = $('#au');
+const queue = [];
+let idx = -1;
+let loopMode = 'list';   // list | one | off
+
+const toastEl = $('#toast');
+let toastTimer = null;
+function toast(t) {
+  toastEl.textContent = t;
+  toastEl.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 1600);
+}
+
+function fmt(sec) {
+  if (!Number.isFinite(sec) || sec < 0) sec = 0;
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function refreshList() {
+  const body = $('#listBody');
+  body.innerHTML = '';
+  $('#cnt').textContent = String(queue.length);
+  if (!queue.length) {
+    body.innerHTML = '<div class="empty">还没有唱片<br>点下面「添加唱片」挑几首</div>';
+    return;
+  }
+  queue.forEach((it, i) => {
+    const row = document.createElement('div');
+    row.className = 'row' + (i === idx ? ' cur' : '');
+    row.innerHTML = `<span class="n">${String(i + 1).padStart(2, '0')}</span><span class="nm"></span>`;
+    row.querySelector('.nm').textContent = it.name;
+    row.onclick = () => { playAt(i); };
+    body.appendChild(row);
+  });
+}
+
+function paint() {
+  const it = queue[idx];
+  $('#song').textContent = it ? it.name : '还没放唱片';
+  $('#meta').textContent = it
+    ? `曲目 ${idx + 1} / ${queue.length} · ${au.paused ? '已暂停' : '正在播放'}`
+    : '点下面「添加唱片」挑几首本地音乐';
+  $('#idxBadge').textContent = queue.length ? `${idx >= 0 ? idx + 1 : '—'} / ${queue.length}` : '— / —';
+  $('#play').textContent = au.paused ? '▶' : '❚❚';
+  $('#discWrap').classList.toggle('on', !au.paused);
+  $('#mode').textContent = loopMode === 'one' ? '↻1' : (loopMode === 'off' ? '→' : '↻');
+  $('#mode').title = loopMode === 'one' ? '单曲循环' : (loopMode === 'off' ? '播完停止' : '列表循环');
+  $('#fill').style.width = (au.duration ? (au.currentTime / au.duration * 100) : 0) + '%';
+  $('#knob').style.left = (au.duration ? (au.currentTime / au.duration * 100) : 0) + '%';
+  $('#tCur').textContent = fmt(au.currentTime);
+  $('#tDur').textContent = fmt(au.duration);
+}
+
+function playAt(i) {
+  if (i < 0 || i >= queue.length) return;
+  idx = i;
+  au.src = queue[i].url;
+  au.play().then(() => { paint(); refreshList(); }).catch((e) => {
+    toast('播不了这首：' + (e && e.message ? e.message : '格式不支持'));
+    paint();
+  });
+}
+
+function toggle() {
+  if (!queue.length) { addSongs(); return; }
+  if (idx < 0) { playAt(0); return; }
+  if (au.paused) au.play().catch(() => toast('播放失败')); else au.pause();
+}
+
+function step(dir) {
+  if (!queue.length) return;
+  const n = (idx + dir + queue.length) % queue.length;
+  playAt(n);
+}
+
+async function addSongs() {
+  const list = await window.music.pick();
+  if (!list || !list.length) return;
+  queue.push(...list);
+  refreshList();
+  toast(`加了 ${list.length} 张唱片`);
+  if (idx < 0) playAt(0);
+}
+
+$('#btnClose').onclick = () => window.music.close();
+$('#btnPet').onclick = () => { window.music.openPet(); toast('可露希尔在桌面上'); };
+$('#btnAdd').onclick = addSongs;
+$('#btnList').onclick = () => $('#list').classList.add('on');
+$('#btnBack').onclick = () => $('#list').classList.remove('on');
+$('#btnClear').onclick = () => {
+  au.pause(); au.removeAttribute('src'); au.load();
+  queue.length = 0; idx = -1;
+  refreshList(); paint();
+};
+$('#play').onclick = toggle;
+$('#prev').onclick = () => step(-1);
+$('#next').onclick = () => step(1);
+$('#mode').onclick = () => {
+  loopMode = loopMode === 'list' ? 'one' : (loopMode === 'one' ? 'off' : 'list');
+  paint(); toast($('#mode').title);
+};
+$('#vol').oninput = (e) => { au.volume = Number(e.target.value) / 100; };
+
+au.addEventListener('timeupdate', paint);
+au.addEventListener('durationchange', paint);
+au.addEventListener('play', paint);
+au.addEventListener('pause', paint);
+au.addEventListener('ended', () => {
+  if (loopMode === 'one') { au.currentTime = 0; au.play(); return; }
+  if (loopMode === 'off' && idx >= queue.length - 1) { paint(); return; }
+  step(1);
+});
+au.addEventListener('error', () => { toast('这首读不出来，换一首试试'); });
+
+$('#seek').addEventListener('click', (e) => {
+  if (!au.duration) return;
+  const r = $('#seek').getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+  au.currentTime = p * au.duration;
+  paint();
+});
+
+au.volume = 0.7;
+refreshList();
+paint();
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  if (e.code === 'ArrowRight') step(1);
+  if (e.code === 'ArrowLeft') step(-1);
+});
+// 调试钩子（不影响使用）
+window.__q = queue;
+window.__paint = paint;
+window.__refl = refreshList;
+</script>
+</body>
+</html>

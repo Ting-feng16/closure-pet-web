@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+  body {
+    background:
+      radial-gradient(80% 60% at 20% 10%, rgba(70,90,120,.35), transparent 60%),
+      linear-gradient(140deg, #0f141c, #161a22 45%, #0b0e13);
+  }
+  #stage { width: 760px; padding: 18px; }
+
+  .wrap { position: relative; padding: 12px 14px 14px; }
+
+  .brand { display: flex; align-items: baseline; gap: 9px; margin-bottom: 10px; }
+  .brand i { width: 6px; height: 6px; display: block; transform: rotate(45deg); }
+  .brand span { font-size: 12.5px; letter-spacing: .24em; }
+  .brand em { font-style: normal; font-size: 8px; letter-spacing: .3em; font-family: Consolas, monospace; opacity: .5; }
+  .brand b { flex: 1; height: 1px; display: block; }
+
+  .row { display: grid; gap: 6px; margin-bottom: 6px; grid-template-columns: repeat(6, 1fr); }
+  .row:last-child { margin-bottom: 0; }
+
+  .btn {
+    position: relative; display: flex; flex-direction: column; justify-content: center;
+    gap: 3px; padding: 0 13px; cursor: pointer; overflow: hidden;
+    transition: background .12s, color .12s, border-color .12s, transform .06s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn .no {
+    position: absolute; right: 9px; top: 6px;
+    font-family: Consolas, monospace; font-size: 8px; letter-spacing: .1em; opacity: .45;
+  }
+  .btn .tx { font-size: 13px; letter-spacing: .1em; white-space: nowrap; line-height: 1.1; }
+  .btn .en {
+    font-family: Consolas, monospace; font-size: 7px; letter-spacing: .2em; opacity: .42;
+    white-space: nowrap;
+  }
+  .btn.hero .tx { font-size: 17px; letter-spacing: .14em; }
+  .row.mid .btn { height: 62px; }
+  .row.sub .btn { height: 52px; }
+
+  /* 情绪栏 */
+  .mood { position: relative; display: flex; align-items: stretch; height: 42px; overflow: hidden; }
+  .mood .lead {
+    display: flex; flex-direction: column; justify-content: center; gap: 2px;
+    padding: 0 16px 0 13px; flex: none; min-width: 86px;
+  }
+  .mood .lead .tx { font-size: 12px; letter-spacing: .16em; line-height: 1.05; }
+  .mood .lead .en { line-height: 1; }
+  .mood .lead .en { margin: 0; }
+  .mood .segs { display: flex; flex: 1; }
+  .seg {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; letter-spacing: .14em; cursor: pointer; position: relative;
+  }
+  .seg .dot { width: 4px; height: 4px; margin-right: 8px; transform: rotate(45deg); }
+
+  /* ───────── A 原味复刻 ───────── */
+  .vA .wrap {
+    background: linear-gradient(180deg, rgba(17,20,24,.95), rgba(10,12,15,.96));
+    border: 1px solid #2b3038;
+    box-shadow: 0 20px 52px rgba(0,0,0,.72), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .vA .brand i { background: #ff7a3d; box-shadow: 0 0 9px #ff7a3d; }
+  .vA .brand span { color: #e7e3db; }
+  .vA .brand b { background: linear-gradient(90deg, rgba(255,122,61,.6), rgba(255,122,61,.12) 30%, transparent); }
+  .vA .btn {
+    background: linear-gradient(180deg, rgba(40,46,54,.96), rgba(23,27,33,.97));
+    border: 1px solid #38404a;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+    color: #ded9d0;
+  }
+  .vA .btn::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+    background: rgba(255,122,61,.5); transition: background .12s;
+  }
+  .vA .btn:hover { background: linear-gradient(180deg, rgba(64,72,82,.98), rgba(34,40,48,.98)); color: #fff; }
+  .vA .btn:hover::after { background: #ff7a3d; box-shadow: 0 0 12px rgba(255,122,61,.75); }
+  .vA .btn.hero { background: linear-gradient(115deg, rgba(104,45,26,.97), rgba(42,26,22,.97)); border-color: #6f3b26; }
+  .vA .btn.hero .tx { color: #fff2e8; }
+  .vA .btn.hero::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: #ff7a3d; }
+  .vA .mood { background: linear-gradient(180deg, rgba(36,41,48,.97), rgba(21,25,30,.97)); border: 1px solid #38404a; }
+  .vA .mood .lead { border-right: 1px solid #38404a; color: #cfc9c1; }
+  .vA .seg { color: #99a1ab; }
+  .vA .seg + .seg { border-left: 1px solid #333a43; }
+  .vA .seg.on {
+    color: #ffd8bd; background: linear-gradient(180deg, rgba(255,122,61,.20), rgba(255,122,61,.10));
+    box-shadow: inset 0 -2px 0 #ff7a3d;
+  }
+  .vA .seg .dot { background: #59616b; }
+  .vA .seg.on .dot { background: #ff7a3d; box-shadow: 0 0 8px #ff7a3d; }
+
+  /* ───────── B 红金合约 ───────── */
+  .vB .wrap {
+    background:
+      radial-gradient(120% 80% at 88% -18%, rgba(217,164,94,.15), transparent 58%),
+      linear-gradient(165deg, rgba(47,21,25,.96), rgba(14,8,10,.97));
+    border: 1px solid rgba(122,68,66,.8);
+    box-shadow: 0 20px 54px rgba(0,0,0,.78), inset 0 0 44px rgba(0,0,0,.42);
+  }
+  .vB .brand i { background: #d9a45e; box-shadow: 0 0 9px rgba(217,164,94,.9); }
+  .vB .brand span { color: #f1e0d6; }
+  .vB .brand b { background: linear-gradient(90deg, rgba(217,164,94,.65), rgba(192,43,50,.3) 34%, transparent); }
+  .vB .btn {
+    background: linear-gradient(180deg, rgba(66,29,34,.96), rgba(25,14,17,.97));
+    border: 1px solid rgba(126,70,68,.8);
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    color: #edddd3;
+  }
+  .vB .btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(115deg, transparent 44%, rgba(217,164,94,.13) 50%, transparent 56%);
+    transform: translateX(-120%); transition: transform .55s;
+  }
+  .vB .btn:hover { border-color: rgba(217,164,94,.9); color: #fff7ef; box-shadow: inset 0 0 26px rgba(192,43,50,.38); }
+  .vB .btn:hover::before { transform: translateX(120%); }
+  .vB .btn.hero {
+    background: linear-gradient(115deg, rgba(128,36,40,.97), rgba(46,18,22,.98));
+    border-color: rgba(217,164,94,.72);
+  }
+  .vB .btn.hero .tx { color: #fff4e8; }
+  .vB .btn.hero .en { opacity: .68; }
+  .vB .mood { background: linear-gradient(180deg, rgba(60,27,31,.97), rgba(24,13,16,.97)); border: 1px solid rgba(126,70,68,.75); }
+  .vB .mood .lead { border-right: 1px solid rgba(126,70,68,.55); color: #e0c8bd; }
+  .vB .seg { color: #b2998f; }
+  .vB .seg + .seg { border-left: 1px solid rgba(126,70,68,.45); }
+  .vB .seg.on {
+    color: #f4d3a4; background: linear-gradient(180deg, rgba(217,164,94,.18), rgba(217,164,94,.06));
+    box-shadow: inset 0 -2px 0 #d9a45e;
+  }
+  .vB .seg .dot { background: #7c6260; }
+  .vB .seg.on .dot { background: #d9a45e; box-shadow: 0 0 9px #d9a45e; }
+
+  /* ───────── C 极简线性 ───────── */
+  .vC .wrap { background: linear-gradient(180deg, rgba(15,15,16,.96), rgba(9,9,10,.97)); border: 1px solid #232326; }
+  .vC .brand i { background: #eae6de; }
+  .vC .brand span { color: #eae6de; letter-spacing: .32em; }
+  .vC .brand b { background: linear-gradient(90deg, rgba(255,255,255,.24), transparent); }
+  .vC .btn { background: transparent; border: 1px solid #333336; color: #cfcac2; }
+  .vC .btn:hover { background: rgba(255,255,255,.05); color: #fff; border-color: #6d6a64; }
+  .vC .btn::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: transparent; transition: background .12s; }
+  .vC .btn:hover::after { background: #eae6de; }
+  .vC .btn.hero { background: linear-gradient(180deg, #f0eae0, #ddd5c8); border-color: #f0eae0; color: #24211d; }
+  .vC .btn.hero .tx { font-weight: 700; }
+  .vC .btn.hero .en { opacity: .45; color: #24211d; }
+  .vC .btn.hero .no { opacity: .35; }
+  .vC .btn.hero::after { background: #24211d; width: 3px; }
+  .vC .mood { background: transparent; border: 1px solid #333336; }
+  .vC .mood .lead { border-right: 1px solid #333336; color: #e0dbd3; }
+  .vC .seg { color: #8d8880; }
+  .vC .seg + .seg { border-left: 1px solid #2b2b2e; }
+  .vC .seg.on { color: #fff; background: rgba(255,255,255,.06); }
+  .vC .seg .dot { background: #5b5852; }
+  .vC .seg.on .dot { background: #eae6de; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<script>
+const BTN = (no, tx, en, cls = '', span = 1) => `
+  <div class="btn ${cls}" style="grid-column: span ${span};">
+    <span class="no">${no}</span>
+    <span class="tx">${tx}</span>
+    <span class="en">${en}</span>
+  </div>`;
+
+function render(kind) {
+  const mood = `
+    <div class="mood">
+      <div class="lead"><span class="tx">情绪</span><span class="en">MOOD</span></div>
+      <div class="segs">
+        <div class="seg on"><i class="dot"></i>普通</div>
+        <div class="seg"><i class="dot"></i>难过</div>
+        <div class="seg"><i class="dot"></i>思考</div>
+      </div>
+    </div>`;
+
+  return `
+    <div class="wrap v${kind}">
+      <div class="brand">
+        <i></i><span>可露希尔 · 采购中心</span><em>CLOSURE · TERMINAL</em><b></b>
+      </div>
+      <div class="row" style="grid-template-columns: 1fr;">${mood}</div>
+      <div class="row mid">
+        ${BTN('01', '控制面板', 'CONTROL PANEL', 'hero', 3)}
+        ${BTN('02', '鼠标穿透', 'PASS THROUGH', '', 1)}
+        ${BTN('03', '控制干员', 'WASD', '', 1)}
+        ${BTN('04', '重置位置', 'RESET POS', '', 1)}
+      </div>
+      <div class="row sub">
+        ${BTN('05', '原版立绘', 'FORM · SKIN', '', 2)}
+        ${BTN('06', '基建小人', 'FORM · BASE', '', 2)}
+        ${BTN('07', '放大', 'ZOOM +', '', 1)}
+        ${BTN('08', '缩小', 'ZOOM −', '', 1)}
+      </div>
+    </div>`;
+}
+
+const v = new URLSearchParams(location.search).get('v') || 'A';
+document.getElementById('stage').innerHTML = render(v);
+</script>
+</body>
+</html>

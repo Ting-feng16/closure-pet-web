@@ -1,23 +1,28 @@
 {
   "channel": "beta",
-  "latest": "4.5.1",
-  "date": "2026-12-12",
-  "notes": "· 修了：点启动等 32 秒就报「服务起不来」，其实模型还要再等 20 秒才加载完\n· 修了：等待期间状态行不刷新，看着像卡死，现在会实时显示已等几秒\n· 改：报错不再一律让你查 Python 路径，路径真不对才这么说",
+  "latest": "4.6.0",
+  "date": "2026-12-14",
+  "notes": "· 新：右键可露希尔弹出的是完整的方舟主界面，控制面板、对话都收进同一个看板\n· 新：控制面板和对话从独立小窗改成了看板里的第二页、第三页\n· 新：进程里第一次打开菜单会播一遍 PRTS 开机动画\n· 新：对话页里代表你的博士头像，可以自己上传图片换掉\n· 新：硬件挂牌重做，跟着主界面那套深色细边视觉走\n· 新：主界面两张卡改成「立绘形态 / 基建形态」，点下去变什么一目了然\n· 修：控制面板、对话页里所有按钮点了没反应（点击被窗口拖拽区吞掉了）",
   "min": "4.2.2",
   "full": {
-    "url": "https://github.com/Ting-feng16/closure-pet-web/releases/download/v4.5.1/ClosurePetWeb-4.5.1-win-x64.zip",
-    "size": 404559606
+    "url": "https://github.com/Ting-feng16/closure-pet-web/releases/download/v4.6.0/ClosurePetWeb-4.6.0-win-x64.zip",
+    "size": 392337265
   },
   "patches": [
     {
-      "from": "4.5.0",
-      "url": "https://github.com/Ting-feng16/closure-pet-web/releases/download/v4.5.1/patch-4.5.0-to-4.5.1.zip",
-      "size": 29626
+      "url": "https://github.com/Ting-feng16/closure-pet-web/releases/download/v4.6.0/patch-4.5.1-to-4.6.0.zip",
+      "size": 22967571,
+      "from": "4.5.1"
     },
     {
-      "from": "4.4.0",
+      "url": "https://github.com/Ting-feng16/closure-pet-web/releases/download/v4.5.1/patch-4.5.0-to-4.5.1.zip",
+      "size": 29626,
+      "from": "4.5.0"
+    },
+    {
       "url": "https://github.com/Ting-feng16/closure-pet-web/releases/download/v4.5.0/patch-4.4.0-to-4.5.0.zip",
-      "size": 1321622
+      "size": 1321622,
+      "from": "4.4.0"
     }
   ]
 }

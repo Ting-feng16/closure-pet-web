@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-user-select:none; }
+  html,body { width:480px; height:384px; overflow:hidden; background:#05070a;
+    font-family:"Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",sans-serif; }
+  #scene { position:fixed; inset:0; overflow:hidden; }
+  #scene .ph { position:absolute; inset:-60px; background:url("assets/ui/panel-bg.jpg") 42% 16% / cover no-repeat;
+    filter:blur(3px) saturate(1.25) brightness(1.02); }
+  #scene .ov { position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 76% 34%, rgba(56,132,163,.42), transparent 52%),
+      radial-gradient(circle at 92% 86%, rgba(190,92,66,.34), transparent 46%),
+      linear-gradient(100deg, rgba(10,14,20,.30) 0%, rgba(8,11,16,.34) 58%, rgba(6,8,12,.44) 100%); }
+  #scene .ov::before { content:""; position:absolute; inset:0;
+    background:radial-gradient(120% 90% at 18% 10%, rgba(255,150,120,.20), transparent 60%),
+               radial-gradient(90% 80% at 90% 90%, rgba(60,90,130,.28), transparent 65%); }
+  #scene .ov::after { content:""; position:absolute; inset:0;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px); }
+  #wrap { position:fixed; inset:0; }
+
+  /* ── 卡片基座 ── */
+  .card {
+    position:absolute; overflow:hidden; cursor:pointer;
+    background:rgba(240,243,245,.965);
+    box-shadow:0 2px 12px rgba(0,0,0,.34), inset 0 0 0 1px rgba(255,255,255,.55);
+    transition:transform .12s, box-shadow .12s, background .12s;
+  }
+  .card:hover { background:#f8fafb; transform:translateY(-1px);
+    box-shadow:0 4px 16px rgba(0,0,0,.4), inset 0 0 0 1px #fff; }
+  .card .ic { position:absolute; right:-6px; bottom:-8px; width:82px; height:82px; opacity:.075;
+    pointer-events:none; }
+  .card .ic svg { width:100%; height:100%; fill:#0d1114; }
+  .ttl { position:absolute; left:12px; top:9px; color:#12161a; font-size:25px; font-weight:800;
+    letter-spacing:.04em; line-height:1.12; text-shadow:0 1px 0 rgba(255,255,255,.7); }
+  .ttl.sm { font-size:20px; top:11px; }
+  .ttl .sub { display:block; margin-top:3px; font-family:Consolas,monospace; font-size:8px;
+    font-weight:400; letter-spacing:.22em; color:#6b757d; text-shadow:none; }
+
+  /* ── 主角卡：控制面板 ── */
+  .hero { left:10px; top:10px; width:252px; height:116px; }
+  .hero .num { position:absolute; left:12px; top:14px; color:#12161a; font-size:34px;
+    font-weight:800; letter-spacing:-.02em; line-height:1; font-family:"Segoe UI",sans-serif; }
+  .hero .num i { display:block; font-size:8px; font-style:normal; font-weight:700; letter-spacing:.2em; opacity:.5; font-family:Consolas,monospace; }
+  .hero .bar { position:absolute; left:12px; bottom:12px; height:22px; padding:0 8px;
+    display:flex; align-items:center; gap:6px; background:#0f1316; color:#e8ecef;
+    font-size:10px; letter-spacing:.08em; }
+  .hero .bar b { font-weight:700; }
+  .hero .bar span { opacity:.55; font-family:Consolas,monospace; font-size:9px; }
+  .hero .who { position:absolute; right:12px; top:18px; text-align:right; }
+  .hero .who .t { font-size:26px; font-weight:800; color:#12161a; letter-spacing:.04em; line-height:1.1; }
+  .hero .who .e { font-family:Consolas,monospace; font-size:8px; letter-spacing:.2em; color:#6b757d; }
+  .hero .now { position:absolute; right:12px; bottom:17px; font-size:8px; color:#4d575e;
+    letter-spacing:.1em; text-align:right; line-height:1.4; }
+  .hero .now b { color:#2f7d95; font-weight:700; font-size:9px; margin-right:3px; }
+
+  /* ── 唱片机 banner ── */
+  .banner { left:268px; top:10px; width:202px; height:74px; background:#15181c;
+    box-shadow:0 2px 12px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.14); overflow:hidden; }
+  .banner:hover { background:#1b1f24; }
+  .banner .bg { position:absolute; inset:0; background:url("assets/ui/panel-bg.jpg") center 30%/cover;
+    opacity:.5; filter:saturate(1.2) contrast(1.1); }
+  .banner .bg::after { content:""; position:absolute; inset:0;
+    background:linear-gradient(90deg, rgba(10,13,16,.94) 38%, rgba(10,13,16,.15)); }
+  .banner .disc { position:absolute; right:10px; top:50%; width:44px; height:44px; margin-top:-22px;
+    border-radius:50%; background:conic-gradient(from 0deg,#2a2f35,#111417,#2a2f35,#111417,#2a2f35);
+    box-shadow:0 0 0 1px rgba(255,255,255,.2), inset 0 0 0 12px rgba(0,0,0,.55); }
+  .banner .disc::after { content:""; position:absolute; inset:17px; border-radius:50%; background:#c8443c; }
+  .banner .tx { position:absolute; left:12px; top:12px; color:#fff; font-size:19px; font-weight:800;
+    letter-spacing:.08em; }
+  .banner .en { position:absolute; left:12px; bottom:11px; font-family:Consolas,monospace;
+    font-size:8px; letter-spacing:.22em; color:rgba(255,255,255,.6); }
+
+  /* ── 小功能按钮（说话 / 退出） ── */
+  .mini { height:36px; background:rgba(240,243,245,.96); display:flex; align-items:center;
+    justify-content:center; font-size:14px; font-weight:700; color:#1a1f24; letter-spacing:.06em; }
+  .mini.dark { background:rgba(20,24,28,.86); color:#e6eaec; box-shadow:inset 0 0 0 1px rgba(255,255,255,.16); }
+  .mini.dark:hover { background:rgba(196,62,54,.92); color:#fff; }
+
+  /* ── 蓝色块系 ── */
+  .blue { background:linear-gradient(180deg,#7bc6d8,#5aa9bd); color:#fff; }
+  .blue:hover { background:linear-gradient(180deg,#8ed3e3,#63b6ca); }
+  .blue .ttl { color:#fff; text-shadow:0 1px 2px rgba(0,40,55,.35); }
+  .blue .ic svg { fill:#0b4c60; }
+  .blue .ic { opacity:.18; }
+  .deep { background:linear-gradient(180deg,#3790a8,#24697f); color:#fff; }
+  .deep:hover { background:linear-gradient(180deg,#43a0ba,#2a7891); }
+  .deep .ttl { color:#fff; text-shadow:0 1px 2px rgba(0,30,45,.4); }
+
+  /* ── 第二排 ── */
+  .b2 { top:134px; height:68px; }
+
+  /* ── 情绪条 ── */
+  .mood { left:10px; top:210px; width:300px; height:84px; cursor:default;
+    background:linear-gradient(180deg,#79c3d6,#54a4b8); }
+  .mood .lb { position:absolute; left:14px; top:9px; color:#fff; }
+  .mood .lb .t { font-size:20px; font-weight:800; letter-spacing:.1em; text-shadow:0 1px 2px rgba(0,40,55,.3); }
+  .mood .lb .e { display:block; font-family:Consolas,monospace; font-size:8px; opacity:.7; letter-spacing:.22em; }
+  .mood .segs { position:absolute; left:14px; right:14px; bottom:10px; display:flex; gap:6px; }
+  .mood .seg { flex:1; height:26px; display:flex; align-items:center; justify-content:center;
+    background:rgba(255,255,255,.22); color:#fff; font-size:13px; font-weight:700;
+    letter-spacing:.06em; cursor:pointer; transition:.12s; }
+  .mood .seg:hover { background:rgba(255,255,255,.36); }
+  .mood .seg.on { background:#fff; color:#1a5f74; box-shadow:0 2px 8px rgba(0,30,45,.25); }
+
+  /* ── 放大缩小 ── */
+  .zoom { width:120px; height:40px; left:318px; }
+  .zoom .sym { position:absolute; left:12px; top:50%; transform:translateY(-50%);
+    font-size:22px; font-weight:800; font-family:"Segoe UI",sans-serif; line-height:1; opacity:.9; }
+  .zoom .tx2 { position:absolute; right:12px; top:50%; transform:translateY(-50%);
+    font-size:14px; font-weight:700; letter-spacing:.1em; }
+
+  /* ── 第四排 ── */
+  .b4 { top:304px; height:70px; }
+  .tiny { position:absolute; left:12px; bottom:8px; font-family:Consolas,monospace; font-size:8px;
+    letter-spacing:.16em; opacity:.62; }
+  .badge { position:absolute; right:-1px; top:-1px; background:#c03a34; color:#fff; font-size:9px;
+    font-weight:700; padding:2px 6px 3px; letter-spacing:.08em; }
+  .dot { position:absolute; right:12px; bottom:11px; width:7px; height:7px; border-radius:50%;
+    background:#2f7d95; box-shadow:0 0 0 3px rgba(47,125,149,.22); }
+  .dot.off { background:#9aa4ab; box-shadow:0 0 0 3px rgba(154,164,171,.2); }
+
+  /* ═══ V2：夜战深色 ═══ */
+  .v2 .card { background:rgba(22,26,31,.94);
+    box-shadow:0 2px 12px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.12); }
+  .v2 .card:hover { background:rgba(34,39,45,.95); box-shadow:0 4px 18px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.3); }
+  .v2 .card .ic svg { fill:#fff; }
+  .v2 .card .ic { opacity:.09; }
+  .v2 .ttl { color:#f2f5f7; text-shadow:0 1px 3px rgba(0,0,0,.8); }
+  .v2 .ttl .sub { color:rgba(255,255,255,.42); }
+  .v2 .hero .num { color:#fff; }
+  .v2 .hero .who .t { color:#fff; }
+  .v2 .hero .who .e { color:rgba(255,255,255,.42); }
+  .v2 .hero .bar { background:rgba(0,0,0,.55); color:#dfe5e9; }
+  .v2 .hero .now { color:rgba(255,255,255,.55); }
+  .v2 .hero .now b { color:#63c0d8; }
+  .v2 .mini { background:rgba(22,26,31,.94); color:#e6eaec; box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); }
+  .v2 .blue { background:linear-gradient(180deg,rgba(90,175,197,.9),rgba(48,124,145,.9)); }
+  .v2 .deep { background:linear-gradient(180deg,rgba(52,140,163,.9),rgba(30,96,116,.9)); }
+  .v2 .mood { background:linear-gradient(180deg,rgba(88,172,195,.88),rgba(44,118,138,.9)); }
+  .v2 .dot { background:#63c0d8; box-shadow:0 0 0 3px rgba(99,192,216,.18); }
+</style>
+</head>
+<body>
+<div id="scene"><div class="ph"></div><div class="ov"></div></div>
+<div id="wrap" class="v1">
+
+  <!-- 控制面板 -->
+  <div class="card hero">
+    <div class="ic"><svg viewBox="0 0 100 100"><path d="M50 6l7 12 14-4 3 14 14 5-6 13 10 10-10 10 6 13-14 5-3 14-14-4-7 12-7-12-14 4-3-14-14-5 6-13-10-10 10-10-6-13 14-5 3-14 14 4z"/></svg></div>
+    <div class="num"><i>NO.</i>9</div>
+    <div class="who"><div class="t">控制面板</div><div class="e">CONTROL PANEL</div></div>
+    <div class="now"><b>已是最新</b>4.6.0</div>
+    <div class="bar"><b>功能</b><span>/ 9 项</span></div>
+  </div>
+
+  <!-- 唱片机 -->
+  <div class="card banner">
+    <div class="bg"></div>
+    <div class="disc"></div>
+    <div class="tx">唱片机</div>
+    <div class="en">CLOSURE FM</div>
+  </div>
+
+  <!-- 说话 / 退出 -->
+  <div class="card mini" style="left:268px; top:90px; width:110px; height:30px;">和她说句话</div>
+  <div class="card mini dark" style="left:384px; top:90px; width:86px; height:30px;">退出</div>
+
+  <!-- 原版立绘 / 基建小人 -->
+  <div class="card b2" style="left:10px; width:110px;">
+    <div class="ic"><svg viewBox="0 0 100 100"><circle cx="50" cy="30" r="18"/><path d="M14 96c0-20 16-32 36-32s36 12 36 32z"/></svg></div>
+    <div class="ttl sm" style="font-size:19px;">原版立绘<span class="sub">FORM · SKIN</span></div>
+  </div>
+  <div class="card b2" style="left:126px; width:180px;">
+    <div class="ic"><svg viewBox="0 0 100 100"><path d="M50 8L92 40v52H62V64H38v28H8V40z"/></svg></div>
+    <div class="ttl sm" style="font-size:19px;">基建小人<span class="sub">FORM · BASE</span></div>
+  </div>
+
+  <!-- 情绪 -->
+  <div class="card mood">
+    <div class="ic" style="right:-2px; bottom:-14px; width:88px; height:88px; opacity:.14;"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42"/><circle cx="36" cy="40" r="6" fill="#fff"/><circle cx="64" cy="40" r="6" fill="#fff"/><path d="M32 60c6 10 30 10 36 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg></div>
+    <div class="lb"><div class="t">情绪</div><div class="e">MOOD</div></div>
+    <div class="segs">
+      <div class="seg on">普通</div>
+      <div class="seg">难过</div>
+      <div class="seg">思考</div>
+    </div>
+  </div>
+
+  <!-- 放大 / 缩小 -->
+  <div class="card deep zoom" style="top:210px;">
+    <div class="sym">+</div><div class="tx2">放大</div>
+  </div>
+  <div class="card deep zoom" style="top:254px;">
+    <div class="sym">−</div><div class="tx2">缩小</div>
+  </div>
+
+  <!-- 鼠标穿透 / 控制干员 / 重置位置 -->
+  <div class="card b4" style="left:10px; width:110px;">
+    <div class="ic" style="width:76px; height:76px;"><svg viewBox="0 0 100 100"><path d="M10 50c14-19 66-19 80 0-14 19-66 19-80 0z"/><path d="M14 14l72 72" stroke="#0d1114" stroke-width="9"/></svg></div>
+    <div class="ttl sm" style="font-size:19px;">穿透<span class="sub">PASS</span></div>
+    <div class="dot off"></div>
+  </div>
+  <div class="card b4 blue" style="left:126px; width:170px;">
+    <div class="ic" style="width:82px; height:82px;"><svg viewBox="0 0 100 100"><path d="M50 4l38 22v48L50 96 12 74V26z"/></svg></div>
+    <div class="ttl sm" style="font-size:19px;">控制干员<span class="sub">WASD</span></div>
+  </div>
+  <div class="card b4" style="left:302px; width:140px;">
+    <div class="ic" style="width:80px; height:80px;"><svg viewBox="0 0 100 100"><path d="M8 34l42-22 42 22-42 22zM8 50l42 22 42-22M8 66l42 22 42-22"/></svg></div>
+    <div class="ttl sm" style="font-size:19px;">重置位置<span class="sub">RESET</span></div>
+    
+  </div>
+
+</div>
+<script>
+  const v = new URLSearchParams(location.search).get('v') || '1';
+  document.getElementById('wrap').className = 'v' + v;
+</script>
+</body>
+</html>

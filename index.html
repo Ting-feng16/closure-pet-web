@@ -48,11 +48,29 @@
     padding: 3px 9px; border-radius: 4px; font: 11px "Microsoft YaHei UI", sans-serif;
     display: none; white-space: nowrap;
   }
+  /* 基建形态：选中干员的脚下光环 */
+  #selring {
+    position: absolute; left: 50%; bottom: 11%;
+    width: 58%; height: 13%;
+    transform: translateX(-50%);
+    border: 2px solid rgba(242,206,132,.9);
+    border-radius: 50%;
+    box-shadow: 0 0 14px rgba(242,206,132,.45), inset 0 0 16px rgba(242,206,132,.18);
+    pointer-events: none; display: none;
+    animation: selpulse 1.5s ease-in-out infinite;
+  }
+  #selring::after {
+    content: ''; position: absolute; inset: 18%;
+    border: 1px dashed rgba(242,206,132,.45);
+    border-radius: 50%;
+  }
+  @keyframes selpulse { 50% { opacity: .5; } }
 </style>
 </head>
 <body>
 <div id="stage">
   <canvas id="c" width="200" height="200"></canvas>
+  <div id="selring"></div>
   <div id="hud"></div>
   <div id="toast"></div>
   <div id="menu"></div>

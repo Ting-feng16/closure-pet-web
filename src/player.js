@@ -28,6 +28,9 @@ class ClipPlayer {
     this.onFinish = null;
     this.onProgress = null;      // (cur, total)
 
+    this.shown = 0;              // 已真正上屏的帧数（漫游位移按它驱动）
+    this.starve = false;         // 缓存供不上、这一拍没推进
+
     this._bufCache = new Map();  // clip -> ArrayBuffer（LRU 保留少量）
     this._bufOrder = [];
   }
@@ -73,7 +76,7 @@ class ClipPlayer {
 
   _pump() {
     if (this.pumpTimer) return;
-    this.pumpTimer = setInterval(() => this._pumpOnce(), 8);
+    this.pumpTimer = setInterval(() => this._pumpOnce(), 4);
   }
 
   _pumpOnce() {
@@ -129,7 +132,12 @@ class ClipPlayer {
       // 取出即消费：从窗口移除，让 pump 补下一帧；bitmap 生命周期交给显示层
       this.cache.delete(nxt);
       this.cur = nxt;
+      this.shown += 1;
+      this.starve = false;
       if (this.onFrame) this.onFrame(f);
+    } else {
+      // 缓存空了：这一拍画面不动，调用方据此停住位移，别出现"人不动腿在滑"
+      this.starve = true;
     }
     if (this.onProgress) this.onProgress(this.cur, this.total);
   }
@@ -157,7 +165,11 @@ class ClipPlayer {
     if (f) {
       this.cache.delete(target);
       this.cur = target;
+      this.shown += n;
+      this.starve = false;
       if (this.onFrame) this.onFrame(f);
+    } else {
+      this.starve = true;
     }
     if (this.onProgress) this.onProgress(this.cur, this.total);
   }
@@ -171,8 +183,9 @@ class ClipPlayer {
     let n = 0;
     while (this.acc >= step && n < 8) { this.acc -= step; n += 1; }
     if (!n) return;
-    if (n === 1) this._advance();
-    else this._advanceN(n);
+    // 落后时不追帧：追帧会看到画面一顿再猛地跳一格，就是待机"抽风"的来源
+    if (n > 1) this.acc = Math.min(this.acc, step * 0.5);
+    this._advance();
   }
 
   setRate(r) { this.rate = Math.max(0.05, r); }

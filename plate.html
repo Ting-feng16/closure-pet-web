@@ -10,102 +10,148 @@
 <body>
 <canvas id="c"></canvas>
 <script>
-const FONT = 'ArkPixel12';
-const CH = 5, GAP = 10, SEG_GAP = 6, PADX = 8, PADY = 4;
+// 硬件挂牌 · 方舟主看板同源风格
+// 单行：负载竖条 + 指标名 + 数值，左上/右下切角，左侧强调条
+const F = '"Bahnschrift","DIN Alternate","Segoe UI Variable",Consolas,"Microsoft YaHei UI",sans-serif';
 
-let fontReady = false;
-const ready = (async () => {
-  try {
-    const f = new FontFace(FONT, 'url(assets/fonts/ArkPixel12.ttf)');
-    await f.load();
-    document.fonts.add(f);
-  } catch (e) { console.log('font fail', e && e.message); }
-  fontReady = true;
-})();
-window.bootReady = ready;
+const H = 26;        // 总高
+const PADX = 10;     // 左右内边距
+const SEP = 13;      // 段间距（含分隔线）
+const BARW = 3;      // 负载竖条宽
+const BARH = 12;     // 负载竖条高
+const CH = 6;        // 切角尺寸
+const EDGE = 1;      // 画布留边
 
-function oct(ctx, x, y, w, h, ch) {
+const C = {
+  bg: '#0a1016',
+  edge: 'rgba(120,190,210,.34)',
+  accent: 'rgba(122,198,216,.62)',
+  name: 'rgba(160,198,210,.78)',
+  val: '#eef8fb',
+  sep: 'rgba(120,190,210,.18)',
+  tri: 'rgba(120,198,216,.55)',
+};
+
+// 负载色柔化：主进程给的是高饱和红黄绿，这里压一档，贴方舟冷调
+const LV = (c) => (c === '#ff5d73' ? '#e0687c' : (c === '#ffd166' ? '#e3bf68' : '#66cfa4'));
+
+window.bootReady = Promise.resolve();
+
+// 左上 + 右下切角矩形路径
+function chamfer(ctx, x, y, w, h, ch) {
   ctx.beginPath();
   ctx.moveTo(x + ch, y);
-  ctx.lineTo(x + w - ch, y);
-  ctx.lineTo(x + w, y + ch);
+  ctx.lineTo(x + w, y);
   ctx.lineTo(x + w, y + h - ch);
   ctx.lineTo(x + w - ch, y + h);
-  ctx.lineTo(x + ch, y + h);
-  ctx.lineTo(x, y + h - ch);
+  ctx.lineTo(x, y + h);
   ctx.lineTo(x, y + ch);
   ctx.closePath();
-}
-
-function octInset(ctx, x, y, w, h, ch, ..._unused) {
-  oct(ctx, x, y, w, h, ch);
 }
 
 function draw(segs) {
   const cv = document.getElementById('c');
   const ctx = cv.getContext('2d');
   const dpr = window.devicePixelRatio || 1;
-  ctx.font = '12px ' + FONT;
-  ctx.textBaseline = 'middle';
 
-  const widths = segs.map((s) => 6 + SEG_GAP + ctx.measureText(s.name + ' ' + s.val).width);
-  const base = widths.reduce((a, b) => a + b, 0) + GAP * Math.max(0, segs.length - 1);
-  const w = Math.round(base + PADX * 2 + 4);
-  const h = Math.round(12) + PADY * 2 + 2;
+  const fontName = (s) => {
+    ctx.letterSpacing = '0.08em';
+    ctx.font = '600 10px ' + F;
+    return ctx.measureText(s).width;
+  };
+  const fontVal = (s) => {
+    ctx.letterSpacing = '0px';
+    ctx.font = '600 12.5px ' + F;
+    return ctx.measureText(s).width;
+  };
 
-  cv.width = Math.round((w + 6) * dpr);
-  cv.height = Math.round((h + 6) * dpr);
-  cv.style.width = (w + 6) + 'px';
-  cv.style.height = (h + 6) + 'px';
+  // 数值按 "100%" 预留，保证刷新时总宽不抖动
+  const slotW = fontVal('100%');
+  const nameWs = segs.map((s) => fontName(s.name));
+  const segWs = segs.map((s, i) => BARW + 5 + nameWs[i] + 7 + slotW);
+
+  const inner = segWs.reduce((a, b) => a + b, 0) + SEP * Math.max(0, segs.length - 1);
+  const w = Math.round(PADX * 2 + inner + 10);   // 右侧给三角装饰留 10
+  const h = H;
+
+  cv.width = Math.round((w + EDGE * 2) * dpr);
+  cv.height = Math.round((h + EDGE * 2) * dpr);
+  cv.style.width = (w + EDGE * 2) + 'px';
+  cv.style.height = (h + EDGE * 2) + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w + 6, h + 6);
+  ctx.clearRect(0, 0, w + EDGE * 2, h + EDGE * 2);
 
-  // 硬阴影
-  oct(ctx, 4, 4, w, h, CH);
-  ctx.fillStyle = '#0b0610';
+  const x0 = EDGE, y0 = EDGE;
+
+  // 底板
+  chamfer(ctx, x0 + 0.5, y0 + 0.5, w - 1, h - 1, CH);
+  ctx.fillStyle = C.bg;
   ctx.fill();
+
+  // 顶部高光（科技感：上亮下暗）
+  const g = ctx.createLinearGradient(0, y0, 0, y0 + h * 0.6);
+  g.addColorStop(0, 'rgba(180,235,250,.07)');
+  g.addColorStop(1, 'rgba(180,235,250,0)');
+  chamfer(ctx, x0 + 0.5, y0 + 0.5, w - 1, h - 1, CH);
+  ctx.fillStyle = g;
+  ctx.fill();
+
+  // 左侧强调条（与看板卡片 .c::after 同款）
+  ctx.fillStyle = C.accent;
+  ctx.fillRect(x0 + 0.5, y0 + CH + 1, 2, h - 1 - CH * 2);
 
   // 外框
-  oct(ctx, 0, 0, w, h, CH);
-  ctx.fillStyle = '#7a3fa0';
-  ctx.fill();
+  chamfer(ctx, x0 + 0.5, y0 + 0.5, w - 1, h - 1, CH);
+  ctx.strokeStyle = C.edge;
+  ctx.lineWidth = 1;
+  ctx.stroke();
 
-  // 内底
+  // 右上角斜切装饰
   ctx.beginPath();
-  ctx.moveTo(CH - 1, 2);
-  ctx.lineTo(w - CH + 1, 2);
-  ctx.lineTo(w - 2, CH - 1);
-  ctx.lineTo(w - 2, h - CH + 1);
-  ctx.lineTo(w - CH + 1, h - 2);
-  ctx.lineTo(CH - 1, h - 2);
-  ctx.lineTo(2, h - CH + 1);
-  ctx.lineTo(2, CH - 1);
+  ctx.moveTo(x0 + w - 1 - 9, y0 + 1.5);
+  ctx.lineTo(x0 + w - 1.5, y0 + 1.5);
+  ctx.lineTo(x0 + w - 1.5, y0 + 9.5);
   ctx.closePath();
-  ctx.fillStyle = '#24112f';
+  ctx.fillStyle = C.tri;
   ctx.fill();
 
-  let x = PADX;
+  // 指标段
+  let x = x0 + PADX;
+  const cy = y0 + h / 2;
   segs.forEach((s, i) => {
-    ctx.fillStyle = s.level;
-    ctx.fillRect(x, (h - 6) / 2, 6, 6);
-    x += 6 + SEG_GAP;
-    ctx.fillStyle = '#f4e7c3';
-    const head = s.name + ' ';
-    ctx.fillText(head, x, Math.round(h / 2));
-    x += ctx.measureText(head).width;
-    ctx.fillStyle = s.color;
-    ctx.fillText(s.val, x, Math.round(h / 2));
-    x += ctx.measureText(s.val).width + GAP;
-    void i;
+    // 负载竖条
+    ctx.fillStyle = LV(s.level || C.accent);
+    ctx.fillRect(x, cy - BARH / 2, BARW, BARH);
+    x += BARW + 5;
+
+    // 指标名
+    ctx.letterSpacing = '0.08em';
+    ctx.font = '600 10px ' + F;
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.name;
+    ctx.fillText(s.name, x, cy + 0.5);
+    x += nameWs[i] + 7;
+
+    // 数值（左对齐、槽位固定）
+    ctx.letterSpacing = '0px';
+    ctx.font = '600 12.5px ' + F;
+    ctx.fillStyle = C.val;
+    ctx.fillText(s.val, x, cy + 0.5);
+    x += slotW;
+
+    // 分隔线
+    if (i < segs.length - 1) {
+      x += SEP / 2;
+      ctx.fillStyle = C.sep;
+      ctx.fillRect(Math.round(x), cy - 5, 1, 10);
+      x += SEP / 2;
+    }
   });
 
-  return { w: w + 6, h: h + 6 };
+  return { w: w + EDGE * 2, h: h + EDGE * 2 };
 }
 
-window.renderPlate = async (segs) => {
-  await ready;
-  return draw(segs || []);
-};
+window.renderPlate = async (segs) => draw(segs || []);
 </script>
 </body>
 </html>

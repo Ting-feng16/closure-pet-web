@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>可露希尔 · 反馈</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;outline:none;}
+  html,body{width:100%;height:100%;overflow:hidden;background:#05080c;
+    font-family:"Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",sans-serif;color:#e8f2f6;}
+  body::before{content:"";position:fixed;left:0;top:0;width:100%;height:100%;
+    background:
+      radial-gradient(60% 46% at 82% 8%, rgba(73,165,184,.16), transparent 62%),
+      radial-gradient(50% 40% at 6% 96%, rgba(191,58,48,.10), transparent 66%);
+    pointer-events:none;}
+  .scan{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;opacity:.05;
+    background:repeating-linear-gradient(0deg, rgba(150,225,255,.5) 0 1px, transparent 1px 4px);}
+  .wrap{position:relative;width:100%;height:100%;padding:0 22px 20px;display:flex;flex-direction:column;}
+
+  .bar{height:38px;display:flex;align-items:center;gap:10px;-webkit-app-region:drag;margin:0 -22px;padding:0 18px;
+    background:linear-gradient(180deg,rgba(9,14,19,.9),rgba(9,14,19,0));}
+  .bar .t{font-size:12px;font-weight:800;letter-spacing:.22em;color:#fff;}
+  .bar .t em{font-style:normal;font-family:"Bahnschrift",Consolas,monospace;font-size:8px;
+    letter-spacing:.34em;color:rgba(150,215,235,.55);margin-left:8px;}
+  .bar .sp{flex:1;}
+  .bar .close{width:24px;height:22px;display:flex;align-items:center;justify-content:center;
+    font-size:13px;color:rgba(255,255,255,.5);cursor:pointer;-webkit-app-region:no-drag;transition:.12s;}
+  .bar .close:hover{background:rgba(191,58,48,.9);color:#fff;}
+
+  .to{font-family:"Bahnschrift",Consolas,monospace;font-size:9px;letter-spacing:.16em;
+    color:rgba(150,215,235,.62);margin:2px 0 14px;}
+
+  .row{display:flex;gap:6px;margin-bottom:10px;}
+  .chip{height:26px;padding:0 13px;display:flex;align-items:center;font-size:11px;letter-spacing:.08em;
+    color:rgba(190,220,228,.72);cursor:pointer;background:rgba(90,170,190,.08);
+    box-shadow:inset 0 0 0 1px rgba(120,190,210,.24);transition:.12s;}
+  .chip:hover{color:#fff;background:rgba(73,165,184,.24);}
+  .chip.on{color:#fff;background:rgba(73,165,184,.42);box-shadow:inset 0 0 0 1px rgba(160,230,245,.75);}
+
+  input,textarea{width:100%;background:rgba(9,15,20,.92);border:0;color:#eef6f9;
+    box-shadow:inset 0 0 0 1px rgba(120,190,210,.22);font-family:inherit;-webkit-user-select:text;}
+  input:focus,textarea:focus{box-shadow:inset 0 0 0 1px rgba(150,225,245,.6);}
+  input{height:34px;padding:0 12px;font-size:12px;letter-spacing:.04em;margin-bottom:9px;}
+  textarea{flex:1;min-height:120px;padding:10px 12px;font-size:12px;line-height:1.65;resize:none;margin-bottom:9px;}
+  input::placeholder,textarea::placeholder{color:rgba(150,185,195,.4);}
+
+  .meta{font-family:"Bahnschrift",Consolas,monospace;font-size:8px;letter-spacing:.1em;
+    color:rgba(150,185,195,.42);line-height:1.7;margin-bottom:10px;word-break:break-all;}
+
+  .frow{display:flex;align-items:center;gap:12px;}
+  .frow .hint{flex:1;font-size:9px;color:rgba(150,185,195,.5);line-height:1.55;}
+  .frow .btn{height:34px;padding:0 22px;display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:700;letter-spacing:.14em;color:#fff;cursor:pointer;
+    background:linear-gradient(166deg,#3f9db0,#1c6a7c);box-shadow:inset 0 0 0 1px rgba(175,232,244,.45);transition:.12s;}
+  .frow .btn:hover{background:linear-gradient(166deg,#4fb0c6,#227a8c);}
+  .frow .btn.ok{background:linear-gradient(166deg,#2f8f5c,#176040);}
+  .frow .btn:active{transform:translateY(1px);}
+  .corner{position:fixed;width:14px;height:14px;border:1px solid rgba(150,215,235,.4);pointer-events:none;}
+  .corner.tl{left:8px;top:8px;border-right:0;border-bottom:0;}
+  .corner.br{right:8px;bottom:8px;border-left:0;border-top:0;}
+</style>
+</head>
+<body>
+<div class="scan"></div>
+<div class="corner tl"></div><div class="corner br"></div>
+<div class="wrap">
+  <div class="bar">
+    <div class="t">反馈<em>FEEDBACK</em></div>
+    <div class="sp"></div>
+    <div class="close" id="fbClose">✕</div>
+  </div>
+
+  <div class="to">TO · 2589210281@qq.com</div>
+
+  <div class="row" id="types">
+    <div class="chip on" data-t="Bug">Bug</div>
+    <div class="chip" data-t="界面建议">界面建议</div>
+    <div class="chip" data-t="功能建议">功能建议</div>
+    <div class="chip" data-t="其他">其他</div>
+  </div>
+
+  <input id="ttl" maxlength="60" placeholder="一句话说清问题 / 想要什么" />
+  <textarea id="dtl" placeholder="详细描述：怎么操作、出现什么、期望是什么。&#10;如果有截图，发送后可以直接把图贴在邮件里。"></textarea>
+  <input id="ct" maxlength="60" placeholder="联系方式（可选，方便我回你）" />
+
+  <div class="meta" id="meta">--</div>
+
+  <div class="frow">
+    <div class="hint" id="hint">点发送会把内容复制到剪贴板，再帮你打开 QQ 邮箱，粘贴就能发。</div>
+    <div class="btn" id="send">发送</div>
+  </div>
+</div>
+
+<script>
+const API = window.fbApi || { meta: async () => ({}), send: async () => ({ ok: false }), close: () => {} };
+const $ = (s) => document.querySelector(s);
+let type = 'Bug';
+let meta = {};
+
+document.querySelectorAll('#types .chip').forEach((el) => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('#types .chip').forEach((x) => x.classList.remove('on'));
+    el.classList.add('on');
+    type = el.dataset.t;
+  });
+});
+
+$('#fbClose').addEventListener('click', () => API.close());
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') API.close(); });
+
+(async function initMeta() {
+  try { meta = await API.meta(); } catch (_) {}
+  const m = meta || {};
+  $('#meta').textContent = 'AUTO · ' + [m.version, m.platform, '形态 ' + m.form, m.time].filter(Boolean).join('　');
+})();
+
+let busy = false;
+let sent = false;
+$('#send').addEventListener('click', async () => {
+  if (busy) return;
+  if (sent) { API.openMail(); return; }
+  const title = $('#ttl').value.trim();
+  const detail = $('#dtl').value.trim();
+  if (!title && !detail) {
+    $('#hint').textContent = '至少写一句话再发。';
+    $('#hint').style.color = 'rgba(224,90,78,.9)';
+    return;
+  }
+  busy = true;
+  const btn = $('#send');
+  btn.textContent = '处理中…';
+  const r = await API.send({ type, title, detail, contact: $('#ct').value.trim(), meta });
+  busy = false;
+  if (r && r.ok) {
+    sent = true;
+    btn.textContent = '打开邮箱';
+    btn.classList.add('ok');
+    $('#hint').textContent = '内容已复制到剪贴板。点「打开邮箱」新建邮件，粘贴到正文发给 2589210281@qq.com。';
+  } else {
+    btn.textContent = '重试';
+    $('#hint').textContent = '出错了，手动复制发到 2589210281@qq.com。';
+  }
+});
+</script>
+</body>
+</html>

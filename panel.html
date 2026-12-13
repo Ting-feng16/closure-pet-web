@@ -9,16 +9,16 @@
     background: transparent; overflow: hidden;
     font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
     user-select: none; -webkit-user-select: none;
-    font-size: 12px; color: #ece8f2;
+    font-size: 12px; color: #efe4e0;
   }
   .box {
     height: 100%; display: flex; flex-direction: column;
     background:
-      linear-gradient(180deg, rgba(19,17,24,.46), rgba(19,17,24,.72)),
+      linear-gradient(180deg, rgba(18,11,13,.74), rgba(12,8,9,.88)),
       url('assets/ui/panel-bg.jpg') center 14% / cover no-repeat,
-      #131118;
-    border: 1px solid #2c2734;
-    border-radius: 10px;
+      #150d0f;
+    border: 1px solid #3d2528;
+    border-radius: 3px;
     overflow: hidden;
   }
   header {
@@ -28,104 +28,174 @@
   }
   header .t { flex: 1; }
   .title { font-size: 13.5px; font-weight: 600; letter-spacing: .02em; }
-  .sub { font-size: 11px; color: #8b8496; margin-top: 2px; }
+  .sub { font-size: 11px; color: #8d7370; margin-top: 2px; }
   #close {
     -webkit-app-region: no-drag;
-    width: 22px; height: 22px; border-radius: 6px;
-    background: #1b1822; border: 1px solid #2c2734; color: #b9b2c6;
+    width: 22px; height: 22px; border-radius: 3px;
+    background: #1d1214; border: 1px solid #3d2528; color: #b09a97;
     cursor: pointer; font-size: 12px; line-height: 1; padding: 0;
   }
-  #close:hover { background: #ff7a45; border-color: #ff9c70; color: #16131a; }
+  #close:hover { background: #b32b30; border-color: #d05055; color: #120b0d; }
   nav { display: flex; gap: 3px; padding: 0 12px 8px; }
   nav button {
-    flex: 1; height: 27px; border-radius: 6px;
-    background: #1b1822; border: 1px solid #2c2734; color: #b9b2c6;
+    flex: 1; height: 27px; border-radius: 3px;
+    background: #1d1214; border: 1px solid #3d2528; color: #b09a97;
     cursor: pointer; font-size: 11.5px;
   }
-  nav button.on { background: #ff7a45; border-color: #ff9c70; color: #16131a; font-weight: 600; }
+  nav button.on { background: #b32b30; border-color: #d05055; color: #120b0d; font-weight: 600; }
   main { flex: 1; overflow-y: auto; padding: 0 12px 12px; }
   main::-webkit-scrollbar { width: 6px; }
-  main::-webkit-scrollbar-thumb { background: #2c2734; border-radius: 3px; }
+  main::-webkit-scrollbar-thumb { background: #3d2528; border-radius: 3px; }
   .page { display: none; }
   .page.on { display: block; }
   .card {
-    background: rgba(27,24,34,.62); border: 1px solid #2c2734; border-radius: 8px;
+    background: rgba(26,16,18,.84); border: 1px solid #3d2528; border-radius: 3px;
     padding: 9px 10px; margin-bottom: 8px;
     backdrop-filter: blur(3px);
   }
   .row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
   .row:first-child { margin-top: 0; }
   .row:last-child { margin-bottom: 0; }
-  .lbl { width: 62px; color: #b9b2c6; flex: none; }
-  .note { color: #6f6a7a; font-size: 11px; line-height: 1.55; margin-top: 6px; }
+  .lbl { width: 62px; color: #b09a97; flex: none; }
+  .note { color: #7d6764; font-size: 11px; line-height: 1.55; margin-top: 6px; }
   input[type=range] {
     -webkit-appearance: none; flex: 1; height: 4px; border-radius: 2px;
-    background: #2c2734; outline: none;
+    background: #3d2528; outline: none;
   }
   input[type=range]::-webkit-slider-thumb {
     -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%;
-    background: #ff7a45; border: 2px solid #16131a; cursor: pointer;
+    background: #b32b30; border: 2px solid #120b0d; cursor: pointer;
   }
-  .val { width: 34px; text-align: right; color: #ffb08a; font-size: 11px; }
+  .val { width: 34px; text-align: right; color: #dda06c; font-size: 11px; }
   .seg { display: flex; gap: 3px; flex: 1; }
   .seg button {
-    flex: 1; height: 24px; border-radius: 5px; font-size: 11.5px;
-    background: #221e2c; border: 1px solid #2c2734; color: #b9b2c6; cursor: pointer;
+    flex: 1; height: 24px; border-radius: 3px; font-size: 11.5px;
+    background: #241619; border: 1px solid #3d2528; color: #b09a97; cursor: pointer;
   }
-  .seg button.on { background: #ff7a45; border-color: #ff9c70; color: #16131a; font-weight: 600; }
-  .chk { display: flex; align-items: center; gap: 7px; margin: 7px 0; cursor: pointer; color: #d9d3e4; }
+  .seg button.on { background: #b32b30; border-color: #d05055; color: #120b0d; font-weight: 600; }
+  .chk { display: flex; align-items: center; gap: 7px; margin: 7px 0; cursor: pointer; color: #d6c4c1; }
   .chk input { display: none; }
   .chk i {
     width: 13px; height: 13px; border-radius: 3px; flex: none;
-    background: #221e2c; border: 1px solid #3a3444; position: relative;
+    background: #241619; border: 1px solid #4a2c2f; position: relative;
   }
-  .chk input:checked + i { background: #ff7a45; border-color: #ff9c70; }
+  .chk input:checked + i { background: #b32b30; border-color: #d05055; }
   .chk input:checked + i::after {
     content: ""; position: absolute; left: 3px; top: 0px;
-    width: 4px; height: 7px; border: solid #16131a; border-width: 0 2px 2px 0;
+    width: 4px; height: 7px; border: solid #120b0d; border-width: 0 2px 2px 0;
     transform: rotate(42deg);
   }
   input[type=text], input[type=time] {
-    height: 24px; border-radius: 5px; background: #221e2c;
-    border: 1px solid #2c2734; color: #ece8f2; padding: 0 7px;
+    height: 24px; border-radius: 3px; background: #241619;
+    border: 1px solid #3d2528; color: #efe4e0; padding: 0 7px;
     font-family: inherit; font-size: 11.5px; outline: none;
   }
-  input[type=text]:focus { border-color: #ff7a45; }
+  input[type=text]:focus { border-color: #b32b30; }
   .btn {
-    height: 24px; padding: 0 12px; border-radius: 5px;
-    background: #221e2c; border: 1px solid #2c2734; color: #d9d3e4;
+    height: 24px; padding: 0 12px; border-radius: 3px;
+    background: #241619; border: 1px solid #3d2528; color: #d6c4c1;
     cursor: pointer; font-size: 11.5px; font-family: inherit;
   }
-  .btn:hover { border-color: #ff7a45; color: #ffb08a; }
-  .btn.warn:hover { border-color: #ff5f5f; color: #ff9c9c; }
+  .btn:hover { border-color: #b32b30; color: #dda06c; }
+  .btn.warn:hover { border-color: #d8444a; color: #e8898e; }
   #alarms { margin-top: 7px; max-height: 96px; overflow-y: auto; }
   .al { display: flex; align-items: center; gap: 7px; padding: 4px 6px; border-radius: 4px; }
-  .al:nth-child(odd) { background: #221e2c; }
-  .al .tm { color: #ffb08a; font-variant-numeric: tabular-nums; }
-  .al .tx { flex: 1; color: #b9b2c6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .al .dy { color: #6f6a7a; font-size: 10.5px; }
-  .al .x { cursor: pointer; color: #6f6a7a; padding: 0 3px; }
-  .al .x:hover { color: #ff7a45; }
-  .empty { color: #5e596b; text-align: center; padding: 14px 0; font-size: 11px; }
+  .al:nth-child(odd) { background: #241619; }
+  .al .tm { color: #dda06c; font-variant-numeric: tabular-nums; }
+  .al .tx { flex: 1; color: #b09a97; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .al .dy { color: #7d6764; font-size: 10.5px; }
+  .al .x { cursor: pointer; color: #7d6764; padding: 0 3px; }
+  .al .x:hover { color: #b32b30; }
+  .empty { color: #5d4a48; text-align: center; padding: 14px 0; font-size: 11px; }
   .watermark {
     position: fixed; right: 10px; bottom: 6px; font-size: 10px;
-    color: #2f2a3c; letter-spacing: .12em; pointer-events: none;
+    color: #33201f; letter-spacing: .12em; pointer-events: none;
   }
 .sel, .inp, .ta {
-    flex: 1; min-width: 0; background: #221e2c; border: 1px solid #2c2734;
-    color: #ece8f2; border-radius: 5px; padding: 0 7px; height: 26px;
+    flex: 1; min-width: 0; background: #241619; border: 1px solid #3d2528;
+    color: #efe4e0; border-radius: 3px; padding: 0 7px; height: 26px;
     font-size: 11.5px; font-family: inherit; outline: none;
     user-select: text; -webkit-user-select: text;
   }
-  .sel:focus, .inp:focus, .ta:focus { border-color: #ff7a45; }
+  .sel:focus, .inp:focus, .ta:focus { border-color: #b32b30; }
   .ta { height: 76px; padding: 7px; resize: none; line-height: 1.5; }
   .mini {
-    height: 26px; padding: 0 9px; border-radius: 5px; background: #221e2c;
-    border: 1px solid #2c2734; color: #d9d3e4; cursor: pointer;
+    height: 26px; padding: 0 9px; border-radius: 3px; background: #241619;
+    border: 1px solid #3d2528; color: #d6c4c1; cursor: pointer;
     font-size: 11.5px; font-family: inherit; flex: none;
   }
-  .mini:hover { border-color: #ff7a45; color: #fff; }
+  .mini:hover { border-color: #b32b30; color: #fff; }
   .mini.wide { flex: 1; }
+  /* ── 方舟风点缀 ── */
+  .box { border-color: #45292a; position: relative; }
+  .box::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; z-index: 3;
+    background: linear-gradient(90deg, #b32b30, rgba(179,43,48,.4) 38%, transparent 62%);
+    pointer-events: none;
+  }
+  .title {
+    position: relative; padding-left: 9px; letter-spacing: .05em;
+  }
+  .title::before {
+    content: ''; position: absolute; left: 0; top: 3px; bottom: 3px; width: 3px;
+    background: linear-gradient(180deg, #d05055, #b32b30);
+  }
+  .sub { padding-left: 9px; letter-spacing: .06em; }
+  nav button { position: relative; background: rgba(29,18,20,.78); }
+  nav button.on {
+    background: rgba(122,38,42,.34); border-color: #6d3a3c !important;
+    color: #f6ddd8 !important;
+  }
+  nav button.on::after {
+    content: ''; position: absolute; left: 3px; top: 4px; bottom: 4px; width: 2px;
+    background: #d05055; border-radius: 1px;
+  }
+  .card { box-shadow: inset 0 1px 0 rgba(255,255,255,.035); }
+  /* ── 质感增强 ── */
+  main { counter-reset: card; }
+  .card { position: relative; counter-increment: card; overflow: hidden; }
+  .card::after {
+    content: counter(card, decimal-leading-zero);
+    position: absolute; right: 9px; top: 6px;
+    font-family: Consolas, monospace; font-size: 9px;
+    color: rgba(217,164,94,.32); letter-spacing: .12em;
+    pointer-events: none;
+  }
+  .card::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+    background: linear-gradient(90deg, rgba(217,164,94,.45), rgba(192,43,50,.35) 40%, transparent 72%);
+    pointer-events: none;
+  }
+  nav button {
+    transition: background .12s, color .12s, border-color .12s;
+  }
+  nav button:hover { border-color: #5d3437; color: #e6d2ce; }
+  nav button.on::before {
+    content: ''; position: absolute; left: 16%; right: 16%; bottom: -5px; height: 2px;
+    background: #d05055; box-shadow: 0 0 9px rgba(208,80,85,.75);
+    border-radius: 1px;
+  }
+  header { position: relative; }
+  header::after {
+    content: ''; position: absolute; left: 12px; right: 12px; bottom: 0; height: 1px;
+    background: linear-gradient(90deg, rgba(61,37,40,.9), rgba(61,37,40,.25) 60%, transparent);
+  }
+  input[type=range] {
+    background: #2a1a1c;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.45), inset 0 1px 2px rgba(0,0,0,.5);
+  }
+  input[type=range]:hover { background: #33201f; }
+  input[type=range]::-webkit-slider-thumb {
+    background: radial-gradient(circle at 35% 30%, #f2bd80, #c1692a);
+    border: 2px solid #120b0d;
+    box-shadow: 0 0 9px rgba(217,164,94,.55);
+  }
+  .note::before { content: '» '; color: rgba(192,43,50,.75); }
+  .seg button.on {
+    background: rgba(122,38,42,.42); border-color: #6d3a3c;
+    color: #f6ddd8; font-weight: 400;
+  }
+  .chk input:checked + span, .chk.on { color: #e6d2ce; }
 </style>
 </head>
 <body>
@@ -197,26 +267,18 @@
             <button data-v="120">120</button><button data-v="90">90</button><button data-v="60">60</button>
           </div>
         </div>
-        <div class="row"><span class="lbl">动画速度</span>
-          <div class="seg" data-key="animRate">
-            <button data-v="0">慢</button><button data-v="1">正常</button><button data-v="2">原速</button>
-          </div>
-        </div>
         <div class="row"><span class="lbl">情绪</span>
           <div class="seg" data-key="mood">
             <button data-v="idle">普通</button><button data-v="sad">难过</button><button data-v="think">思考</button>
           </div>
         </div>
-        <div class="row"><span class="lbl">摆动</span>
-          <div class="seg" data-key="swaySpeed">
-            <button data-v="0">慢</button><button data-v="1">中</button><button data-v="2">快</button>
-          </div>
-        </div>
         <label class="chk"><input type="checkbox" data-chk="follow"><i></i>视线跟随鼠标</label>
-        <label class="chk"><input type="checkbox" data-chk="dance"><i></i>跟随音乐摆动</label>
         <label class="chk"><input type="checkbox" data-chk="idleActs"><i></i>待机时做小动作</label>
         <label class="chk"><input type="checkbox" data-chk="through"><i></i>鼠标穿透（Ctrl+Alt+F9）</label>
-        <label class="chk"><input type="checkbox" data-chk="top"><i></i>窗口置顶</label>
+        <div class="row"><span class="lbl">控制干员</span>
+          <span class="val" style="flex:1;text-align:left">Ctrl+Alt+G 选中 · WASD 走动 · Esc 退出</span>
+          <button class="btn" id="ctrlToggle">选中</button>
+        </div>
       </div>
     </div>
 
@@ -255,6 +317,13 @@
           <button class="btn" id="gsvBoot">启动</button>
         </div>
         <div class="note" id="ttsNote">默认用本地模型念，就是她本人的声线；显卡吃不住的时候会自动退回通用女声，不会没声。</div>
+      </div>
+
+      <div class="card">
+        <div class="row"><span class="lbl">唱片机</span>
+          <span class="val" style="flex:1;text-align:left">本地音乐小窗，随开随关</span>
+          <button class="btn" id="musicOpen">点歌</button>
+        </div>
       </div>
     </div>
 
@@ -341,14 +410,7 @@
     <div class="page" data-p="7">
       <div class="card">
         <div class="row"><span class="lbl">当前版本</span>
-          <span class="val" id="upCur" style="flex:1;color:#ece8f2">—</span>
-        </div>
-        <div class="row"><span class="lbl">更新通道</span>
-          <select id="upChan" class="sel">
-            <option value="stable">正式版 · 最稳</option>
-            <option value="beta">测试版 · 新功能先到</option>
-            <option value="dev">内测版 · 改动最激进</option>
-          </select>
+          <span class="val" id="upCur" style="flex:1;color:#efe4e0">—</span>
         </div>
         <div class="row">
           <button class="mini wide" id="upCheck">检查更新</button>
@@ -360,7 +422,7 @@
       <div class="card">
         <div class="row"><span class="lbl" style="width:auto">关于更新</span></div>
         <div class="note">
-          三条通道各自独立：正式版最稳，测试版能先玩到新功能，内测版改动最激进。<br><br>
+          只走正式版通道，发出来的一定是稳定的那一版。<br><br>
           更新走增量：只下载改动过的文件，通常几 MB、几秒钟。版本跨度太大时才整包下载。<br><br>
           下载完点「重启并安装」，桌宠会自己关掉再开，不用手动解压。
         </div>
@@ -617,7 +679,7 @@ $('#ttsTest').addEventListener('click', async () => {
   $('#volV').textContent = cfg.volume ?? 70;
   $('#city').value = cfg.city || '泉州';
 
-  ['form', 'roamSpeed', 'bubblePos', 'fps', 'animRate', 'swaySpeed', 'lang'].forEach(paintSeg);
+  ['form', 'roamSpeed', 'bubblePos', 'fps', 'lang'].forEach(paintSeg);
 
   $$('[data-chk]').forEach((cb) => { cb.checked = !!cfg[cb.dataset.chk]; });
 
@@ -625,7 +687,7 @@ $('#ttsTest').addEventListener('click', async () => {
   setStatus('可露希尔桌宠 · v4');
   await initTTS();
 
-  // 状态栏：形态 · 实际帧率 · 音乐采集
+  // 状态栏：形态 · 实际帧率
   const FORM_ZH = { base: '基建小人', skin: '立绘' };
   const tick = async () => {
     if (Date.now() < statusLock) return;
@@ -633,7 +695,7 @@ $('#ttsTest').addEventListener('click', async () => {
     if (!s) return;
     const cap = cfg.fps || 120;
     setStatus(
-      `${FORM_ZH[s.form] || s.form} · 帧率 ${s.fps}/${cap} fps${s.eco ? '（静止降频）' : ''} · 音乐 ${s.music ? '可用' : '不可用'}`
+      `${FORM_ZH[s.form] || s.form} · 帧率 ${s.fps}/${cap} fps${s.eco ? '（静止降频）' : ''}`
     );
   };
   tick();
@@ -759,6 +821,10 @@ $('#aiResetPersona').onclick = async () => {
 };
 
 $('#aiChatOpen').onclick = () => window.pet.chatOpen();
+  const mo = $('#musicOpen');
+  if (mo) mo.onclick = () => window.pet.musicOpen();
+  const ct = $('#ctrlToggle');
+  if (ct) ct.onclick = () => window.pet.ctrlToggle();
 
 loadAi();
 
@@ -766,15 +832,10 @@ loadAi();
 (async () => {
   const s = await window.pet.updateState();
   $('#upCur').textContent = 'v' + s.cur;
-  $('#upChan').value = s.channel || 'stable';
-
-  $('#upChan').onchange = async () => {
-    $('#upMsg').textContent = '切换中…';
-    const r = await window.pet.updateChannel($('#upChan').value);
-    $('#upMsg').textContent = (r && r.plan)
-      ? `这个通道有新版 v${r.plan.version}，已经弹窗提示了`
-      : '这个通道暂时没有新版';
-  };
+  // 只保留正式版通道：老配置里选过 beta/dev 的，这里顺手纠回 stable
+  if (s.channel && s.channel !== 'stable') {
+    try { await window.pet.updateChannel('stable'); } catch (_) {}
+  }
 
   $('#upCheck').onclick = async () => {
     $('#upMsg').textContent = '检查中…';

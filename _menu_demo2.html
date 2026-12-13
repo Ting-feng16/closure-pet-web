@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #05070a; font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif; }
+
+  /* 场景背景：用桌宠自带立绘当游戏场景，玻璃质感才看得出来 */
+  #scene {
+    position: relative; width: 780px; height: 306px; overflow: hidden;
+    background: url('assets/ui/panel-bg.jpg') center 30% / cover no-repeat;
+  }
+  #scene::after {
+    content: ''; position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, rgba(6,9,14,.42) 0%, rgba(6,9,14,.62) 46%, rgba(4,6,10,.88) 100%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 3px);
+  }
+
+  #ui { position: relative; z-index: 2; padding: 14px 16px 16px; }
+
+  /* ── 标题条 ── */
+  .top { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+  .top .sq { width: 7px; height: 7px; transform: rotate(45deg); }
+  .top .name { font-size: 13px; font-weight: 700; letter-spacing: .18em; }
+  .top .sub { font-family: Consolas, monospace; font-size: 8px; letter-spacing: .32em; opacity: .5; }
+  .top .line { flex: 1; height: 1px; }
+
+  /* ── 网格 ── */
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+
+  /* ── 通用按钮：方舟玻璃斜切块 ── */
+  .b {
+    position: relative; display: flex; align-items: center;
+    padding: 0 16px 0 17px; cursor: pointer; overflow: hidden;
+    background: rgba(14,19,26,.46);
+    -webkit-backdrop-filter: blur(11px) saturate(130%);
+    backdrop-filter: blur(11px) saturate(130%);
+    border-top: 1px solid rgba(255,255,255,.26);
+    border-left: 1px solid rgba(255,255,255,.10);
+    clip-path: polygon(0 0, calc(100% - 21px) 0, 100% 100%, 0 100%);
+    color: #efece6;
+    transition: background .14s, color .14s;
+  }
+  .b .idx {
+    position: absolute; right: 15px; top: 7px;
+    font-family: Consolas, monospace; font-size: 8px; letter-spacing: .1em;
+    opacity: .42;
+  }
+  .b .tx { font-size: 15px; font-weight: 700; letter-spacing: .1em; white-space: nowrap; }
+  .b .en {
+    position: absolute; left: 17px; bottom: 7px;
+    font-family: Consolas, monospace; font-size: 7px; letter-spacing: .24em;
+    opacity: .38; white-space: nowrap;
+  }
+  .b::before {
+    content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 2px;
+    background: rgba(255,255,255,.55);
+  }
+  .b::after {
+    content: ''; position: absolute; right: 0; bottom: 0; width: 46%; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.4));
+  }
+  .b:hover {
+    background: rgba(34,44,56,.62);
+    color: #fff;
+    border-top-color: rgba(255,255,255,.55);
+  }
+  .b:hover::before { background: #fff; box-shadow: 0 0 10px rgba(255,255,255,.8); }
+
+  .hero { height: 96px; }
+  .hero .tx { font-size: 31px; letter-spacing: .1em; }
+  .hero .en { font-size: 8px; bottom: 12px; left: 19px; letter-spacing: .34em; }
+  .hero .idx { top: 11px; right: 20px; font-size: 9px; }
+
+  .mid { height: 62px; align-self: center; }
+  .low { height: 58px; }
+
+  /* ── 情绪条（仿理智条） ── */
+  .mood {
+    grid-column: span 6; height: 40px; display: flex; align-items: stretch;
+    background: linear-gradient(180deg, rgba(5,8,12,.78), rgba(3,5,8,.86));
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid rgba(255,255,255,.14);
+    border-left: 1px solid rgba(255,255,255,.07);
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
+  }
+  .mood .lb {
+    display: flex; align-items: center; gap: 8px; padding: 0 16px 0 14px;
+    border-right: 1px solid rgba(255,255,255,.12);
+  }
+  .mood .lb .t { font-size: 12px; font-weight: 700; letter-spacing: .22em; }
+  .mood .lb .e { font-family: Consolas, monospace; font-size: 7px; letter-spacing: .22em; opacity: .4; }
+  .mood .segs { display: flex; flex: 1; }
+  .seg {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 12.5px; letter-spacing: .16em; cursor: pointer; position: relative;
+    text-shadow: 0 1px 3px rgba(0,0,0,.95);
+  }
+  .seg + .seg { border-left: 1px solid rgba(255,255,255,.08); }
+  .seg .d { width: 4px; height: 4px; transform: rotate(45deg); }
+
+  /* ════════ V1：原味玻璃（方舟主界面） ════════ */
+  .v1 .top .sq { background: #ff7a3d; box-shadow: 0 0 10px #ff7a3d; }
+  .v1 .top .name { color: #f1eee8; }
+  .v1 .top .line { background: linear-gradient(90deg, rgba(255,255,255,.35), transparent); }
+  .v1 .hero {
+    grid-column: span 3;
+    background:
+      linear-gradient(100deg, rgba(126,44,28,.72) 0%, rgba(70,28,22,.55) 34%, rgba(14,19,26,.44) 100%);
+  }
+  .v1 .hero:hover { background: linear-gradient(100deg, rgba(158,56,34,.8), rgba(16,22,30,.5)); }
+  .v1 .hero::before { top: 0; bottom: 0; width: 3px; background: #ff7a3d; box-shadow: 0 0 14px rgba(255,122,61,.8); }
+  .v1 .hero::after { height: 2px; background: linear-gradient(90deg, transparent, #ff7a3d); }
+  .v1 .seg .d { background: rgba(255,255,255,.35); }
+  .v1 .seg.on { background: rgba(255,122,61,.14); box-shadow: inset 0 -2px 0 #ff7a3d; color: #ffe0c9; }
+  .v1 .seg.on .d { background: #ff7a3d; box-shadow: 0 0 8px #ff7a3d; }
+
+  /* ════════ V2：红黑作战（重工业） ════════ */
+  .v2 #scene::after {
+    background:
+      linear-gradient(180deg, rgba(30,6,10,.42), rgba(16,4,6,.66) 44%, rgba(8,2,4,.9)),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px);
+  }
+  .v2 .top .sq { background: #c02b32; box-shadow: 0 0 10px #c02b32; }
+  .v2 .top .name { color: #fbeee6; }
+  .v2 .top .line { background: linear-gradient(90deg, rgba(192,43,50,.75), rgba(217,164,94,.35) 40%, transparent); }
+  .v2 .b {
+    background: rgba(30,10,13,.5);
+    border-top: 1px solid rgba(255,214,190,.22);
+    border-left: 1px solid rgba(255,214,190,.09);
+  }
+  .v2 .b:hover { background: rgba(72,22,26,.62); border-top-color: rgba(217,164,94,.7); }
+  .v2 .b::before { background: rgba(217,164,94,.65); }
+  .v2 .b::after { background: linear-gradient(90deg, transparent, rgba(217,164,94,.45)); }
+  .v2 .hero {
+    grid-column: span 3;
+    background:
+      linear-gradient(102deg, rgba(150,26,32,.8) 0%, rgba(84,16,22,.62) 40%, rgba(28,10,13,.46) 100%);
+    clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 100%, 0 100%);
+  }
+  .v2 .hero:hover { background: linear-gradient(102deg, rgba(180,32,38,.88), rgba(34,12,15,.55)); }
+  .v2 .hero::before { top: 0; bottom: 0; width: 4px; background: #c02b32; box-shadow: 0 0 18px rgba(192,43,50,.9); }
+  .v2 .hero::after { height: 2px; background: linear-gradient(90deg, transparent, #d9a45e); }
+  .v2 .mood { background: rgba(24,8,10,.58); }
+  .v2 .seg .d { background: rgba(217,164,94,.35); }
+  .v2 .seg.on { background: rgba(192,43,50,.18); box-shadow: inset 0 -2px 0 #d9a45e; color: #f6dcae; }
+  .v2 .seg.on .d { background: #d9a45e; box-shadow: 0 0 9px #d9a45e; }
+
+  /* ════════ V3：终端白描（黑白硬朗） ════════ */
+  .v3 #scene::after {
+    background:
+      linear-gradient(180deg, rgba(2,4,7,.6), rgba(2,3,6,.78) 44%, rgba(1,2,4,.94)),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 3px);
+  }
+  .v3 .top .sq { background: #fff; }
+  .v3 .top .name { color: #fff; letter-spacing: .26em; }
+  .v3 .top .line { background: linear-gradient(90deg, rgba(255,255,255,.45), transparent); }
+  .v3 .b {
+    background: rgba(0,0,0,.34);
+    border-top: 1px solid rgba(255,255,255,.5);
+    border-left: 1px solid rgba(255,255,255,.18);
+  }
+  .v3 .b .tx { font-weight: 400; letter-spacing: .18em; }
+  .v3 .b:hover { background: rgba(255,255,255,.92); color: #08090b; border-top-color: #fff; }
+  .v3 .b:hover::before { background: #08090b; box-shadow: none; }
+  .v3 .b:hover::after { background: linear-gradient(90deg, transparent, rgba(0,0,0,.5)); }
+  .v3 .b:hover .en, .v3 .b:hover .idx { opacity: .65; }
+  .v3 .hero { grid-column: span 3; background: rgba(255,255,255,.94); color: #0a0b0d; }
+  .v3 .hero .tx { font-size: 27px; }
+  .v3 .hero .en, .v3 .hero .idx { opacity: .55; color: #0a0b0d; }
+  .v3 .hero::before { background: #0a0b0d; box-shadow: none; }
+  .v3 .hero::after { background: linear-gradient(90deg, transparent, rgba(0,0,0,.55)); }
+  .v3 .mood { background: rgba(0,0,0,.72); }
+  .v3 .mood .seg { color: rgba(255,255,255,.82); }
+  .v3 .seg .d { background: rgba(255,255,255,.3); }
+  .v3 .seg.on { background: rgba(255,255,255,.1); box-shadow: inset 0 -1px 0 #fff; color: #fff; }
+  .v3 .seg.on .d { background: #fff; }
+</style>
+</head>
+<body>
+<div id="scene">
+  <div id="ui">
+    <div class="top">
+      <i class="sq"></i>
+      <span class="name">可露希尔 · 采购中心</span>
+      <span class="sub">CLOSURE / TERMINAL</span>
+      <b class="line"></b>
+    </div>
+    <div class="grid" id="g"></div>
+  </div>
+</div>
+
+<script>
+const B = (k, idx, tx, en, cls = '', span = 1) =>
+  `<div class="b ${cls}" style="grid-column: span ${span};">
+     <span class="idx">${idx}</span>
+     <span class="tx">${tx}</span>
+     <span class="en">${en}</span>
+   </div>`;
+
+function build(v) {
+  document.body.className = 'v' + v;
+  document.getElementById('g').innerHTML = `
+    <div class="mood">
+      <div class="lb"><span class="t">情绪</span><span class="e">MOOD</span></div>
+      <div class="segs">
+        <div class="seg on"><i class="d"></i>普通</div>
+        <div class="seg"><i class="d"></i>难过</div>
+        <div class="seg"><i class="d"></i>思考</div>
+      </div>
+    </div>
+    ${B(v, '01', '控制面板', 'CONTROL PANEL', 'hero mid', 3)}
+    ${B(v, '02', '鼠标穿透', 'PASS', 'mid', 1)}
+    ${B(v, '03', '控制干员', 'WASD', 'mid', 1)}
+    ${B(v, '04', '重置位置', 'RESET', 'mid', 1)}
+    ${B(v, '05', '原版立绘', 'FORM · SKIN', 'low', 2)}
+    ${B(v, '06', '基建小人', 'FORM · BASE', 'low', 2)}
+    ${B(v, '07', '放大', 'ZOOM +', 'low', 1)}
+    ${B(v, '08', '缩小', 'ZOOM −', 'low', 1)}
+  `;
+}
+build(new URLSearchParams(location.search).get('v') || '1');
+</script>
+</body>
+</html>
